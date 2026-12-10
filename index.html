@@ -14,29 +14,29 @@
 <meta name="apple-mobile-web-app-title" content="Handschrift">
 <meta name="theme-color" content="#f8f7e9">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: ruhig und werkzeughaft, wie ein gutes Schreibheft
    IDEA: ein Schreibheft mit Übungszeile; die Schreibfläche ist liniert wie in der Grundschule
    PICTURE: die große linierte Schreibfläche selbst, im zweiten Schritt die fertigen Seiten
-   COLOUR and TYPE: Papiercreme #F8F7E9, Tintenblau, Graphit; Inter Tight + Inter
+   COLOUR and TYPE: Papiercreme #F8F7E9, Tintenblau, Graphit; Schibsted Grotesk + Systemschrift
    LAYOUT: Tabs oben, Schreibfläche groß links, Zeichenraster rechts; unter 900px gestapelt */
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#14161b);--panel:light-dark(#f4f3ea,#1c1f26);--ink:light-dark(#1b1d22,#ecebe4);--mute:light-dark(#5d6270,#a4a8b2);--line:light-dark(#dcd9c8,#353943);--acc:light-dark(#2340b8,#93a8ff);--acc-ink:light-dark(#fff,#0f1530);--paper:#f8f7e9}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;font-weight:600;margin:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Schibsted Grotesk",sans-serif;font-weight:600;margin:0}
 h1{font-size:clamp(28px,4vw,40px);line-height:1.05;text-wrap:balance}
-h3{font-size:14px;color:var(--mute);margin:18px 0 8px;font-family:Inter,sans-serif;font-weight:600}
+h3{font-size:14px;color:var(--mute);margin:18px 0 8px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;font-weight:600}
 .top{padding:22px max(4vw,16px) 0;max-width:1320px;margin:auto}
 .top p{margin:6px 0 12px;color:var(--mute);max-width:70ch}
 .fontbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
-.fontbar select,.fontbar input{font:500 16px Inter,sans-serif;min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.fontbar select,.fontbar input{font:500 16px -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
 .fontbar form{display:flex;gap:8px;flex-wrap:wrap}
 .tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);position:sticky;top:0;background:color-mix(in srgb,var(--bg) 82%,transparent);-webkit-backdrop-filter:saturate(1.6) blur(14px);backdrop-filter:saturate(1.6) blur(14px);z-index:5;padding:calc(8px + env(safe-area-inset-top)) max(4vw,16px) 0;overflow-x:auto;scrollbar-width:none}
 .tabs::-webkit-scrollbar{display:none}
 .tabi{position:absolute;bottom:-1px;height:3px;border-radius:3px;background:var(--acc);transition:left .35s cubic-bezier(.2,.8,.2,1),width .35s cubic-bezier(.2,.8,.2,1)}
-.tabs button{border:0;background:none;color:var(--mute);font:600 16px Inter,sans-serif;padding:10px 14px;min-height:44px;cursor:pointer;white-space:nowrap;transition:color .2s}
+.tabs button{border:0;background:none;color:var(--mute);font:600 16px -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;padding:10px 14px;min-height:44px;cursor:pointer;white-space:nowrap;transition:color .2s}
 .tabs button[aria-selected=true]{color:var(--ink)}
 html{scroll-behavior:smooth;-webkit-tap-highlight-color:transparent}
 main>section{animation:rise .38s cubic-bezier(.2,.8,.2,1)}
@@ -47,13 +47,13 @@ main{max-width:1320px;margin:auto;padding:20px max(4vw,16px) 60px}
 .learn{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:28px;align-items:start}
 .write{position:sticky;top:64px}
 .head{display:flex;align-items:center;gap:12px;margin-bottom:10px;flex-wrap:wrap}
-.big{font:600 40px/1 "Inter Tight",sans-serif;min-width:56px;height:60px;display:grid;place-items:center;border-radius:12px;background:var(--panel);padding:0 12px;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.big{font:600 40px/1 "Schibsted Grotesk",sans-serif;min-width:56px;height:60px;display:grid;place-items:center;border-radius:12px;background:var(--panel);padding:0 12px;max-width:100%;overflow:hidden;text-overflow:ellipsis}
 .head .meta{flex:1;color:var(--mute);font-size:14px;min-width:180px}
 .head .meta b{color:var(--ink);font-size:16px;display:block}
 .padbox{position:relative;aspect-ratio:1.6/1.4;border-radius:14px;overflow:hidden;box-shadow:0 1px 0 rgba(0,0,0,.05),0 10px 30px -12px rgba(40,40,20,.35);background:var(--paper)}
 #pad{position:absolute;inset:0;width:100%;height:100%;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;cursor:crosshair}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}
-button.b,a.b{font:500 16px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;transition:transform .15s,background .2s,box-shadow .2s}
+button.b,a.b{font:500 16px -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;transition:transform .15s,background .2s,box-shadow .2s}
 button.b:active,a.b:active,.cell:active,.seg button:active,.sw:active{transform:scale(.96)}
 button.b.p,a.b.p{background:var(--acc);color:var(--acc-ink);border-color:var(--acc);font-weight:600;box-shadow:0 6px 16px -8px var(--acc)}
 button.b.warn{color:#b3261e}
@@ -67,7 +67,7 @@ button:focus-visible,textarea:focus-visible,input:focus-visible,select:focus-vis
 .var.odd{border:2px solid #c0392b}
 .probe{background:var(--paper);border-radius:12px;padding:8px 10px 10px;margin-bottom:14px;border:1px solid var(--line)}
 .probe canvas{width:100%;display:block}
-.probe input{width:100%;font:15px Inter,sans-serif;min-height:40px;border:0;border-top:1px solid #dcd9c8;background:transparent;color:#1b1d22;padding:6px 2px 0}
+.probe input{width:100%;font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;min-height:40px;border:0;border-top:1px solid #dcd9c8;background:transparent;color:#1b1d22;padding:6px 2px 0}
 .var canvas{width:100%;height:100%}
 .var button{position:absolute;top:-8px;right:-8px;width:28px;height:28px;border-radius:50%;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:15px;line-height:1;cursor:pointer}
 .var button::after{content:"";position:absolute;inset:-8px}
@@ -91,12 +91,12 @@ button:focus-visible,textarea:focus-visible,input:focus-visible,select:focus-vis
 .prog div{height:100%;background:var(--acc);width:0;border-radius:4px;transition:width .6s cubic-bezier(.2,.8,.2,1)}
 .small{font-size:13px;color:var(--mute)}
 .compose{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:28px;align-items:start}
-textarea{width:100%;min-height:260px;font:16px/1.5 Inter,sans-serif;padding:14px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);resize:vertical}
+textarea{width:100%;min-height:260px;font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;padding:14px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);resize:vertical}
 .md{font-size:13px;color:var(--mute);margin:6px 0 0;line-height:1.7}
 .md code{background:var(--panel);padding:1px 5px;border-radius:5px;font-size:13px}
 .set{display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:10px 12px;align-items:center;margin-top:16px;font-size:15px}
 .seg{display:flex;flex-wrap:wrap;gap:4px}
-.seg button{min-height:40px;padding:0 12px;border-radius:9px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:500 15px Inter,sans-serif;cursor:pointer}
+.seg button{min-height:40px;padding:0 12px;border-radius:9px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:500 15px -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;cursor:pointer}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .sw{width:40px;height:40px;border-radius:50%;border:3px solid var(--bg);box-shadow:0 0 0 1px var(--line);cursor:pointer}
 .sw[aria-pressed=true]{box-shadow:0 0 0 3px var(--acc)}
@@ -106,7 +106,7 @@ input[type=range]{width:100%;height:32px;accent-color:var(--acc)}
 .pgw{animation:rise .4s cubic-bezier(.2,.8,.2,1)}
 .pgl{font-size:13px;color:var(--mute);margin:0 0 6px 2px}
 .card{border:1px solid var(--line);border-radius:14px;margin-top:14px;background:var(--bg);overflow:hidden}
-.card>summary{min-height:52px;padding:0 16px;font:600 16px Inter,sans-serif;color:var(--ink);list-style:none;display:flex;justify-content:space-between;align-items:center}
+.card>summary{min-height:52px;padding:0 16px;font:600 16px -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;color:var(--ink);list-style:none;display:flex;justify-content:space-between;align-items:center}
 .card>summary::-webkit-details-marker{display:none}
 .card>summary::after{content:'';width:9px;height:9px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(45deg);transition:transform .25s;margin-top:-4px}
 .card[open]>summary::after{transform:rotate(-135deg);margin-top:4px}
@@ -115,18 +115,18 @@ input[type=range]{width:100%;height:32px;accent-color:var(--acc)}
 .gcard{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--bg);display:flex;flex-direction:column;animation:rise .4s cubic-bezier(.2,.8,.2,1)}
 .gcard canvas{width:100%;height:120px;background:var(--paper);display:block}
 .gcard .gb{padding:12px 14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-.gcard h3{margin:0;color:var(--ink);font:600 17px 'Inter Tight',sans-serif;flex:1}
+.gcard h3{margin:0;color:var(--ink);font:600 17px "Schibsted Grotesk",sans-serif;flex:1}
 .panel{background:var(--panel);border-radius:16px;padding:16px;margin-top:16px}
-.panel input{font:16px Inter,sans-serif;min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:min(100%,360px)}
+.panel input{font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:min(100%,360px)}
 .steps{margin:8px 0 0;padding-left:1.2em;color:var(--mute);font-size:15px}
 .welcome{background:var(--panel);border-radius:14px;padding:14px 16px;margin-bottom:16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
 .pages canvas{width:100%;border-radius:6px;box-shadow:0 1px 2px rgba(0,0,0,.08),0 12px 30px -14px rgba(40,40,20,.4);cursor:pointer;background:var(--paper)}
 .bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
 .miss{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}
-.miss button{min-width:40px;min-height:40px;border-radius:8px;border:1px dashed var(--acc);background:none;color:var(--acc);font:600 17px Inter,sans-serif;cursor:pointer}
+.miss button{min-width:40px;min-height:40px;border-radius:8px;border:1px dashed var(--acc);background:none;color:var(--acc);font:600 17px -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;cursor:pointer}
 .empty{padding:40px 20px;border-radius:12px;background:var(--panel);color:var(--mute);text-align:center}
 #toast{animation:up .3s cubic-bezier(.2,.8,.2,1);position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:12px;display:none;gap:12px;align-items:center;z-index:9;max-width:calc(100vw - 32px);font-size:15px}
-#toast button{background:none;border:0;color:inherit;font:600 15px Inter;text-decoration:underline;min-height:36px;cursor:pointer}
+#toast button{background:none;border:0;color:inherit;font:600 15px -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui;text-decoration:underline;min-height:36px;cursor:pointer}
 #sheet{animation:up .3s cubic-bezier(.2,.8,.2,1);position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(560px,calc(100vw - 24px));background:var(--bg);border:1px solid var(--line);border-radius:16px;box-shadow:0 20px 50px -10px rgba(0,0,0,.35);padding:14px 16px;z-index:8}
 #sheet h2{font-size:22px;margin-bottom:8px;overflow-wrap:anywhere}
 details{margin-top:22px;font-size:15px}summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--mute)}
@@ -140,7 +140,7 @@ details{margin-top:22px;font-size:15px}summary{cursor:pointer;min-height:44px;di
 body{background:var(--bg2)}
 .appbar{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;max-width:1320px;margin:auto;padding:calc(14px + env(safe-area-inset-top)) max(4vw,16px,env(safe-area-inset-right)) 6px max(4vw,16px,env(safe-area-inset-left))}
 .brand{display:flex;gap:10px;align-items:center}
-.logo{width:42px;height:42px;border-radius:12px;background:var(--paper);color:#1f3a93;display:grid;place-items:center;font:600 19px "Inter Tight",sans-serif;box-shadow:var(--sh);flex:none}
+.logo{width:42px;height:42px;border-radius:12px;background:var(--paper);color:#1f3a93;display:grid;place-items:center;font:600 19px "Schibsted Grotesk",sans-serif;box-shadow:var(--sh);flex:none}
 .appbar h1{font-size:22px}
 .fontbar{margin:0}.fontbar select{background:var(--card);border-radius:12px}
 .fontbar .b{min-height:40px;padding:0 12px;font-size:15px}
@@ -158,7 +158,7 @@ body{background:var(--bg2)}
 .edhead{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:10px}
 .tools{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 10px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .tools::-webkit-scrollbar{display:none}
-.tools button{min-height:40px;border-radius:10px;border:1px solid var(--line);background:var(--bg2);color:var(--ink);padding:0 12px;font:500 15px Inter,sans-serif;white-space:nowrap;cursor:pointer;flex:none;transition:transform .15s}
+.tools button{min-height:40px;border-radius:10px;border:1px solid var(--line);background:var(--bg2);color:var(--ink);padding:0 12px;font:500 15px -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;white-space:nowrap;cursor:pointer;flex:none;transition:transform .15s}
 .tools button:active{transform:scale(.95)}
 mark{background:#ffe98c;color:#1b1d22;padding:0 3px;border-radius:3px}
 textarea{min-height:340px;border-radius:14px;background:var(--bg2);border-color:transparent;font-size:17px;line-height:1.6}
@@ -180,6 +180,81 @@ textarea{min-height:340px;border-radius:14px;background:var(--bg2);border-color:
 .chk{align-items:flex-start;padding-top:10px}.chk input{margin-top:2px;flex:none}
 @media(max-width:900px){.editor{position:static}}
 @media(max-width:600px){.fontbar label{display:none}.appbar h1{font-size:19px}.tabs button{padding:6px 12px}}
+/* ---------- v3: Schreibtisch statt Dashboard ----------
+   Warmes Papiergrau, Graphit als Hauptfarbe, Textmarker-Gelb als einziger Akzent.
+   Feine Linien statt Glow-Schatten, kleine Radien, Systemschrift wie eine echte iPad-App. */
+:root{--bg:light-dark(#fbfaf6,#1d1a17);--bg2:light-dark(#efece5,#151311);--card:light-dark(#fbfaf6,#201d1a);--panel:light-dark(#e8e4da,#2a2622);--ink:light-dark(#22201c,#ece6db);--mute:light-dark(#6c665c,#a59d90);--line:light-dark(#dcd6ca,#36312b);--acc:light-dark(#2b2824,#ece6db);--acc-ink:light-dark(#fbfaf6,#1d1a17);--mark:light-dark(#ffe16b,#7a6418);--mark2:light-dark(#f0c419,#e6c24a);--sh:0 1px 0 light-dark(rgba(60,50,30,.06),rgba(0,0,0,.3))}
+body{background:var(--bg2);font-size:16px;letter-spacing:-.005em}
+h1,h2,h3{letter-spacing:-.015em}
+.appbar h1{font-size:21px;font-weight:700}
+.logo{border-radius:9px;box-shadow:none;border:1px solid var(--line);font:700 19px "Schibsted Grotesk",sans-serif;background:#f8f7e9}
+/* Tabs: Textmarker-Strich hinter dem aktiven Reiter */
+.tabs{background:var(--bg2);-webkit-backdrop-filter:none;backdrop-filter:none;border-bottom:1px solid var(--line);justify-content:flex-start;padding:calc(2px + env(safe-area-inset-top)) max(4vw,16px,env(safe-area-inset-right)) 0 max(4vw,16px,env(safe-area-inset-left))}
+#tabw{background:none;padding:0;gap:6px;border-radius:0;max-width:1320px}
+.tabs button{border-radius:0;padding:10px 6px 12px;min-height:46px;font-weight:600;color:var(--mute)}
+.tabs button[aria-selected=true]{color:var(--ink)}
+.tabi{top:auto;bottom:13px;height:11px;border-radius:2px 7px 3px 6px;background:var(--mark);box-shadow:none;transform:rotate(-1.2deg);z-index:0;opacity:.95}
+/* Flächen */
+.write,.learn>div:last-child,.editor{border-radius:14px;box-shadow:none;border:1px solid var(--line);background:var(--card)}
+.welcome{border-radius:12px;box-shadow:none;border:1px solid var(--line);background:var(--card)}
+.padbox{border-radius:6px;box-shadow:0 0 0 1px rgba(60,50,30,.12),0 2px 0 rgba(60,50,30,.06)}
+.big{border-radius:8px;background:var(--panel);font-family:"Schibsted Grotesk",sans-serif;font-weight:700}
+.cell{border-radius:8px;background:var(--bg)}
+.cell.has{background:#f8f7e9}
+.cell[aria-current=true]{outline:3px solid var(--mark2);outline-offset:1px}
+.cell i b.on{background:var(--ink)}
+.var{border-radius:6px}
+.prog{height:6px;border-radius:3px}
+.prog div{background:var(--mark2)}
+/* Knöpfe: Graphit, flach, ohne Leuchten */
+button.b,a.b{border-radius:9px;background:var(--card);font-weight:500}
+button.b:hover,a.b:hover{background:var(--panel)}
+button.b.p,a.b.p{background:var(--acc);color:var(--acc-ink);border-color:var(--acc);box-shadow:none;font-weight:600}
+button.b.p:hover,a.b.p:hover{background:color-mix(in srgb,var(--acc) 86%,var(--bg))}
+button.b.warn{color:light-dark(#a8321e,#f08a74)}
+button:focus-visible,textarea:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.fontbar select{border-radius:9px}
+.seg button{border-radius:7px}
+.tools button{border-radius:7px;background:var(--bg)}
+.tools button:hover{background:var(--panel)}
+.sw[aria-pressed=true]{box-shadow:0 0 0 3px var(--ink)}
+input[type=range]{accent-color:var(--ink)}
+textarea{border-radius:10px;background:var(--bg);border:1px solid var(--line);font-size:17px}
+textarea:focus{border-color:var(--mute)}
+.bar{background:color-mix(in srgb,var(--bg2) 92%,transparent);border-radius:0;padding:10px 0;margin-bottom:10px}
+.pages canvas,.pgw canvas{border-radius:2px;box-shadow:0 0 0 1px rgba(60,50,30,.10),0 3px 10px -4px rgba(60,50,30,.25)}
+.gcard,.panel,.card{border-radius:12px}
+.gcard{box-shadow:none}
+.drawer{background:var(--bg2);box-shadow:1px 0 0 var(--line),20px 0 50px -30px rgba(0,0,0,.4)}
+.drawer .card{box-shadow:none;border:1px solid var(--line)}
+.dhead{background:var(--bg2)}
+.modal{border-radius:14px;border:1px solid var(--line);box-shadow:0 24px 60px -24px rgba(30,20,10,.45)}
+#sheet{border-radius:12px;box-shadow:0 16px 40px -16px rgba(30,20,10,.4)}
+#scrim{background:rgba(30,24,16,.28)}
+#toast{border-radius:9px}
+mark{background:var(--mark);color:inherit;border-radius:2px}
+.miss button{border-radius:7px;border-color:var(--mute);color:var(--ink)}
+.appbar{width:100%}
+#tabw{width:100%;max-width:1320px;margin:0 auto}
+.tabs{padding-left:max(4vw,16px,env(safe-area-inset-left));padding-right:max(4vw,16px,env(safe-area-inset-right))}
+textarea:focus-visible{outline:0;border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+/* Scrollen: auf breiten Bildschirmen scrollt jede Spalte für sich, Kopf und Reiter bleiben stehen */
+@media(min-width:901px){
+  html,body{height:100%}
+  body{height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+  .appbar,.tabs{flex:none;position:static}
+  main{flex:1;min-height:0;width:100%;display:flex;flex-direction:column;padding-top:16px;padding-bottom:0}
+  main>.welcome{flex:none}
+  #learn,#text{flex:1;min-height:0;grid-template-rows:minmax(0,1fr);align-items:stretch}
+  .learn>div,.compose>div{overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;min-height:0;margin-bottom:16px;scrollbar-width:thin}
+  .write,.editor{position:static;top:auto}
+  .editor{display:flex;flex-direction:column}
+  .editor textarea{flex:1;min-height:180px;resize:none}
+  .pv{padding:0 6px 20px}
+  .bar{position:sticky;top:0}
+  #gal{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding-bottom:40px}
+}
+@media(max-width:900px){.bar{top:0}.tabs{position:sticky;top:0;z-index:5}}
 </style>
 </head>
 <body>
@@ -483,7 +558,7 @@ const pad=$('#pad');
 function redrawPad(){
   const [x,w,h]=fitCanvas(pad);
   const X=v=>v/PW*w,Y=v=>(PT-v)/PH*h;
-  const guide=(y,dash,col,lab)=>{x.setLineDash(dash);x.strokeStyle=col;x.lineWidth=1.2;x.beginPath();x.moveTo(0,Y(y));x.lineTo(w,Y(y));x.stroke();x.setLineDash([]);if(lab){x.fillStyle='#9a9a8e';x.font='12px Inter,sans-serif';x.textAlign='right';x.fillText(lab,w-10,Y(y)-6)}};
+  const guide=(y,dash,col,lab)=>{x.setLineDash(dash);x.strokeStyle=col;x.lineWidth=1.2;x.beginPath();x.moveTo(0,Y(y));x.lineTo(w,Y(y));x.stroke();x.setLineDash([]);if(lab){x.fillStyle='#9a9a8e';x.font='12px -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif';x.textAlign='right';x.fillText(lab,w-10,Y(y)-6)}};
   guide(.7,[2,5],'#b9b8aa','Großbuchstaben');guide(.4,[9,7],'#c4c3b4','Kleinbuchstaben');guide(0,[],'#8f9aa8','Grundlinie');guide(-.3,[2,7],'#d3d2c4','Unterlänge');
   const vs=vars(sel);
   if(vs.length){x.globalAlpha=.13;x.strokeStyle='#1f3a93';for(const st of clean(vs[vs.length-1],sel).s)strokePath(x,st,a=>X(a+.25),Y,()=>3);x.globalAlpha=1}
@@ -863,7 +938,7 @@ function hit(e){
 }
 $('#s-close').onclick=()=>{$('#sheet').hidden=true};
 $('#s-mix').onclick=()=>{if(hitW){reroll[hitW.wi]=(reroll[hitW.wi]||0)+1;renderPreview()}};
-$('#s-hand').onclick=()=>{if(!hitW||!hitW.core)return;$('#sheet').hidden=true;wordMode=true;tab('learn');select(hitW.core);scrollTo({top:0})};
+$('#s-hand').onclick=()=>{if(!hitW||!hitW.core)return;$('#sheet').hidden=true;wordMode=true;tab('learn');select(hitW.core);scrollTo({top:0});const w=$('.write');if(w)w.scrollTop=0};
 $('#s-del').onclick=()=>{const c=hitW&&hitW.core;if(!c||!G()[c])return;const old=G()[c].v;G()[c].v=[];G()[c].t=Date.now();persist(c);$('#sheet').hidden=true;buildGrid();renderPreview();
   toast(`„${c}“ wird wieder aus Buchstaben zusammengesetzt.`,()=>{G()[c].v=old;G()[c].t=Date.now();persist(c);buildGrid();renderPreview()})};
 let schT;function schedule(){clearTimeout(schT);schT=setTimeout(()=>{if(!$('#text').hidden)renderPreview()},220)}
