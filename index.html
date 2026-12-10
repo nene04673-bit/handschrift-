@@ -515,6 +515,7 @@ function buildGrid(){
   }
   requestAnimationFrame(()=>{cellEl.forEach((b,k)=>{updateCell(k);b.setAttribute('aria-current',k===sel?'true':'false')})});
 }
+const gridRO=new ResizeObserver(()=>{if(!$('#learn').hidden)cellEl.forEach((b,k)=>updateCell(k))});gridRO.observe($('#grid'));
 function updateCell(c){
   const b=cellEl.get(c);if(!b)return;const vs=vars(c);
   b.classList.toggle('has',vs.length>0);b.querySelector('span').hidden=vs.length>0&&clen(c)===1;
@@ -928,7 +929,7 @@ function tab(t){
   for(const k of ['learn','text','gal']){$('#'+k).hidden=t!==k;$('#t-'+k).setAttribute('aria-selected',t===k)}
   $('#sheet').hidden=true;moveInd();
   if(prev!==t&&scrollY>200)scrollTo({top:0,behavior:'smooth'});
-  ls.set(KTAB,t);if(t==='text'){wordMode=false;renderPreview()}else if(t==='learn'){renderHead();requestAnimationFrame(redrawPad);sp()}else loadGallery();
+  ls.set(KTAB,t);if(t==='text'){wordMode=false;renderPreview()}else if(t==='learn'){renderHead();requestAnimationFrame(()=>{redrawPad();renderVars();cellEl.forEach((b,k)=>updateCell(k))});sp()}else loadGallery();
 }
 $('#t-learn').onclick=()=>tab('learn');$('#t-text').onclick=()=>tab('text');$('#t-gal').onclick=()=>tab('gal');
 $('#gogal').onclick=()=>tab('gal');
