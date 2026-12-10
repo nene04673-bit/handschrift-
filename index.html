@@ -103,7 +103,8 @@ textarea{width:100%;min-height:260px;font:16px/1.5 Inter,sans-serif;padding:14px
 input[type=range]{width:100%;height:32px;accent-color:var(--acc)}
 .bar{position:sticky;top:calc(54px + env(safe-area-inset-top));z-index:3;padding:10px 0;background:color-mix(in srgb,var(--bg) 85%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
 .pages{display:flex;flex-direction:column;gap:22px;padding:4px 4px 12px}
-.pages canvas{animation:rise .4s cubic-bezier(.2,.8,.2,1)}
+.pgw{animation:rise .4s cubic-bezier(.2,.8,.2,1)}
+.pgl{font-size:13px;color:var(--mute);margin:0 0 6px 2px}
 .card{border:1px solid var(--line);border-radius:14px;margin-top:14px;background:var(--bg);overflow:hidden}
 .card>summary{min-height:52px;padding:0 16px;font:600 16px Inter,sans-serif;color:var(--ink);list-style:none;display:flex;justify-content:space-between;align-items:center}
 .card>summary::-webkit-details-marker{display:none}
@@ -200,7 +201,8 @@ details{margin-top:22px;font-size:15px}summary{cursor:pointer;min-height:44px;di
     <h2 style="font-size:22px">Dein Text</h2>
     <textarea id="ta" aria-label="Text, der in Handschrift umgewandelt wird"></textarea>
     <div class="small" id="tnote"></div>
-    <p class="md"><code># Überschrift</code> groß und unterstrichen · <code>## Unterüberschrift</code> unterstrichen · <code>- Punkt</code> Aufzählung · <code>1. Punkt</code> nummeriert · <code>**fett**</code> · <code>==markiert==</code> Textmarker</p>
+    <p class="md"><code># Überschrift</code> groß und unterstrichen · <code>## Unterüberschrift</code> unterstrichen · <code>- Punkt</code> Aufzählung · <code>1. Punkt</code> nummeriert · <code>**fett**</code> · <code>==markiert==</code> Textmarker · <code>---</code> neue Seite</p>
+    <details class="card"><summary>Prompt für ChatGPT &amp; Co.</summary><div style="padding:0 16px 16px"><p class="small" style="margin:0 0 8px">Kopier diesen Text in eine andere KI und schreib deine Aufgabe ans Ende. Dann bekommst du Text, den du hier direkt einfügen kannst.</p><pre id="aip" style="white-space:pre-wrap;font:13px/1.5 ui-monospace,Menlo,monospace;background:var(--panel);padding:12px;border-radius:10px;margin:0;max-height:260px;overflow:auto"></pre><div class="row"><button class="b p" id="aicopy">Prompt kopieren</button></div></div></details>
     <details class="card" open><summary>Seite</summary><div class="set">
       <span>Format</span><div class="seg" data-k="format"><button data-v="a4">A4 hoch</button><button data-v="a4q">A4 quer</button><button data-v="a5">A5</button></div>
       <span>Papier</span><div class="seg" data-k="paper"><button data-v="liniert">Liniert</button><button data-v="kariert">Kariert</button><button data-v="blanko">Blanko</button></div>
@@ -655,16 +657,17 @@ function layout(){
   })};
   const bullet=(bx)=>{const rng=mulberry(hash(S.seed,wi,55));const v=pick('-',rng,null);const vv=v?v.v:{w:.3,s:[[0,.22,.6,.15,.23,.6,.3,.22,.6]]};
     inkGlyph(pg.ink,vv,bx,yAt(bx),em0,.85,(rng()-.5)*.05,{sx:0,sy:0,sl:0,A:0,f:1,ph:0,pw:1})};
-  newPage();
+  newPage();let started=false;
   text.replace(/\r/g,'').split('\n').forEach((line,bi)=>{
     if(S.punct==='an')line=line.replace(/(\S) +([.,;:!?]+)(?=\s|$)/g,'$1$2');
     const h=line.match(/^(#{1,2})\s+(.*)$/),li=line.match(/^(\s*)[-*•]\s+(.*)$/),ol=line.match(/^(\s*)(\d{1,3}[.)])\s+(.*)$/);
+    if(/^\s*-{3,}\s*$/.test(line)){if(pg.ink.length||k>1)newPage();lineStart=g.ML;setLine();started=false;return}
     const lvl=s=>Math.min(3,Math.floor(s.replace(/\t/g,'  ').length/2));
     let bx=g.ML;
     if(li){bx=g.ML+lvl(li[1])*1.3*em0;lineStart=bx+1.1*em0}
     else if(ol){bx=g.ML+lvl(ol[1])*1.3*em0;lineStart=bx+1.7*em0}
     else lineStart=g.ML;
-    if(bi>0)newLine();else setLine();
+    if(started)newLine();else setLine();started=true;
     if(h){head=[];words(parseInline(h[2]),h[1].length===1?1.35:1.05);
       for(const s of head){const P=[],rng=mulberry(hash(S.seed,s.k,s.x0|0)),y0=s.base+s.em*.2,len=s.x1-s.x0+s.em*.3;
         for(let t=0;t<=1.0001;t+=Math.min(1,6/len)){const X=s.x0-s.em*.15+t*len;P.push(X,y0+s.slope*(X-g.ML)+Math.sin(t*5+rng()*6)*.5+(t-.5)*(rng()-.5)*2*S.messy,S.thick*1.1)}
@@ -723,9 +726,9 @@ function renderPreview(){
   const anyG=Object.values(G()).some(e=>e.v&&e.v.length);
   if(!anyG){box.innerHTML='<div class="empty">In dieser Schrift sind noch keine Buchstaben gespeichert. Fang bei Schritt 1 an und schreib zuerst die Kleinbuchstaben.</div>';$('#pinfo').textContent='';$('#missw').hidden=true;$('#pdf').disabled=true;return}
   if(box.querySelector('.empty'))box.textContent='';
-  while(box.children.length>L.pages.length)box.lastChild.remove();
-  while(box.children.length<L.pages.length){const cv=document.createElement('canvas');cv.dataset.i=box.children.length;cv.setAttribute('aria-label','Seite '+(box.children.length+1));cv.addEventListener('click',hit);box.append(cv)}
-  L.pages.forEach((p,i)=>drawPage(box.children[i],p,L.g));
+  while(box.children.length>L.pages.length){const w=box.lastChild;pgIO.unobserve(w.querySelector('canvas'));w.remove()}
+  while(box.children.length<L.pages.length){const i=box.children.length,w=document.createElement('div');w.className='pgw';const lb=document.createElement('div');lb.className='pgl';const cv=document.createElement('canvas');cv.dataset.i=i;cv.setAttribute('aria-label','Seite '+(i+1));cv.addEventListener('click',hit);w.append(lb,cv);box.append(w);pgIO.observe(cv)}
+  [...box.children].forEach((w,i)=>{w.querySelector('.pgl').textContent=`Seite ${i+1} von ${L.pages.length}`;const cv=w.querySelector('canvas');cv.style.aspectRatio=L.g.W+'/'+L.g.H;cv._dirty=true;if(cv._vis||i<2)paintPage(cv)});
   $('#pinfo').textContent=L.pages.length===1?'1 Seite':L.pages.length+' Seiten';
   $('#pdf').disabled=!text.trim();
   const mw=$('#missw'),mb=$('#miss');mw.hidden=!L.missing.length;mb.textContent='';
@@ -747,7 +750,9 @@ $('#s-hand').onclick=()=>{if(!hitW||!hitW.core)return;$('#sheet').hidden=true;wo
 $('#s-del').onclick=()=>{const c=hitW&&hitW.core;if(!c||!G()[c])return;const old=G()[c].v;G()[c].v=[];G()[c].t=Date.now();persist(c);$('#sheet').hidden=true;buildGrid();renderPreview();
   toast(`„${c}“ wird wieder aus Buchstaben zusammengesetzt.`,()=>{G()[c].v=old;G()[c].t=Date.now();persist(c);buildGrid();renderPreview()})};
 let schT;function schedule(){clearTimeout(schT);schT=setTimeout(()=>{if(!$('#text').hidden)renderPreview()},220)}
-const pvRO=new ResizeObserver(()=>{if(lastL&&!$('#text').hidden)lastL.pages.forEach((p,i)=>{const c=$('#pages').children[i];if(c&&c.tagName==='CANVAS')drawPage(c,p,lastL.g)})});pvRO.observe($('#pages'));
+function paintPage(cv){const p=lastL&&lastL.pages[+cv.dataset.i];if(!p)return;cv._dirty=false;drawPage(cv,p,lastL.g)}
+const pgIO=new IntersectionObserver(es=>{for(const e of es){e.target._vis=e.isIntersecting;if(e.isIntersecting&&e.target._dirty)paintPage(e.target)}},{rootMargin:'600px 0px'});
+const pvRO=new ResizeObserver(()=>{if(lastL&&!$('#text').hidden)$('#pages').querySelectorAll('canvas').forEach(c=>{c._dirty=true;if(c._vis)paintPage(c)})});pvRO.observe($('#pages'));
 
 /* ---------- PDF ---------- */
 const f=n=>(Math.round(n*100)/100).toString();
@@ -870,6 +875,33 @@ $('#smake').onclick=()=>{
   const file=name.normalize('NFKD').replace(/[̀-ͯ]/g,'').replace(/[^A-Za-z0-9]+/g,'-').replace(/^-|-$/g,'').toLowerCase()||'schrift';
   saveFile(file+'.json',JSON.stringify({format:'handschrift-font',version:1,name,glyphs}),()=>toast('Datei erstellt. Jetzt auf „Auf GitHub hochladen“ tippen.'));
 };
+
+/* ---------- prompt for other AIs ---------- */
+const AIP=`Du schreibst Text für meine Handschrift-App. Ich kopiere deine Antwort dort hinein, und die App schreibt sie in meiner Handschrift auf Notizbuchpapier. Halte dich genau an diese Regeln:
+
+FORMATIERUNG (nur diese, sonst nichts):
+# Überschrift        → große, unterstrichene Überschrift (Raute + Leerzeichen am Zeilenanfang)
+## Unterüberschrift  → unterstrichene Zwischenüberschrift
+- Punkt              → Aufzählung (Bindestrich + Leerzeichen); Unterpunkte mit zwei Leerzeichen davor
+1. Punkt             → nummerierte Liste
+**Wort**             → fett, für wichtige Begriffe (sparsam)
+==Wort==             → gelber Textmarker (sparsam)
+---                  → allein in einer Zeile: neue Seite beginnen
+Leere Zeile          → neuer Absatz
+
+VERBOTEN:
+- Anderes Markdown: keine Tabellen, Codeblöcke, Links, Bilder, Zitate (>), Kursiv (*x* oder _x_), Häkchen-Listen
+- Emojis und Sonderzeichen wie → ← • … × ÷ ² ³ ≈ ≠ ° § und LaTeX-Formeln. Schreib stattdessen Wörter, zum Beispiel „hoch 2“, „ungefähr“, „Grad“, „daraus folgt“
+- Einleitungen oder Nachbemerkungen wie „Hier ist dein Text“ – gib NUR den fertigen Text aus
+
+ERLAUBTE ZEICHEN: Buchstaben (auch ä ö ü ß Ä Ö Ü), Ziffern, Leerzeichen und . , ! ? : ; - – ( ) " „ “ ' / & + = % € @ * # _
+
+STIL: Schreib so, wie ein Mensch von Hand schreiben würde: klare, nicht zu lange Sätze, keine Wörter komplett in Großbuchstaben, Absätze statt Textwänden.
+
+Meine Aufgabe:
+`;
+$('#aip').textContent=AIP;
+$('#aicopy').onclick=async()=>{try{await navigator.clipboard.writeText(AIP);toast('Prompt kopiert. Jetzt in die andere KI einfügen und deine Aufgabe dahinter schreiben.')}catch(e){const r=document.createRange();r.selectNodeContents($('#aip'));const sl=getSelection();sl.removeAllRanges();sl.addRange(r);toast('Kopieren geht hier nicht automatisch. Der Text ist markiert, tipp auf „Kopieren“.')}};
 
 /* ---------- text + settings ---------- */
 const ta=$('#ta');
