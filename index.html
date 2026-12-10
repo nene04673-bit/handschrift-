@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Meine Handschrift</title>
 <meta name="claude:search" content="Ein Werkzeug, das getippten Text in die eigene Handschrift verwandelt. Man schreibt Buchstaben, Buchstabenpaare und Wörter mit dem Apple Pencil oder dem Finger auf eine linierte Übungsfläche, fügt Text mit Überschriften, Aufzählungen und Markierungen ein und bekommt Seiten auf liniertem Notizbuchpapier als PDF für GoodNotes. Mehrere Schriften möglich. Auch bekannt als Handschrift-Generator oder Text-zu-Handschrift.">
 <link rel="manifest" href="manifest.webmanifest">
@@ -10,6 +10,7 @@
 <link rel="icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Handschrift">
 <meta name="theme-color" content="#f8f7e9">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -32,9 +33,16 @@ h3{font-size:14px;color:var(--mute);margin:18px 0 8px;font-family:Inter,sans-ser
 .fontbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
 .fontbar select,.fontbar input{font:500 16px Inter,sans-serif;min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
 .fontbar form{display:flex;gap:8px;flex-wrap:wrap}
-.tabs{display:flex;gap:6px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:5;padding:8px max(4vw,16px) 0;max-width:1320px;margin:auto}
-.tabs button{border:0;background:none;color:var(--mute);font:600 16px Inter,sans-serif;padding:10px 14px;min-height:44px;border-bottom:3px solid transparent;cursor:pointer}
-.tabs button[aria-selected=true]{color:var(--ink);border-color:var(--acc)}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);position:sticky;top:0;background:color-mix(in srgb,var(--bg) 82%,transparent);-webkit-backdrop-filter:saturate(1.6) blur(14px);backdrop-filter:saturate(1.6) blur(14px);z-index:5;padding:calc(8px + env(safe-area-inset-top)) max(4vw,16px) 0;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabi{position:absolute;bottom:-1px;height:3px;border-radius:3px;background:var(--acc);transition:left .35s cubic-bezier(.2,.8,.2,1),width .35s cubic-bezier(.2,.8,.2,1)}
+.tabs button{border:0;background:none;color:var(--mute);font:600 16px Inter,sans-serif;padding:10px 14px;min-height:44px;cursor:pointer;white-space:nowrap;transition:color .2s}
+.tabs button[aria-selected=true]{color:var(--ink)}
+html{scroll-behavior:smooth;-webkit-tap-highlight-color:transparent}
+main>section{animation:rise .38s cubic-bezier(.2,.8,.2,1)}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes pop{0%{transform:scale(.6);opacity:0}70%{transform:scale(1.06)}100%{transform:none;opacity:1}}
+@keyframes up{from{transform:translate(-50%,24px);opacity:0}to{transform:translate(-50%,0);opacity:1}}
 main{max-width:1320px;margin:auto;padding:20px max(4vw,16px) 60px}
 .learn{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:28px;align-items:start}
 .write{position:sticky;top:64px}
@@ -45,8 +53,9 @@ main{max-width:1320px;margin:auto;padding:20px max(4vw,16px) 60px}
 .padbox{position:relative;aspect-ratio:1.6/1.4;border-radius:14px;overflow:hidden;box-shadow:0 1px 0 rgba(0,0,0,.05),0 10px 30px -12px rgba(40,40,20,.35);background:var(--paper)}
 #pad{position:absolute;inset:0;width:100%;height:100%;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;cursor:crosshair}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}
-button.b{font:500 16px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
-button.b.p{background:var(--acc);color:var(--acc-ink);border-color:var(--acc);font-weight:600}
+button.b,a.b{font:500 16px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;transition:transform .15s,background .2s,box-shadow .2s}
+button.b:active,a.b:active,.cell:active,.seg button:active,.sw:active{transform:scale(.96)}
+button.b.p,a.b.p{background:var(--acc);color:var(--acc-ink);border-color:var(--acc);font-weight:600;box-shadow:0 6px 16px -8px var(--acc)}
 button.b.warn{color:#b3261e}
 button.b:disabled{opacity:.45}
 button:focus-visible,textarea:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
@@ -66,7 +75,10 @@ button:focus-visible,textarea:focus-visible,input:focus-visible,select:focus-vis
 .chk{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--mute);min-height:44px}
 .chk input{width:20px;height:20px}
 .cells{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:6px}
-.cell{position:relative;height:62px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;padding:0}
+.cell{position:relative;height:62px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;padding:0;transition:transform .15s,box-shadow .2s,background .3s}
+.cell.has{box-shadow:0 1px 0 rgba(0,0,0,.04)}
+.cell.just{animation:pop .45s cubic-bezier(.2,.8,.2,1)}
+.var{animation:pop .35s cubic-bezier(.2,.8,.2,1)}
 .cell.wide{grid-column:span 2}
 .cell span{position:absolute;top:3px;left:6px;font-size:13px;color:var(--mute);white-space:nowrap}
 .cell canvas{position:absolute;inset:0;width:100%;height:100%}
@@ -76,7 +88,7 @@ button:focus-visible,textarea:focus-visible,input:focus-visible,select:focus-vis
 .cell.has{background:var(--paper);color:#1b1d22}
 .cell[aria-current=true]{outline:3px solid var(--acc);outline-offset:1px}
 .prog{height:8px;border-radius:4px;background:var(--panel);overflow:hidden;margin:6px 0 2px}
-.prog div{height:100%;background:var(--acc);width:0}
+.prog div{height:100%;background:var(--acc);width:0;border-radius:4px;transition:width .6s cubic-bezier(.2,.8,.2,1)}
 .small{font-size:13px;color:var(--mute)}
 .compose{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:28px;align-items:start}
 textarea{width:100%;min-height:260px;font:16px/1.5 Inter,sans-serif;padding:14px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);resize:vertical}
@@ -89,22 +101,39 @@ textarea{width:100%;min-height:260px;font:16px/1.5 Inter,sans-serif;padding:14px
 .sw{width:40px;height:40px;border-radius:50%;border:3px solid var(--bg);box-shadow:0 0 0 1px var(--line);cursor:pointer}
 .sw[aria-pressed=true]{box-shadow:0 0 0 3px var(--acc)}
 input[type=range]{width:100%;height:32px;accent-color:var(--acc)}
-.pv{position:sticky;top:64px}
-.pages{display:flex;flex-direction:column;gap:18px;max-height:calc(100vh - 170px);overflow-y:auto;padding:4px 4px 12px}
+.bar{position:sticky;top:calc(54px + env(safe-area-inset-top));z-index:3;padding:10px 0;background:color-mix(in srgb,var(--bg) 85%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.pages{display:flex;flex-direction:column;gap:22px;padding:4px 4px 12px}
+.pages canvas{animation:rise .4s cubic-bezier(.2,.8,.2,1)}
+.card{border:1px solid var(--line);border-radius:14px;margin-top:14px;background:var(--bg);overflow:hidden}
+.card>summary{min-height:52px;padding:0 16px;font:600 16px Inter,sans-serif;color:var(--ink);list-style:none;display:flex;justify-content:space-between;align-items:center}
+.card>summary::-webkit-details-marker{display:none}
+.card>summary::after{content:'';width:9px;height:9px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(45deg);transition:transform .25s;margin-top:-4px}
+.card[open]>summary::after{transform:rotate(-135deg);margin-top:4px}
+.card .set{margin:0;padding:4px 16px 16px}
+.galgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:16px;margin-top:16px}
+.gcard{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--bg);display:flex;flex-direction:column;animation:rise .4s cubic-bezier(.2,.8,.2,1)}
+.gcard canvas{width:100%;height:120px;background:var(--paper);display:block}
+.gcard .gb{padding:12px 14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.gcard h3{margin:0;color:var(--ink);font:600 17px 'Inter Tight',sans-serif;flex:1}
+.panel{background:var(--panel);border-radius:16px;padding:16px;margin-top:16px}
+.panel input{font:16px Inter,sans-serif;min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:min(100%,360px)}
+.steps{margin:8px 0 0;padding-left:1.2em;color:var(--mute);font-size:15px}
+.welcome{background:var(--panel);border-radius:14px;padding:14px 16px;margin-bottom:16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
 .pages canvas{width:100%;border-radius:6px;box-shadow:0 1px 2px rgba(0,0,0,.08),0 12px 30px -14px rgba(40,40,20,.4);cursor:pointer;background:var(--paper)}
 .bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
 .miss{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}
 .miss button{min-width:40px;min-height:40px;border-radius:8px;border:1px dashed var(--acc);background:none;color:var(--acc);font:600 17px Inter,sans-serif;cursor:pointer}
 .empty{padding:40px 20px;border-radius:12px;background:var(--panel);color:var(--mute);text-align:center}
-#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:12px;display:none;gap:12px;align-items:center;z-index:9;max-width:calc(100vw - 32px);font-size:15px}
+#toast{animation:up .3s cubic-bezier(.2,.8,.2,1);position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:12px;display:none;gap:12px;align-items:center;z-index:9;max-width:calc(100vw - 32px);font-size:15px}
 #toast button{background:none;border:0;color:inherit;font:600 15px Inter;text-decoration:underline;min-height:36px;cursor:pointer}
-#sheet{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);width:min(560px,calc(100vw - 24px));background:var(--bg);border:1px solid var(--line);border-radius:16px;box-shadow:0 20px 50px -10px rgba(0,0,0,.35);padding:14px 16px;z-index:8}
+#sheet{animation:up .3s cubic-bezier(.2,.8,.2,1);position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(560px,calc(100vw - 24px));background:var(--bg);border:1px solid var(--line);border-radius:16px;box-shadow:0 20px 50px -10px rgba(0,0,0,.35);padding:14px 16px;z-index:8}
 #sheet h2{font-size:22px;margin-bottom:8px;overflow-wrap:anywhere}
 details{margin-top:22px;font-size:15px}summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--mute)}
 [hidden]{display:none!important}
-@media(max-width:900px){.learn,.compose{grid-template-columns:minmax(0,1fr)}.write,.pv{position:static}.pages{max-height:none;overflow:visible}}
+@media(max-width:900px){.learn,.compose{grid-template-columns:minmax(0,1fr)}.write{position:static}}
+.top{padding-left:max(4vw,16px,env(safe-area-inset-left));padding-right:max(4vw,16px,env(safe-area-inset-right))}
 @media(max-width:600px){.set{grid-template-columns:minmax(0,1fr)}.big{font-size:32px;height:50px}}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}html{scroll-behavior:auto}}
 </style>
 </head>
 <body>
@@ -120,11 +149,14 @@ details{margin-top:22px;font-size:15px}summary{cursor:pointer;min-height:44px;di
     <form id="fform" hidden><input id="fname" maxlength="30" aria-label="Name der Schrift" placeholder="z. B. Schnell geschrieben"><button class="b p">OK</button><button class="b" type="button" id="fcancel">Abbrechen</button></form>
   </div>
 </div>
-<nav class="tabs" role="tablist">
+<nav class="tabs" role="tablist" style="position:sticky"><div style="position:relative;display:flex;gap:4px;max-width:1320px;margin:auto;width:100%" id="tabw">
   <button role="tab" id="t-learn" aria-selected="true">1 · Schrift lernen</button>
   <button role="tab" id="t-text" aria-selected="false">2 · Text → PDF</button>
-</nav>
+  <button role="tab" id="t-gal" aria-selected="false" hidden>3 · Schriften teilen</button>
+  <span class="tabi" id="tabi"></span>
+</div></nav>
 <main>
+<div class="welcome" id="welcome" hidden><span class="grow">Noch keine Schrift auf diesem Gerät. Übernimm eine geteilte Schrift (zum Beispiel deine eigene) oder schreib die Buchstaben neu.</span><button class="b p" id="gogal">Schriften ansehen</button></div>
 <section id="learn" class="learn">
   <div class="write">
     <div class="banner" id="wordban" hidden><span class="grow">Schreib das ganze Wort in einem Zug, so wie du es normal schreibst. Danach geht es zurück zur Vorschau.</span><button class="b" id="backpv">Zurück zur Vorschau</button></div>
@@ -169,24 +201,28 @@ details{margin-top:22px;font-size:15px}summary{cursor:pointer;min-height:44px;di
     <textarea id="ta" aria-label="Text, der in Handschrift umgewandelt wird"></textarea>
     <div class="small" id="tnote"></div>
     <p class="md"><code># Überschrift</code> groß und unterstrichen · <code>## Unterüberschrift</code> unterstrichen · <code>- Punkt</code> Aufzählung · <code>1. Punkt</code> nummeriert · <code>**fett**</code> · <code>==markiert==</code> Textmarker</p>
-    <div class="set">
+    <details class="card" open><summary>Seite</summary><div class="set">
       <span>Format</span><div class="seg" data-k="format"><button data-v="a4">A4 hoch</button><button data-v="a4q">A4 quer</button><button data-v="a5">A5</button></div>
       <span>Papier</span><div class="seg" data-k="paper"><button data-v="liniert">Liniert</button><button data-v="kariert">Kariert</button><button data-v="blanko">Blanko</button></div>
       <span>Linienabstand</span><div class="seg" data-k="ls"><button data-v="eng">Eng (GoodNotes)</button><button data-v="mittel">Mittel</button><button data-v="weit">Weit</button></div>
       <span>Rand</span><div class="seg" data-k="rand"><button data-v="aus">Ohne</button><button data-v="links">Links</button><button data-v="beide">Links und rechts</button></div>
       <span>Hintergrund</span><div class="seg" data-k="bg"><button data-v="creme">Creme (GoodNotes)</button><button data-v="weiss">Weiß</button></div>
       <span>Zeilen</span><div class="seg" data-k="step"><button data-v="1">Jede Zeile</button><button data-v="2">Jede zweite</button></div>
+    </div></details>
+    <details class="card" open><summary>Text</summary><div class="set">
       <span>Silbentrennung</span><div class="seg" data-k="hyph"><button data-v="an">An</button><button data-v="aus">Aus</button></div>
       <span>Angleichen</span><div class="seg" data-k="norm"><button data-v="an">Höhe und Linie automatisch</button><button data-v="aus">Aus</button></div>
       <span>Satzzeichen</span><div class="seg" data-k="punct"><button data-v="an">Leerzeichen davor entfernen</button><button data-v="aus">Wie getippt</button></div>
       <span>Tinte</span><div class="seg" id="inks"></div>
+    </div></details>
+    <details class="card"><summary>Natürlichkeit</summary><div class="set">
       <label for="r-size">Größe</label><input type="range" id="r-size" data-k="size" min="0.7" max="1.4" step="0.05">
       <label for="r-thick">Strichstärke</label><input type="range" id="r-thick" data-k="thick" min="0.4" max="1.8" step="0.05">
       <label for="r-gap">Buchstabenabstand</label><input type="range" id="r-gap" data-k="gap" min="0" max="0.25" step="0.01">
       <label for="r-vary">Buchstaben-Variation</label><input type="range" id="r-vary" data-k="vary" min="0" max="1" step="0.05">
       <label for="r-messy">Zeilen-Unruhe</label><input type="range" id="r-messy" data-k="messy" min="0" max="1" step="0.05">
       <label for="r-fat">Ermüdung zum Seitenende</label><input type="range" id="r-fat" data-k="fatigue" min="0" max="1" step="0.05">
-    </div>
+    </div></details>
   </div>
   <div class="pv">
     <div class="bar">
@@ -199,6 +235,20 @@ details{margin-top:22px;font-size:15px}summary{cursor:pointer;min-height:44px;di
     <div class="pages" id="pages"></div>
     <p class="small">Tipp: Tippe auf ein Wort in der Vorschau, um es anders zu mischen oder von Hand neu zu schreiben. Das PDF teilst du an GoodNotes (Teilen → GoodNotes → Als neues Dokument importieren).</p>
   </div>
+</section>
+
+<section id="gal" hidden>
+  <h2 style="font-size:26px">Schriften teilen</h2>
+  <p class="small" style="font-size:15px;max-width:70ch;margin:6px 0 0">Hier liegen Handschriften, die geteilt wurden. Mit „Übernehmen“ landet eine Schrift in deiner Liste oben, ohne dass du etwas schreiben musst. Alles, was hier liegt, kann jeder mit dem Link sehen.</p>
+  <div class="row"><button class="b p" id="shareopen">Meine Schrift teilen</button><button class="b" id="galre">Aktualisieren</button></div>
+  <div class="panel" id="sharep" hidden>
+    <b>Deine Schrift für andere hochladen</b>
+    <div class="row"><input id="sname" maxlength="30" aria-label="Name für die geteilte Schrift" placeholder="Name, z. B. Lenas Schrift"><button class="b p" id="smake">Datei erstellen</button></div>
+    <ol class="steps"><li>Name eingeben und „Datei erstellen“ tippen. Geteilt wird die Schrift, die oben ausgewählt ist.</li><li>Auf GitHub die Datei auswählen und unten „Commit changes“ (oder „Propose changes“) tippen.</li><li>Ein paar Minuten später erscheint sie hier für alle.</li></ol>
+    <div class="row"><a class="b" id="sgh" target="_blank" rel="noopener">Auf GitHub hochladen</a></div>
+  </div>
+  <div class="small" id="galstat" style="margin-top:14px"></div>
+  <div class="galgrid" id="galist"></div>
 </section>
 </main>
 <div id="sheet" hidden role="dialog" aria-label="Wort bearbeiten">
@@ -226,11 +276,12 @@ const FORMATS={a4:{w:593,h:842},a4q:{w:842,h:593},a5:{w:420,h:595}},LSS={eng:17.
 const DEF={paper:'liniert',bg:'creme',size:1.1,messy:.5,vary:.6,gap:.09,thick:.9,ink:'#1f3a93',step:1,seed:1,format:'a4',ls:'eng',rand:'aus',hyph:'an',fatigue:.4,font:'main',norm:'an',punct:'an'};
 const INKS=[['#1f3a93','Blau'],['#1b1b1f','Schwarz'],['#4a4f58','Graphit'],['#0d6b5f','Petrol'],['#a3242f','Rot']];
 const SAMPLE='# Mein Wochenende\n\nLiebe Lena,\n\ndanke für deinen Brief! Die letzten Wochen waren ziemlich voll:\n- Schule und **viele** Tests\n- Training am Dienstag\n- Omas 80. Geburtstag\n\nWir haben Kuchen gebacken und bis spät abends gefeiert. ==Wann kommst du uns besuchen?==\n\nViele Grüße';
-const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v);return true}catch(e){return false}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 const valid=v=>Array.isArray(v)&&v.every(x=>x&&Array.isArray(x.s)&&typeof x.w==='number'&&x.s.every(Array.isArray));
 let GS={main:{}},FONTS={t:0,list:[{id:'main',name:'Meine Schrift'}]},S={...DEF},text='',cur=[],drawing=null,penSeen=false,sel='a',reroll={},db=null,uid=null,lastL=null,lastG=null,PW=1.6,wordMode=false,hitW=null;
 const cellEl=new Map();
-const G=()=>GS[S.font]||(GS[S.font]={});
+let GO=null;
+const G=()=>GO?GO.map:(GS[S.font]||(GS[S.font]={}));
 const vars=c=>(G()[c]&&G()[c].v)||[];
 const r3=n=>Math.round(n*1000)/1000;
 const clen=k=>Array.from(k).length;
@@ -262,7 +313,7 @@ function bounds(v){if(bndC.has(v))return bndC.get(v);let t=-1e9,b=1e9,T=-1e9,B=1
 const med=a=>{if(!a.length)return null;a=[...a].sort((x,y)=>x-y);return a[a.length>>1]};
 let stC=null;
 function stats(){
-  const key=gen+'|'+S.font;if(stC&&stC.key===key)return stC;
+  const key=gen+'|'+(GO?GO.id:S.font);if(stC&&stC.key===key)return stC;
   const X=[],A=[],C=[];for(const c in G()){if(clen(c)!==1)continue;for(const v of vars(c)){const t=bounds(clean(v,c)).t;if(XC.has(c))X.push(t);else if(AC.has(c))A.push(t);else if(isCap(c))C.push(t)}}
   stC={key,X:med(X)??.4,A:med(A)??.7,C:med(C)??.7};return stC;
 }
@@ -295,7 +346,7 @@ function kern(pv,psc,cv,csc){
 
 /* ---------- storage ---------- */
 const lkey=f=>f==='main'?KG:KG+'.'+f;
-function saveLocal(f=S.font){ls.set(lkey(f),JSON.stringify(GS[f]||{}))}
+function saveLocal(f=S.font){if(!ls.set(lkey(f),JSON.stringify(GS[f]||{})))toast('Der Speicher auf diesem Gerät ist voll. Lösch eine Schrift, die du nicht brauchst.')}
 const qT={},chain={};
 const docId=(f,k)=>(f==='main'?'':'f'+f+'_')+'g'+Array.from(k).map(c=>c.codePointAt(0).toString(16)).join('-');
 const ref=id=>db.collection('data/users/'+uid).doc(id);
@@ -398,7 +449,7 @@ function saveVar(){
   e.v.push({w:r3(c0.w),s:c0.s.map(st=>st.map(r3))});e.t=Date.now();persist(sel);
   cur=[];
   if(wordMode){wordMode=false;buildGrid();progress();tab('text');toast(`„${sel}“ gespeichert. Es wird jetzt überall so geschrieben.`);return}
-  updateCell(sel);progress();
+  updateCell(sel);progress();{const b=cellEl.get(sel);if(b){b.classList.remove('just');void b.offsetWidth;b.classList.add('just')}}
   if(e.v.length>=target(sel)&&ORDER.includes(sel))go(1);else{renderHead();renderVars();redrawPad();updBtns()}
 }
 function updBtns(){$('#undo').disabled=$('#clear').disabled=!cur.length}
@@ -752,9 +803,72 @@ $('#file').onchange=async e=>{
   try{const o=JSON.parse(await fl.text());let n=0;const now=Date.now();
     const imp=(fid,map)=>{const L=GS[fid]||(GS[fid]={});for(const c in map){if(clen(c)>=1&&clen(c)<=24&&map[c]&&valid(map[c].v)){L[c]={t:now,v:map[c].v.slice(0,MAXV),...(map[c].w?{w:1}:{})};queueDb(fid,c);n++}}saveLocal(fid)};
     if(o&&o.glyphs&&Array.isArray(o.fonts)){for(const ft of o.fonts){if(!ft||typeof ft.id!=='string'||!/^[a-z0-9]{1,20}$/.test(ft.id))continue;if(!FONTS.list.some(x=>x.id===ft.id))FONTS.list.push({id:ft.id,name:String(ft.name||'Schrift').slice(0,30)});imp(ft.id,o.glyphs[ft.id]||{})}saveFonts()}
+    else if(o&&o.format==='handschrift-font'&&o.glyphs){importFont(o);return}
     else imp(S.font,o||{});
     gen++;fontUI();buildGrid();select(sel);progress();sp();toast(n+' Zeichen geladen.')}
   catch(err){toast('Diese Datei ist keine gültige Sicherung.')}
+};
+
+/* ---------- shared fonts ---------- */
+const REPO='nene04673-bit/handschrift-';
+const anyIn=f=>Object.values(GS[f]||{}).some(e=>e.v&&e.v.length);
+function importFont(o,src){
+  const name=String(o.name||'Geteilte Schrift').slice(0,30),now=Date.now(),map={};let n=0;
+  for(const c in o.glyphs){const e=o.glyphs[c];if(clen(c)>=1&&clen(c)<=24&&e&&valid(e.v)){map[c]={t:now,v:e.v.slice(0,MAXV),...(e.w?{w:1}:{})};n++}}
+  if(!n){toast('In dieser Datei ist keine Schrift.');return null}
+  let fid;
+  if(!anyIn('main')){fid='main';const f=FONTS.list.find(x=>x.id==='main');if(f)f.name=name}
+  else{fid=Date.now().toString(36);FONTS.list.push({id:fid,name})}
+  GS[fid]=map;saveLocal(fid);for(const c in map)queueDb(fid,c);saveFonts();
+  if(src){const m=JSON.parse(ls.get('hw.took.v1')||'{}');m[src]=fid;ls.set('hw.took.v1',JSON.stringify(m))}
+  setFont(fid);toast(`„${name}“ übernommen: ${n} Zeichen.`);$('#welcome').hidden=true;return fid;
+}
+let galLoaded=false;
+async function loadGallery(force){
+  if(galLoaded&&!force)return;galLoaded=true;
+  const st=$('#galstat'),box=$('#galist');st.textContent='Lade geteilte Schriften …';box.textContent='';
+  let files=[];
+  try{const r=await fetch(`https://api.github.com/repos/${REPO}/contents/fonts?ref=main&t=${Date.now()}`);if(!r.ok)throw 0;files=(await r.json()).filter(f=>f&&f.type==='file'&&/\.json$/i.test(f.name)&&f.name!=='index.json').map(f=>({file:'fonts/'+f.name,sha:f.sha}))}
+  catch(e){try{const r=await fetch('fonts/index.json',{cache:'no-store'});files=(await r.json()).map(f=>({file:'fonts/'+f.file,sha:f.file}))}catch(e2){st.textContent='Die Liste ist gerade nicht erreichbar. Für das Teilen brauchst du Internet.';return}}
+  if(!files.length){st.textContent='Noch keine geteilten Schriften.';return}
+  st.textContent=files.length===1?'1 Schrift':files.length+' Schriften';
+  const took=JSON.parse(ls.get('hw.took.v1')||'{}');
+  for(const f of files){
+    const card=document.createElement('div');card.className='gcard';const cv=document.createElement('canvas');const gb=document.createElement('div');gb.className='gb';
+    const h=document.createElement('h3');h.textContent=f.file.replace(/^fonts\//,'').replace(/\.json$/i,'');const b=document.createElement('button');b.className='b p';b.textContent='Lädt …';b.disabled=true;
+    const info=document.createElement('span');info.className='small';gb.append(h,info,b);card.append(cv,gb);box.append(card);
+    fetch(f.file).then(r=>{if(!r.ok)throw 0;return r.json()}).then(o=>{
+      if(!o||!o.glyphs)throw 0;
+      const one=o.format==='handschrift-font'?o:{name:(o.fonts&&o.fonts[0]&&o.fonts[0].name)||h.textContent,glyphs:o.glyphs[(o.fonts&&o.fonts[0]&&o.fonts[0].id)||'main']||{}};
+      h.textContent=String(one.name||h.textContent).slice(0,30);
+      info.textContent=Object.keys(one.glyphs).length+' Zeichen';
+      drawSample(cv,one.glyphs,f.sha);
+      const has=took[f.sha]&&FONTS.list.some(x=>x.id===took[f.sha]);
+      b.disabled=false;b.textContent=has?'Nochmal übernehmen':'Übernehmen';if(has)b.classList.remove('p');
+      b.onclick=()=>{importFont(one,f.sha);b.textContent='Übernommen';b.classList.remove('p')};
+    }).catch(()=>{info.textContent='Konnte nicht geladen werden';b.textContent='Fehler'});
+  }
+}
+function drawSample(cv,glyphs,id){
+  const map={};for(const c in glyphs)if(glyphs[c]&&valid(glyphs[c].v))map[c]={t:0,v:glyphs[c].v,...(glyphs[c].w?{w:1}:{})};
+  GO={map,id:'g'+id};gen++;
+  try{const cw=cv.clientWidth||320,k=Math.max(1.2,Math.min(2,cw/330)),em=19,LS=28,Wpt=cw/k-12;
+    const [c]=fitCanvas(cv);c.scale(k,k);c.fillStyle='#d0d2d3';for(let i=1;i<=3;i++)c.fillRect(0,LS*i-1,cw/k,.5);
+    c.strokeStyle='#1f3a93';c.lineCap='round';c.lineJoin='round';let x=0,line=0,wi=0;
+    for(const wd of splitWords(parseInline('Hallo! Das ist meine Handschrift, schön oder?'))){if(!wd.length)continue;wi++;const w=buildWord(wd,hash(5,wi),em,0);if(x&&x+w.width>Wpt){line++;x=0}if(line>2)break;
+      const out=[];for(const it of w.items)inkGlyph(out,it.v,6+x+it.gx,LS*(line+1)-1.8+it.dy,w.em,it.s,it.r,it.wp);
+      for(const r of out){c.lineWidth=r.w;c.beginPath();c.moveTo(r.p[0],r.p[1]);for(let j=2;j<r.p.length;j+=2)c.lineTo(r.p[j],r.p[j+1]);c.stroke()}x+=w.width+em*.34}
+  }finally{GO=null;gen++}
+}
+$('#galre').onclick=()=>loadGallery(true);
+$('#shareopen').onclick=()=>{const p=$('#sharep');p.hidden=!p.hidden;if(!p.hidden){const f=FONTS.list.find(x=>x.id===S.font);$('#sname').value=f&&f.name!=='Meine Schrift'?f.name:'';$('#sname').focus()}};
+$('#sgh').href=`https://github.com/${REPO}/upload/main/fonts`;
+$('#smake').onclick=()=>{
+  const name=$('#sname').value.trim().slice(0,30);if(!name){toast('Gib deiner Schrift einen Namen.');return}
+  if(!anyIn(S.font)){toast('Die ausgewählte Schrift ist noch leer.');return}
+  const glyphs={};for(const c in G())if(vars(c).length)glyphs[c]={v:vars(c),...(G()[c].w?{w:1}:{})};
+  const file=name.normalize('NFKD').replace(/[̀-ͯ]/g,'').replace(/[^A-Za-z0-9]+/g,'-').replace(/^-|-$/g,'').toLowerCase()||'schrift';
+  saveFile(file+'.json',JSON.stringify({format:'handschrift-font',version:1,name,glyphs}),()=>toast('Datei erstellt. Jetzt auf „Auf GitHub hochladen“ tippen.'));
 };
 
 /* ---------- text + settings ---------- */
@@ -774,12 +888,20 @@ $('#inks').addEventListener('click',e=>{const b=e.target.closest('button');if(b)
 $('#mix').onclick=()=>{reroll={};setS('seed',(S.seed||1)+1)};
 
 /* ---------- tabs ---------- */
+const GAL=!window.claude;
+function moveInd(){const b=document.querySelector('.tabs button[aria-selected=true]'),i=$('#tabi');if(b&&i){i.style.left=b.offsetLeft+'px';i.style.width=b.offsetWidth+'px'}}
 function tab(t){
-  $('#learn').hidden=t!=='learn';$('#text').hidden=t!=='text';$('#sheet').hidden=true;
-  $('#t-learn').setAttribute('aria-selected',t==='learn');$('#t-text').setAttribute('aria-selected',t==='text');
-  ls.set(KTAB,t);if(t==='text'){wordMode=false;renderPreview()}else{renderHead();requestAnimationFrame(redrawPad);sp()}
+  if(t==='gal'&&!GAL)t='learn';
+  const prev=ls.get(KTAB);
+  for(const k of ['learn','text','gal']){$('#'+k).hidden=t!==k;$('#t-'+k).setAttribute('aria-selected',t===k)}
+  $('#sheet').hidden=true;moveInd();
+  if(prev!==t&&scrollY>200)scrollTo({top:0,behavior:'smooth'});
+  ls.set(KTAB,t);if(t==='text'){wordMode=false;renderPreview()}else if(t==='learn'){renderHead();requestAnimationFrame(redrawPad);sp()}else loadGallery();
 }
-$('#t-learn').onclick=()=>tab('learn');$('#t-text').onclick=()=>tab('text');
+$('#t-learn').onclick=()=>tab('learn');$('#t-text').onclick=()=>tab('text');$('#t-gal').onclick=()=>tab('gal');
+$('#gogal').onclick=()=>tab('gal');
+$('#t-gal').hidden=!GAL;
+const tabRO=new ResizeObserver(moveInd);tabRO.observe($('#tabw'));
 
 /* ---------- init ---------- */
 try{const fo=JSON.parse(ls.get(KF)||'null');if(fo&&Array.isArray(fo.list)&&fo.list.every(x=>x&&typeof x.id==='string'&&typeof x.name==='string')){FONTS=fo;if(!FONTS.list.some(x=>x.id==='main'))FONTS.list.unshift({id:'main',name:'Meine Schrift'})}}catch(e){}
@@ -790,7 +912,8 @@ text=ls.get(KT);if(text===null)text=SAMPLE;ta.value=text;tnote();
 fontUI();buildGrid();syncSet();progress();
 select(ORDER.find(c=>clen(c)===1&&vars(c).length<3)||'a');
 const anyG=Object.values(G()).some(e=>e.v&&e.v.length);
-tab(ls.get(KTAB)==='text'&&anyG?'text':'learn');
+const lt=ls.get(KTAB);tab(lt==='gal'?'gal':lt==='text'&&anyG?'text':'learn');
+if(GAL&&!FONTS.list.some(f=>anyIn(f.id)))$('#welcome').hidden=false;
 connectDb();
 if(!window.claude&&'serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
