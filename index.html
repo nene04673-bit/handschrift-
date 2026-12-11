@@ -255,6 +255,15 @@ textarea:focus-visible{outline:0;border-color:var(--ink);box-shadow:0 0 0 1px va
   #gal{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding-bottom:40px}
 }
 @media(max-width:900px){.bar{top:0}.tabs{position:sticky;top:0;z-index:5}}
+.exg{display:grid;grid-template-columns:repeat(auto-fill,minmax(62px,1fr));gap:6px;margin:6px 0 4px}
+.exg.w{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.exi{position:relative;height:64px;border:1px solid var(--line);border-radius:10px;background:var(--paper);padding:0;cursor:pointer;transition:opacity .15s}
+.exi canvas{width:100%;height:100%;display:block}
+.exi span{position:absolute;top:2px;left:5px;font-size:12px;color:#7a7466}
+.exi[aria-pressed=false]{opacity:.3;background:transparent}
+.exi[aria-pressed=true]::after{content:"✓";position:absolute;right:5px;top:2px;font-size:12px;color:#2b7a3d}
+#exsample{white-space:pre-wrap;background:var(--bg2);border-radius:10px;padding:10px 12px;font-size:15px;margin:8px 0}
+#exres h3{margin:16px 0 2px}
 </style>
 </head>
 <body>
@@ -300,6 +309,7 @@ textarea:focus-visible{outline:0;border-color:var(--ink);box-shadow:0 0 0 1px va
   </div>
   <div>
     <div class="probe"><canvas id="probe" aria-label="Probesatz in deiner Schrift"></canvas><input id="ptext" aria-label="Probesatz ändern"></div>
+    <div class="row" style="margin:0 0 10px"><button class="b" id="exopen">Schriftprobe aus GoodNotes auslesen</button></div>
     <div class="small"><span id="progt"></span></div>
     <div class="prog"><div id="progb"></div></div>
     <div id="grid"></div>
@@ -393,6 +403,14 @@ textarea:focus-visible{outline:0;border-color:var(--ink);box-shadow:0 0 0 1px va
       <label for="r-fat">Ermüdung zum Seitenende</label><input type="range" id="r-fat" data-k="fatigue" min="0" max="1" step="0.05">
     </div></details>
 </aside>
+<div id="exsheet" class="modal" hidden role="dialog" aria-label="Schriftprobe auslesen">
+  <h2>Schriftprobe auslesen</h2>
+  <ol class="steps"><li>Schreib in GoodNotes eine Seite in deiner normalen Schrift, am besten den Text unten. Schreib die Buchstaben mit kleinen Lücken: Verbundene Buchstaben werden nur als ganze Wörter übernommen.</li><li>In GoodNotes: Teilen → Exportieren → Format „GoodNotes“.</li><li>Die Datei hier hochladen. Die App holt sich alle Buchstaben und Wörter heraus. Danach wählst du ab, was falsch erkannt wurde.</li></ol>
+  <div id="exsample">Franz jagt im komplett verwahrlosten Taxi quer durch Bayern. Zwölf Boxkämpfer jagen Viktor quer über den großen Sylter Deich. Anna, Carl, Emil, Gustav, Hanna, Ida, Jakob, Karl, Lena, Moritz, Norbert, Otto, Paul, Quirin, Rita, Sophie, Ulrich, Walter, Xaver und Yvonne treffen sich am 26. März 1987 um 14:30 Uhr. Ärger, Öl, Übung.</div>
+  <div class="row"><button class="b p" id="expick">GoodNotes-Datei wählen</button><button class="b" id="excopy">Text kopieren</button><span class="grow"></span><button class="b" id="exclose">Schließen</button></div>
+  <input type="file" id="exfile" hidden>
+  <div id="exres" aria-live="polite"></div>
+</div>
 <div id="aisheet" class="modal" hidden role="dialog" aria-label="Prompt für andere KIs">
   <h2>Prompt für ChatGPT &amp; Co.</h2>
   <p class="small" style="font-size:15px;margin:6px 0 12px">Kopier den Prompt in eine andere KI und schreib deine Aufgabe ans Ende. Die Antwort fügst du hier direkt ein, die Formatierung passt dann schon.</p>
@@ -1176,6 +1194,102 @@ $('#gnb').onclick=async()=>{
   finally{b.disabled=false}
 };
 
+/* ---------- Schriftprobe auslesen ---------- */
+const EX=(()=>{
+const td=new TextDecoder();
+async function unzip(buf){const u=new Uint8Array(buf),d=new DataView(u.buffer,u.byteOffset,u.byteLength);let e=u.length-22;while(e>=0&&d.getUint32(e,true)!==0x06054b50)e--;if(e<0)throw new Error('zip');
+  const n=d.getUint16(e+10,true),F={};let p=d.getUint32(e+16,true);
+  for(let i=0;i<n;i++){const m=d.getUint16(p+10,true),cs=d.getUint32(p+20,true),nl=d.getUint16(p+28,true),xl=d.getUint16(p+30,true),cl=d.getUint16(p+32,true),lo=d.getUint32(p+42,true);
+    F[td.decode(u.subarray(p+46,p+46+nl))]={m,cs,lo};p+=46+nl+xl+cl}
+  return{names:Object.keys(F),async get(name){const f=F[name],s=f.lo+30+d.getUint16(f.lo+26,true)+d.getUint16(f.lo+28,true),data=u.subarray(s,s+f.cs);
+    if(f.m===0)return data;if(f.m!==8)throw new Error('zip-m');return new Uint8Array(await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer())}}}
+/* Erkannte Wörter aus GoodNotes' Suchindex: [{lab, s:[[x,y,x,y,…]]}] (y nach unten) */
+function words(b){const P=GN.parse,out=[],f32=v=>new DataView(v.buffer,v.byteOffset,4).getFloat32(0,true);
+  for(const[fn,wt,v]of P(b)){if(fn!==6||wt!==2)continue;let lab=null;const s=[];
+    for(const[g,w,x]of P(v)){if(g===3&&w===2&&lab===null)lab=td.decode(x);
+      if(g===7&&w===2){const pts=[];for(const[h,hw,y]of P(x))if(h===4&&hw===2){const q={};for(const[k,kw,z]of P(y))if(kw===5)q[k]=f32(z);pts.push(q[1]||0,q[2]||0)}if(pts.length)s.push(pts)}}
+    if(lab&&s.length)out.push({lab:lab.trim(),s})}
+  return out}
+async function fromGoodnotes(buf){const z=await unzip(buf),out=[];for(const n of z.names)if(/^search\//.test(n)){try{out.push(...words(await z.get(n)))}catch(e){}}return out}
+
+const bb=ss=>{let a=1e9,b=-1e9,c=1e9,d=-1e9;for(const s of ss)for(let i=0;i<s.length;i+=2){a=Math.min(a,s[i]);b=Math.max(b,s[i]);c=Math.min(c,s[i+1]);d=Math.max(d,s[i+1])}return[a,b,c,d]};
+const md=a=>{if(!a.length)return null;a=[...a].sort((x,y)=>x-y);return a[a.length>>1]};
+function clusters(ss,U){const cl=ss.map((s,i)=>({i:[i],b:bb([s])}));
+  const ov=(A,B)=>{const wa=A[1]-A[0],wb=B[1]-B[0],m=Math.min(wa,wb);
+    if(m<U){const[sm,bg]=wa<wb?[A,B]:[B,A],cx=(sm[0]+sm[1])/2;return cx>=bg[0]-U*.4&&cx<=bg[1]+U*.4}
+    return Math.min(A[1],B[1])-Math.max(A[0],B[0])>.35*m};
+  for(let ch=true;ch;){ch=false;
+    for(let i=0;i<cl.length&&!ch;i++)for(let j=i+1;j<cl.length;j++)if(ov(cl[i].b,cl[j].b)){const a=cl[i],b=cl[j];a.i.push(...b.i);a.b=[Math.min(a.b[0],b.b[0]),Math.max(a.b[1],b.b[1]),Math.min(a.b[2],b.b[2]),Math.max(a.b[3],b.b[3])];cl.splice(j,1);ch=true;break}}
+  for(const c of cl)c.i.sort((x,y)=>x-y);
+  return cl.sort((a,b)=>a.b[0]+a.b[1]-b.b[0]-b.b[1])}
+const XS=new Set(Array.from('acemnorsuvwxzäöü')),AS=new Set(Array.from('bdfhklt')),DS=new Set(Array.from('gpqyj'));
+const cap=c=>/^[A-ZÄÖÜ0-9]$/.test(c),r3=n=>Math.round(n*1000)/1000;
+/* words: [{lab, s:[[x,y,…]] oder [[x,y,p,…]] mit dim 2|3}] → {letters:[{c,v,ok}], words:[{c,v}]} */
+function extract(W,dim=2,pz=.12){
+  const flat=w=>w.s;const hs=W.map(w=>{const b=bb(w.s.map(s=>dim===2?s:s.filter((_,i)=>i%3<2)));return b[3]-b[2]}).filter(h=>h>0);
+  const U=(md(hs)||20)/6;
+  const xy=s=>dim===2?s:s.filter((_,i)=>i%3<2);
+  const items=W.map(w=>{const L=Array.from(w.lab),S2=w.s.map(xy),cl=clusters(S2,U),it={w,L,S2,cl,b:bb(S2),base:null,xh:null};
+    if(cl.length===L.length){const bots=[],tops=[];L.forEach((c,j)=>{const b=cl[j].b;if(XS.has(c)||AS.has(c)||(cap(c)&&!'QJ'.includes(c)))bots.push(b[3]);if(XS.has(c))tops.push(b[2])});
+      if(bots.length)it.base=md(bots);if(it.base!=null&&tops.length)it.xh=it.base-md(tops)}
+    return it});
+  const gx=md(items.filter(i=>i.xh>0).map(i=>i.xh))||md(hs)/2;
+  const letters=[],words=[];
+  for(const it of items){
+    if(it.base==null){const bots=it.cl.map(c=>c.b[3]).sort((a,b)=>a-b),hasD=it.L.some(c=>DS.has(c));it.base=bots[hasD?Math.max(0,(bots.length>>1)-1):bots.length>>1]}
+    const xh=it.xh&&it.xh>.75*gx&&it.xh<1.3*gx&&it.L.length>=3?it.xh:gx,k=.37/xh;
+    const em=(i,x0,squash)=>{const s=it.w.s[i],o=[];for(let j=0;j<s.length;j+=dim){let y=(it.base-s[j+1])*k;if(squash&&y>.37)y=.37+(y-.37)*.66;o.push(r3((s[j]-x0)*k),r3(y),dim===3?Math.round(s[j+2]*100)/100:pz)}return o};
+    if(it.cl.length===it.L.length)it.L.forEach((c,j)=>{if(!/[\p{L}\p{N}]/u.test(c))return;const b=it.cl[j].b,v={w:r3(Math.max(.04,(b[1]-b[0])*k)),s:it.cl[j].i.map(i=>em(i,b[0]))};
+      const top=(it.base-b[2])*k,bot=(it.base-b[3])*k,cls=XS.has(c)?'x':AS.has(c)?'a':DS.has(c)?'d':cap(c)?'c':'o';
+      const ok=v.w<1.2&&(cls==='x'?top>.18&&top<.62&&bot>-.12:cls==='a'||cls==='c'?top>.45&&top<1.4&&bot>-.2:cls==='d'?bot<-.05&&top<.75:top>.1&&top<1.4);
+      letters.push({c,v,ok})});
+    if(/^\p{L}{2,24}$/u.test(it.w.lab)){const b=it.b;words.push({c:it.w.lab,v:{w:r3((b[1]-b[0])*k),s:it.w.s.map((_,i)=>em(i,b[0],1))}})}
+  }
+  /* je Zeichen die typischsten Varianten zuerst */
+  const by={};for(const l of letters){const v=l.v;let t=-9;for(const st of v.s)for(let i=1;i<st.length;i+=3)t=Math.max(t,st[i]);l.t=t;(by[l.c]=by[l.c]||[]).push(l)}
+  for(const c in by){const a=by[c],mw=md(a.map(l=>l.v.w)),mt=md(a.map(l=>l.t));for(const l of a)l.d=(l.ok?0:9)+Math.abs(l.v.w-mw)/(mw||1)+Math.abs(l.t-mt)/(Math.abs(mt)||1);a.sort((x,y)=>x.d-y.d)}
+  const wb={};for(const w of words)(wb[w.c]=wb[w.c]||[]).push(w);
+  return{letters:by,words:wb,xh:gx}}
+return{fromGoodnotes,extract,unzip,words};
+})();
+
+let exR=null;
+$('#exopen').onclick=()=>overlay('exsheet',true);
+$('#exclose').onclick=()=>overlay('exsheet',false);
+$('#excopy').onclick=async()=>{try{await navigator.clipboard.writeText($('#exsample').textContent);toast('Text kopiert.')}catch(e){toast('Kopieren ging nicht. Markier den Text von Hand.')}};
+$('#expick').onclick=()=>$('#exfile').click();
+$('#exfile').onchange=async e=>{
+  const fl=e.target.files[0];e.target.value='';if(!fl)return;const box=$('#exres');box.textContent='Datei wird gelesen …';
+  try{const W=await EX.fromGoodnotes(await fl.arrayBuffer());
+    if(!W.length){box.innerHTML='<p class="hint">In dieser Datei hat GoodNotes noch keine Handschrift erkannt. Öffne die Seite in GoodNotes, warte kurz, bis die Schrift durchsuchbar ist (Suche nach einem Wort klappt), und exportiere dann noch einmal.</p>';return}
+    exR=EX.extract(W);exShow()}
+  catch(err){console.error(err);box.innerHTML='<p class="hint">Das ist keine lesbare GoodNotes-Datei. Exportiere die Seite in GoodNotes im Format „GoodNotes“.</p>'}
+};
+function exShow(){
+  const box=$('#exres');box.innerHTML='';const R=exR;let nl=0,nw=0;
+  const item=(c,v,on,word)=>{const b=document.createElement('button');b.className='exi';b.type='button';b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',(word?'Wort ':'Zeichen ')+c);
+    const sp=document.createElement('span');sp.textContent=c;const cv=document.createElement('canvas');b.append(cv,sp);b._v={c,v,word};
+    b.onclick=()=>{b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true');exCount()};return b};
+  const free=c=>Math.max(0,MAXV-vars(c).length);
+  const hl=document.createElement('h3'),gl=document.createElement('div');gl.className='exg';
+  const chars=Object.keys(R.letters).sort((a,b)=>ORDER.indexOf(a)-ORDER.indexOf(b));
+  for(const c of chars){const a=R.letters[c],n=Math.min(free(c),3);a.slice(0,Math.max(n,2)).forEach((l,i)=>{gl.append(item(c,l.v,i<n&&l.ok,false));nl++})}
+  const hw=document.createElement('h3'),gw=document.createElement('div');gw.className='exg w';
+  for(const c of Object.keys(R.words).sort((a,b)=>a.localeCompare(b,'de'))){const a=R.words[c],n=Math.min(free(c),2);a.slice(0,Math.max(n,1)).forEach((w,i)=>{gw.append(item(c,w.v,i<n,true));nw++})}
+  hl.textContent='Buchstaben';hw.textContent='Ganze Wörter';
+  const p=document.createElement('p');p.className='hint';p.textContent='Tipp auf alles, was nicht passt (falscher Buchstabe darüber, abgeschnitten, zwei Buchstaben in einem). Ausgegraute Varianten werden nicht übernommen. Bei Wörtern prüf vor allem, ob das Wort darüber stimmt.';
+  const row=document.createElement('div');row.className='row';const ok=document.createElement('button');ok.className='b p';ok.id='exok';ok.onclick=exApply;row.append(ok);
+  box.append(p,hl,nl?gl:document.createTextNode('Keine einzelnen Buchstaben gefunden (alles verbunden geschrieben?).'),hw,nw?gw:document.createTextNode('Keine Wörter gefunden.'),row);
+  for(const b of box.querySelectorAll('.exi'))drawThumb(b.querySelector('canvas'),b._v.v,b._v.word?null:b._v.c);
+  exCount()}
+function exCount(){const n=$('#exres').querySelectorAll('.exi[aria-pressed=true]').length;const b=$('#exok');if(b){b.textContent=n?`${n} übernehmen`:'Nichts ausgewählt';b.disabled=!n}}
+function exApply(){
+  const now=Date.now(),L=G();let k=0,w=0;
+  for(const b of $('#exres').querySelectorAll('.exi[aria-pressed=true]')){const{c,v,word}=b._v,old=vars(c);if(old.length>=MAXV)continue;
+    const nv=word?v:clean(v,c);L[c]={t:now,v:[...old,{w:r3(nv.w),s:nv.s.map(st=>st.map(r3))}],...((word||(L[c]&&L[c].w))&&clen(c)>1&&!isLig(c)?{w:1}:{})};queueDb(S.font,c);if(word)w++;else k++}
+  saveLocal(S.font);gen++;fontUI();buildGrid();select(sel);progress();sp();overlay('exsheet',false);$('#exres').innerHTML='';exR=null;
+  toast(`${k} Buchstaben-Varianten und ${w} Wörter übernommen.`)}
+
 /* ---------- shared fonts ---------- */
 const REPO='nene04673-bit/handschrift-';
 const anyIn=f=>Object.values(GS[f]||{}).some(e=>e.v&&e.v.length);
@@ -1278,13 +1392,13 @@ function mdApply(k){
 }
 $('#tools').addEventListener('pointerdown',e=>{if(e.target.closest('button'))e.preventDefault()});
 $('#tools').addEventListener('click',e=>{const b=e.target.closest('button');if(b)mdApply(b.dataset.md)});
-function overlay(id,on){$('#'+id).hidden=!on;$('#scrim').hidden=!($('#drawer').hidden===false||$('#aisheet').hidden===false)}
+function overlay(id,on){$('#'+id).hidden=!on;$('#scrim').hidden=!($('#drawer').hidden===false||$('#aisheet').hidden===false||$('#exsheet').hidden===false)}
 $('#setopen').onclick=$('#setopen2').onclick=()=>overlay('drawer',true);
 $('#dclose').onclick=()=>overlay('drawer',false);
 $('#aiopen').onclick=()=>overlay('aisheet',true);
 $('#aiclose').onclick=()=>overlay('aisheet',false);
-$('#scrim').onclick=()=>{overlay('drawer',false);overlay('aisheet',false)};
-addEventListener('keydown',e=>{if(e.key==='Escape'){overlay('drawer',false);overlay('aisheet',false)}});
+$('#scrim').onclick=()=>{overlay('drawer',false);overlay('aisheet',false);overlay('exsheet',false)};
+addEventListener('keydown',e=>{if(e.key==='Escape'){overlay('drawer',false);overlay('aisheet',false);overlay('exsheet',false)}});
 $('#sreset').onclick=()=>{for(const k of ['slant','wide','wsp','lift','morph','pen','size','thick','gap','vary','messy','fatigue'])S[k]=DEF[k];setS('seed',S.seed);toast('Auf Standard zurückgesetzt.')};
 
 /* ---------- text + settings ---------- */
