@@ -373,6 +373,7 @@ textarea:focus-visible{outline:0;border-color:var(--ink);box-shadow:0 0 0 1px va
   <div class="dhead"><h2>Anpassen</h2><button class="b p" id="dclose">Fertig</button></div>
   <p class="small" style="margin:0 0 4px">Änderungen siehst du sofort in der Vorschau.</p>
     <details class="card" open><summary>Schrift-Charakter</summary><div class="set">
+      <span>Schreibweise</span><div class="seg" data-k="tempo"><button data-v="0">Schönschrift</button><button data-v="0.35">Normal</button><button data-v="0.65">Zügig</button><button data-v="1">Hektisch</button></div>
       <span>Stift</span><div class="seg" data-k="pen"><button data-v="druck">Füller (mit Druck)</button><button data-v="gleich">Fineliner</button><button data-v="bleistift">Bleistift</button></div>
       <label for="r-slant">Neigung</label><input type="range" id="r-slant" data-k="slant" min="-0.35" max="0.35" step="0.01">
       <label for="r-wide">Breite</label><input type="range" id="r-wide" data-k="wide" min="0.8" max="1.25" step="0.01">
@@ -441,7 +442,7 @@ const ORDER=[...SETS.flatMap(s=>Array.from(s[1])),...LIGS];
 const CORE=Array.from('abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.,!?-');
 const MAXV=5,PH=1.4,PT=1.0;
 const FORMATS={a4:{w:593,h:842},a4q:{w:842,h:593},a5:{w:420,h:595}},LSS={eng:17.5,mittel:24,weit:31};
-const DEF={paper:'liniert',bg:'creme',size:1.1,messy:.5,vary:.6,gap:.09,thick:.9,ink:'#1f3a93',step:1,seed:1,format:'a4',ls:'eng',rand:'aus',hyph:'an',fatigue:.4,font:'main',norm:'an',punct:'an',slant:0,wide:1,wsp:.34,lift:.8,morph:'an',pen:'druck',oops:'aus'};
+const DEF={paper:'liniert',bg:'creme',size:1.1,messy:.5,vary:.6,gap:.09,thick:.9,ink:'#1f3a93',step:1,seed:1,format:'a4',ls:'eng',rand:'aus',hyph:'an',fatigue:.4,font:'main',norm:'an',punct:'an',slant:0,wide:1,wsp:.34,lift:.8,morph:'an',pen:'druck',oops:'aus',tempo:.35};
 const INKS=[['#1f3a93','Blau'],['#1b1b1f','Schwarz'],['#4a4f58','Graphit'],['#0d6b5f','Petrol'],['#a3242f','Rot']];
 const SAMPLE='# Mein Wochenende\n\nLiebe Lena,\n\ndanke für deinen Brief! Die letzten Wochen waren ziemlich voll:\n- Schule und **viele** Tests\n- Training am Dienstag\n- Omas 80. Geburtstag\n\nWir haben Kuchen gebacken und bis spät abends gefeiert. ==Wann kommst du uns besuchen?==\n\nViele Grüße';
 const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v);return true}catch(e){return false}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
@@ -795,7 +796,7 @@ function breaks(chars){
 }
 const ligLens=()=>[3,2].filter(L=>LIGS.some(k=>clen(k)===L&&vars(k).length));
 function buildWord(chars,seed,em,fat){
-  const rng=mulberry(seed),m=S.messy*(1+fat),q=S.vary,items=[],miss=[];let gx=0,prev=null;em*=1+.07*fat;const wdy=(rng()-.5)*.3*m*em;
+  const T=S.tempo??.35,fT=.4+1.7*T,hx=Math.max(0,T-.35),rng=mulberry(seed),m=S.messy*(1+fat)*fT,q=S.vary*fT,items=[],miss=[];let gx=0,prev=null;em*=1+.07*fat;const wdy=(rng()-.5)*.3*m*em;
   const txt=chars.map(c=>c.c).join(''),bold=chars.some(c=>c.b),hl=chars.some(c=>c.hl);
   let units=[],whole=false;
   const mt=txt.match(/^([^\p{L}\p{N}]*)([\p{L}\p{N}](?:[\p{L}\p{N}-]*[\p{L}\p{N}])?)([^\p{L}\p{N}]*)$/u);
@@ -804,11 +805,11 @@ function buildWord(chars,seed,em,fat){
   for(const u of units){
     const g=pick(u,rng,prev);
     if(!g){miss.push(u);gx+=.45*em;if(items.length)items[items.length-1].gapAfter=1;continue}
-    const s=1+(rng()-.5)*.12*m,r=(rng()-.5)*.07*m,dy=wdy+(rng()-.5)*.08*m*em;
-    const wp={sx:(rng()-.5)*.16*q+(S.wide-1),sy:(rng()-.5)*.14*q,sl:(rng()-.5)*.16*q+.07*fat+S.slant,A:.012*q*rng(),f:1+rng()*2,ph:rng()*6.283,pw:(1+(rng()-.5)*.3*q)*(bold?1.7:1)};
+    const s=(1-.06*hx+.05*Math.max(0,.35-T)/.35)*(1-.14*hx*items.length/Math.max(1,units.length-1))*(1+(rng()-.5)*.12*m),r=(rng()-.5)*.07*m,dy=wdy+(rng()-.5)*.08*m*em;
+    const wp={dd:(.01+.11*T)*rng(),dy2:(rng()-.5)*.05*fT,sx:(rng()-.5)*.16*q+(S.wide-1)+.12*hx,sy:(rng()-.5)*.14*q,sl:(rng()-.5)*.16*q+.07*fat+S.slant+.2*hx,A:.018*q*rng()*(1+2.5*hx),f:1+rng()*2,ph:rng()*6.283,pw:(1+(rng()-.5)*.3*q)*(bold?1.7:1)};
     if(PUN.has(u)&&items.length){const l=items[items.length-1];gx-=l.adv-(l.v.w*l.s*(1+l.wp.sx))*em-S.gap*.35*em}
     else if(items.length&&!items[items.length-1].gapAfter){const l=items[items.length-1];gx-=kern(l.v,l.s*(1+l.wp.sx),g.v,s*(1+wp.sx))*em}
-    items.push({v:g.v,gx,s,r,dy,wp,adv:(g.v.w*s*(1+wp.sx)+S.gap+.02*fat+(rng()-.5)*.06*m)*em});gx+=items[items.length-1].adv;prev=g;
+    items.push({v:g.v,gx,s,r,dy,wp,adv:(g.v.w*s*(1+wp.sx)+S.gap+.02*fat+(rng()-.5)*.1*m)*em});gx+=items[items.length-1].adv;prev=g;
   }
   return{items,width:gx,miss,whole,hl,em};
 }
@@ -816,9 +817,10 @@ function runs(out,P){let run=null,cw=-1;for(let i=3;i<P.length;i+=3){const w=Mat
 function inkGlyph(out,v,X,B,em,s,r,wp){
   const cx=v.w/2,co=Math.cos(r),si=Math.sin(r),sx=wp.sx,sy=wp.sy;
   for(const st of v.s){
+    let dX=0,dY=0;if(wp.dd&&v.s.length>1&&st.length<=60){let a=1e9,b=-1e9,c=1e9,d=-1e9;for(let i=0;i<st.length;i+=3){a=Math.min(a,st[i]);b=Math.max(b,st[i]);c=Math.min(c,st[i+1]);d=Math.max(d,st[i+1])}if(b-a<.09&&d-c<.09&&c>.42){dX=wp.dd;dY=wp.dy2}}
     const P=[],n=st.length/3,ph1=wp.ph+st.length,ph2=wp.ph*1.7+st.length*.3,si0=v.s.indexOf(st),jx=wp.A*1.4*Math.sin(wp.ph*3.1+si0*1.7),jy=wp.A*1.4*Math.cos(wp.ph*2.3+si0*2.9);
     for(let i=0;i<st.length;i+=3){const t=i/3/Math.max(1,n-1),nx=wp.A*Math.sin(6.283*wp.f*t+ph1),ny=wp.A*Math.sin(6.283*wp.f*t+ph2);
-      const gx=(st[i]-cx)*(1+sx)+wp.sl*st[i+1]+nx+jx,gy=st[i+1]*(1+sy)+ny+jy;
+      const gx=(st[i]-cx)*(1+sx)+wp.sl*st[i+1]+nx+jx+dX,gy=st[i+1]*(1+sy)+ny+jy+dY;
       const lx=gx*em*s,ly=-gy*em*s;P.push(X+cx*(1+sx)*em*s+lx*co-ly*si,B+lx*si+ly*co,S.thick*s*wp.pw*(S.pen==='gleich'?1:S.pen==='bleistift'?.6+.55*st[i+2]:.55+.9*st[i+2]))}
     if(P.length===3)P.push(P[0]+.15,P[1],P[2]);
     if(out.full)out.full.push(P);
@@ -833,13 +835,15 @@ function geo(){
   return g;
 }
 function layout(){
-  const g=geo(),em0=15*S.size*g.LS/17.5,pages=[],missing=new Set();
+  const g=geo(),em0=15*S.size*g.LS/17.5,pages=[],missing=new Set(),fT=.4+1.7*(S.tempo??.35);
   let pg,k,x,base,slope,lineStart=g.ML,wi=0,head=null;
   const fatOf=()=>S.fatigue*Math.min(1,k/g.LAST);
-  const setLine=()=>{const lr=mulberry(hash(S.seed,pages.length,k,7)),m=S.messy*(1+fatOf());slope=(lr()-.5)*.012*m;base=g.L0+g.LS*k-S.lift*g.LS/17.5+(lr()-.5)*1.4*m;x=lineStart+lr()*2*m};
-  const newPage=()=>{pg={ink:Object.assign([],{full:[]}),words:[],hl:[]};pages.push(pg);k=1;setLine()};
+  const setLine=()=>{const lr=mulberry(hash(S.seed,pages.length,k,7)),m=S.messy*(1+fatOf())*fT;slope=(lr()-.5)*.012*m-.014*Math.max(0,(S.tempo??.35)-.35);base=g.L0+g.LS*k-S.lift*g.LS/17.5+(lr()-.5)*1.4*m;x=lineStart+lr()*2*m};
+  const newPage=()=>{const pr=mulberry(hash(S.seed,pages.length,4242));pg={ink:Object.assign([],{full:[]}),words:[],hl:[],ph:[0,1,2,3,4].map(()=>pr()*6.283)};pages.push(pg);k=1;setLine()};
   const newLine=()=>{k+=S.step;if(k>g.LAST)newPage();else setLine()};
   const yAt=X=>base+slope*(X-g.ML);
+  /* langsame, zusammenhängende Schwankung von Größe, Neigung und Höhe über mehrere Wörter */
+  const dft=X=>{const u=(k*g.W+X)/em0,p=pg.ph,A=S.messy*fT;return{s:A*.05*(Math.sin(u/9+p[0])+.6*Math.sin(u/23+p[1])),sl:A*.06*(Math.sin(u/14+p[2])+.5*Math.sin(u/37+p[3])),y:A*.08*Math.sin(u/11+p[4])}};
   const box=(x0,x1,w,core,wiN)=>{const e=w.em;pg.words.push({wi:wiN,core,x0,x1,y0:base-e*.9,y1:base+e*.4});
     if(w.hl){const a=x0-e*.18,b=x1+e*.18;pg.hl.push([a,yAt(a)-e*.5,b,yAt(b)-e*.5,b,yAt(b)+e*.14,a,yAt(a)+e*.14])}
     if(head)head.push({pg,k,x0,x1,base,slope,em:e})};
@@ -848,13 +852,15 @@ function layout(){
     for(const it of w.items){
       let X=x+it.gx-shift;
       if(X+it.adv>g.MR+w.em*.3&&X>lineStart+4&&it.gx>shift){box(x0,X,w,core,wiN);newLine();shift=it.gx;x0=x;X=x}
-      inkGlyph(pg.ink,it.v,X,yAt(X)+it.dy,w.em,it.s,it.r,it.wp);end=X+it.adv;
+      const D=dft(X);inkGlyph(pg.ink,it.v,X,yAt(X)+it.dy+D.y*w.em,w.em,it.s*(1+D.s),it.r,{...it.wp,sl:it.wp.sl+D.sl});end=X+it.adv;
     }
     x=w.items.length?end:x+w.width;box(x0,x,w,core,wiN);
   };
   const place=(chars,seed,mul,core,wiN)=>{
     const w=buildWord(chars,seed,em0*mul,fatOf());w.miss.forEach(c=>missing.add(c));
     if(x+w.width>g.MR&&x>lineStart+4){
+      const over=x+w.width-g.MR;
+      if(over<w.width*.1&&w.items.length){const c=(w.width-over)/w.width;for(const it of w.items){it.gx*=c;it.adv*=c;it.wp={...it.wp,sx:(1+it.wp.sx)*c-1}}w.width*=c;emit(w,core,wiN);return}
       if(S.hyph==='an'&&!w.whole){const br=breaks(chars);
         for(let j=br.length-1;j>=0;j--){const pre=[...chars.slice(0,br[j]),{...chars[br[j]-1],c:'-'}];const wp=buildWord(pre,hash(seed,1),em0*mul,fatOf());
           if(x+wp.width<=g.MR){emit(wp,core,wiN);newLine();place(chars.slice(br[j]),hash(seed,2),mul,core,wiN);return}}}
@@ -863,7 +869,7 @@ function layout(){
     emit(w,core,wiN);
   };
   const words=(chars,mul)=>{splitWords(chars).forEach((wd,j)=>{
-    if(j>0)x+=em0*mul*S.wsp*(1+(mulberry(hash(S.seed,wi,99))()-.5)*.5*S.messy);
+    if(j>0)x+=em0*mul*S.wsp*(1+(mulberry(hash(S.seed,wi,99))()-.5)*.5*S.messy*fT);
     if(!wd.length)return;wi++;
     const core=wd.map(c=>c.c).join('').replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu,'');
     oops(wd,core,mul);
@@ -1497,7 +1503,7 @@ $('#aiopen').onclick=()=>overlay('aisheet',true);
 $('#aiclose').onclick=()=>overlay('aisheet',false);
 $('#scrim').onclick=()=>{overlay('drawer',false);overlay('aisheet',false);overlay('exsheet',false)};
 addEventListener('keydown',e=>{if(e.key==='Escape'){overlay('drawer',false);overlay('aisheet',false);overlay('exsheet',false)}});
-$('#sreset').onclick=()=>{for(const k of ['slant','wide','wsp','lift','morph','pen','size','thick','gap','vary','messy','fatigue'])S[k]=DEF[k];setS('seed',S.seed);toast('Auf Standard zurückgesetzt.')};
+$('#sreset').onclick=()=>{for(const k of ['slant','wide','wsp','lift','morph','pen','size','thick','gap','vary','messy','fatigue','tempo','oops'])S[k]=DEF[k];setS('seed',S.seed);toast('Auf Standard zurückgesetzt.')};
 
 /* ---------- text + settings ---------- */
 const ta=$('#ta');
@@ -1513,7 +1519,7 @@ const curF=()=>FONTS.list.find(x=>x.id===S.font);
 let sfT;function keepStyle(){const f=curF();if(!f)return;f.st={};for(const k of STK)f.st[k]=S[k];clearTimeout(sfT);sfT=setTimeout(saveFonts,800)}
 function loadStyle(f){if(!f||!f.st||typeof f.st!=='object')return;for(const k of STK){const v=+f.st[k],r=document.querySelector(`input[data-k="${k}"]`);if(isFinite(v)&&r&&v>=+r.min&&v<=+r.max)S[k]=v}ls.set(KS,JSON.stringify(S));syncSet()}
 function setS(k,v){S[k]=v;ls.set(KS,JSON.stringify(S));keepStyle();syncSet();schedule();sp()}
-document.querySelectorAll('.seg[data-k]').forEach(g=>g.addEventListener('click',e=>{const b=e.target.closest('button');if(b)setS(g.dataset.k,g.dataset.k==='step'?+b.dataset.v:b.dataset.v)}));
+document.querySelectorAll('.seg[data-k]').forEach(g=>g.addEventListener('click',e=>{const b=e.target.closest('button');if(b)setS(g.dataset.k,g.dataset.k==='step'||g.dataset.k==='tempo'?+b.dataset.v:b.dataset.v)}));
 document.querySelectorAll('input[type=range]').forEach(r=>r.addEventListener('input',()=>setS(r.dataset.k,+r.value)));
 $('#inks').innerHTML=INKS.map(([c,n])=>`<button class="sw" data-c="${c}" style="background:${c}" aria-label="${n}"></button>`).join('');
 $('#inks').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setS('ink',b.dataset.c)});
