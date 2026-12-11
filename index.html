@@ -374,6 +374,7 @@ textarea:focus-visible{outline:0;border-color:var(--ink);box-shadow:0 0 0 1px va
   <p class="small" style="margin:0 0 4px">Änderungen siehst du sofort in der Vorschau.</p>
     <details class="card" open><summary>Schrift-Charakter</summary><div class="set">
       <span>Schreibweise</span><div class="seg" data-k="tempo"><button data-v="0">Schönschrift</button><button data-v="0.35">Normal</button><button data-v="0.65">Zügig</button><button data-v="1">Hektisch</button></div>
+      <span>Buchstaben verbinden (wie Schreibschrift)</span><div class="seg" data-k="conn"><button data-v="aus">Aus</button><button data-v="manche">Manche</button><button data-v="alle">Alle</button></div>
       <span>Stift</span><div class="seg" data-k="pen"><button data-v="druck">Füller (mit Druck)</button><button data-v="gleich">Fineliner</button><button data-v="bleistift">Bleistift</button></div>
       <label for="r-slant">Neigung</label><input type="range" id="r-slant" data-k="slant" min="-0.35" max="0.35" step="0.01">
       <label for="r-wide">Breite</label><input type="range" id="r-wide" data-k="wide" min="0.8" max="1.25" step="0.01">
@@ -443,7 +444,7 @@ const ORDER=[...SETS.flatMap(s=>Array.from(s[1])),...LIGS];
 const CORE=Array.from('abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.,!?-');
 const MAXV=5,PH=1.4,PT=1.0;
 const FORMATS={a4:{w:593,h:842},a4q:{w:842,h:593},a5:{w:420,h:595}},LSS={eng:17.5,mittel:24,weit:31};
-const DEF={paper:'liniert',bg:'creme',size:1.1,messy:.5,vary:.6,gap:.09,thick:.9,ink:'#1f3a93',step:1,seed:1,format:'a4',ls:'eng',rand:'aus',hyph:'an',fatigue:.4,font:'main',norm:'an',punct:'an',slant:0,wide:1,wsp:.34,lift:.8,morph:'an',pen:'druck',oops:'aus',tempo:.35,shapev:.5};
+const DEF={paper:'liniert',bg:'creme',size:1.1,messy:.5,vary:.6,gap:.09,thick:.9,ink:'#1f3a93',step:1,seed:1,format:'a4',ls:'eng',rand:'aus',hyph:'an',fatigue:.4,font:'main',norm:'an',punct:'an',slant:0,wide:1,wsp:.34,lift:.8,morph:'an',pen:'druck',oops:'aus',tempo:.35,shapev:.5,conn:'aus'};
 const INKS=[['#1f3a93','Blau'],['#1b1b1f','Schwarz'],['#4a4f58','Graphit'],['#0d6b5f','Petrol'],['#a3242f','Rot']];
 const SAMPLE='# Mein Wochenende\n\nLiebe Lena,\n\ndanke für deinen Brief! Die letzten Wochen waren ziemlich voll:\n- Schule und **viele** Tests\n- Training am Dienstag\n- Omas 80. Geburtstag\n\nWir haben Kuchen gebacken und bis spät abends gefeiert. ==Wann kommst du uns besuchen?==\n\nViele Grüße';
 const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v);return true}catch(e){return false}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
@@ -810,7 +811,7 @@ function buildWord(chars,seed,em,fat){
     const wp={dd:(.01+.11*T)*rng(),dy2:(rng()-.5)*.05*fT,sx:(rng()-.5)*.16*q+(S.wide-1)+.12*hx,sy:(rng()-.5)*.14*q,sl:(rng()-.5)*.16*q+.07*fat+S.slant+.2*hx,A:.018*q*rng()*(1+2.5*hx),f:1+rng()*2,ph:rng()*6.283,pw:(1+(rng()-.5)*.3*q)*(bold?1.7:1),el:S.shapev>0?elast(rng,S.shapev*(.7+.6*T)):null};
     if(PUN.has(u)&&items.length){const l=items[items.length-1];gx-=l.adv-(l.v.w*l.s*(1+l.wp.sx))*em-S.gap*.35*em}
     else if(items.length&&!items[items.length-1].gapAfter){const l=items[items.length-1];gx-=kern(l.v,l.s*(1+l.wp.sx),g.v,s*(1+wp.sx))*em}
-    items.push({v:g.v,gx,s,r,dy,wp,adv:(g.v.w*s*(1+wp.sx)+S.gap+.02*fat+(rng()-.5)*.1*m)*em});gx+=items[items.length-1].adv;prev=g;
+    items.push({ch:u,v:g.v,gx,s,r,dy,wp,adv:(g.v.w*s*(1+wp.sx)+S.gap+(S.conn==='alle'?.07:S.conn==='manche'?.035:0)+.02*fat+(rng()-.5)*.1*m)*em});gx+=items[items.length-1].adv;prev=g;
   }
   return{items,width:gx,miss,whole,hl,em};
 }
@@ -865,12 +866,31 @@ function layout(){
   const box=(x0,x1,w,core,wiN)=>{const e=w.em;pg.words.push({wi:wiN,core,x0,x1,y0:base-e*.9,y1:base+e*.4});
     if(w.hl){const a=x0-e*.18,b=x1+e*.18;pg.hl.push([a,yAt(a)-e*.5,b,yAt(b)-e*.5,b,yAt(b)+e*.14,a,yAt(a)+e*.14])}
     if(head)head.push({pg,k,x0,x1,base,slope,em:e})};
+  /* Verbindungsstrich wie in Schreibschrift: vom Ausgang des einen zum Eingang des nächsten Buchstabens */
+  const connect=(a,b)=>{
+    if(!/^\p{Ll}/u.test(b.ch)||!/\p{L}$/u.test(a.ch))return;
+    const rr=mulberry(hash(S.seed,wi,a.P.length,Math.round(b.base*7),77)),T=S.tempo??.35;
+    if(rr()>(S.conn==='alle'?.95:.4+.4*Math.max(0,T-.35)))return;
+    const e=a.e,len=P=>{let L=0;for(let i=3;i<P.length;i+=3)L+=Math.hypot(P[i]-P[i-3],P[i+1]-P[i-2]);return L},bx=q=>{let l=1e9,r=-1e9;for(const P of q.P)for(let i=0;i<P.length;i+=3){l=Math.min(l,P[i]);r=Math.max(r,P[i])}return[l,r]};
+    /* Ausgang: Ende des letzten echten Strichs (kein Punkt), rechts im Buchstaben, nicht unter der Linie */
+    const la=[...a.P].reverse().find(P=>P.length>=9&&len(P)>.25*e),fb=b.P.find(P=>P.length>=9&&len(P)>.2*e);if(!la||!fb)return;
+    const ja=la.length-3,A={x:la[ja],y:la[ja+1],w:la[ja+2],P:la,j:ja},Bq={x:fb[0],y:fb[1],w:fb[2],P:fb,j:0};
+    const ka=bx(a),kb=bx(b);
+    if(A.x<ka[0]+.35*(ka[1]-ka[0])||A.y>a.base+.12*e||A.y<a.base-.65*e)return;
+    if(Bq.x>kb[0]+.6*(kb[1]-kb[0])||Bq.y>b.base+.12*e||Bq.y<b.base-1.05*e)return;
+    const dx=Bq.x-A.x;if(dx<-.1*e||dx>.9*e)return;
+    const tan=(q,out)=>{const P=q.P,ii=q.j===0?Math.min(P.length-3,9):Math.max(0,q.j-9);let tx=out?q.x-P[ii]:P[ii]-q.x,ty=out?q.y-P[ii+1]:P[ii+1]-q.y;const l=Math.hypot(tx,ty)||1;tx=tx/l*.55+.45;ty=ty/l*.55;const m=Math.hypot(tx,ty)||1;return[tx/m,ty/m]};
+    const ta=tan(A,1),d=Math.hypot(dx,Bq.y-A.y),bs=b.base,c1=[A.x+ta[0]*d*.25+dx*.25,Math.max(A.y+ta[1]*d*.25,bs+.02*e)],c2=[Bq.x-Math.max(dx,.15*e)*.45,Bq.y+(bs-Bq.y)*.75],P=[],n=10,wc=Math.min(A.w,Bq.w)*.85;
+    for(let i=0;i<=n;i++){const t=i/n,u=1-t;P.push(u*u*u*A.x+3*u*u*t*c1[0]+3*u*t*t*c2[0]+t*t*t*Bq.x,u*u*u*A.y+3*u*u*t*c1[1]+3*u*t*t*c2[1]+t*t*t*Bq.y,wc)}
+    pg.ink.full.push(P);runs(pg.ink,P)};
   const emit=(w,core,wiN)=>{
-    let shift=0,x0=x,end=x;
+    let shift=0,x0=x,end=x,prv=null;
     for(const it of w.items){
       let X=x+it.gx-shift;
-      if(X+it.adv>g.MR+w.em*.3&&X>lineStart+4&&it.gx>shift){box(x0,X,w,core,wiN);newLine();shift=it.gx;x0=x;X=x}
-      const D=dft(X);inkGlyph(pg.ink,it.v,X,yAt(X)+it.dy+D.y*w.em,w.em,it.s*(1+D.s),it.r,{...it.wp,sl:it.wp.sl+D.sl});end=X+it.adv;
+      if(X+it.adv>g.MR+w.em*.3&&X>lineStart+4&&it.gx>shift){box(x0,X,w,core,wiN);newLine();shift=it.gx;x0=x;X=x;prv=null}
+      const D=dft(X),f0=pg.ink.full.length,B0=yAt(X)+it.dy+D.y*w.em;inkGlyph(pg.ink,it.v,X,B0,w.em,it.s*(1+D.s),it.r,{...it.wp,sl:it.wp.sl+D.sl});end=X+it.adv;
+      const cur={ch:it.ch,P:pg.ink.full.slice(f0),base:B0,e:w.em*it.s,gap:it.gapAfter};
+      if(prv&&S.conn!=='aus'&&!w.whole&&!prv.gap)connect(prv,cur);prv=cur;
     }
     x=w.items.length?end:x+w.width;box(x0,x,w,core,wiN);
   };
@@ -1521,7 +1541,7 @@ $('#aiopen').onclick=()=>overlay('aisheet',true);
 $('#aiclose').onclick=()=>overlay('aisheet',false);
 $('#scrim').onclick=()=>{overlay('drawer',false);overlay('aisheet',false);overlay('exsheet',false)};
 addEventListener('keydown',e=>{if(e.key==='Escape'){overlay('drawer',false);overlay('aisheet',false);overlay('exsheet',false)}});
-$('#sreset').onclick=()=>{for(const k of ['slant','wide','wsp','lift','morph','pen','size','thick','gap','vary','messy','fatigue','tempo','oops','shapev'])S[k]=DEF[k];setS('seed',S.seed);toast('Auf Standard zurückgesetzt.')};
+$('#sreset').onclick=()=>{for(const k of ['slant','wide','wsp','lift','morph','pen','size','thick','gap','vary','messy','fatigue','tempo','oops','shapev','conn'])S[k]=DEF[k];setS('seed',S.seed);toast('Auf Standard zurückgesetzt.')};
 
 /* ---------- text + settings ---------- */
 const ta=$('#ta');
