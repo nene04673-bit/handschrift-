@@ -4,6 +4,33 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Meine Handschrift</title>
+<style>
+html.locked body>*:not(#gate){display:none!important}
+html.locked body{background:#f1f1f1!important;margin:0}
+#gate{font:16px -apple-system,BlinkMacSystemFont,"Helvetica Neue",Helvetica,Arial,sans-serif;color:#777;text-align:center;padding:80px 20px}
+#gate h1{font-size:120px;font-weight:200;color:#222;margin:20px 0 40px;letter-spacing:-2px}
+#gate p{margin:0 0 30px;font-weight:600;color:#666}
+#gate input{font:inherit;width:220px;max-width:80%;padding:8px 10px;border:1px solid #ddd;border-radius:6px;background:#f7f7f7;color:#555;text-align:center;outline:none}
+#gate input:focus{border-color:#bbb;background:#fff}
+#gate.no input{animation:gsh .3s}
+@keyframes gsh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+</style>
+<script>
+/* Passwortsperre nur auf GitHub Pages: sieht aus wie eine 404-Seite. Einmal richtig eingegeben, bleibt das Gerät freigeschaltet. */
+(()=>{const K='hs-unlock',H='b929a1da64dc282006431a207e1c7c0de03d141573e714a2c0ee6ac1c3c3c27b';
+let ok=false;try{ok=localStorage.getItem(K)===H}catch(e){}
+if(ok||!/github\.io$/.test(location.hostname))return;
+const de=document.documentElement;de.classList.add('locked');const t0=document.title;document.title='404';
+const show=()=>{const g=document.createElement('div');g.id='gate';
+  g.innerHTML='<h1>404</h1><p>There isn\'t a page here.</p><input type="password" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Suche">';
+  document.body.prepend(g);const i=g.querySelector('input');
+  i.addEventListener('keydown',async e=>{if(e.key!=='Enter')return;
+    const d=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(i.value.trim().toLowerCase()));
+    const h=[...new Uint8Array(d)].map(b=>b.toString(16).padStart(2,'0')).join('');
+    if(h===H){try{localStorage.setItem(K,H)}catch(e){}g.remove();de.classList.remove('locked');document.title=t0}
+    else{g.classList.remove('no');void g.offsetWidth;g.classList.add('no');i.value=''}})};
+document.readyState==='loading'?document.addEventListener('DOMContentLoaded',show):show()})();
+</script>
 <meta name="claude:search" content="Ein Werkzeug, das getippten Text in die eigene Handschrift verwandelt. Man schreibt Buchstaben, Buchstabenpaare und Wörter mit dem Apple Pencil oder dem Finger auf eine linierte Übungsfläche, fügt Text mit Überschriften, Aufzählungen und Markierungen ein und bekommt Seiten auf liniertem Notizbuchpapier als PDF für GoodNotes. Mehrere Schriften möglich. Auch bekannt als Handschrift-Generator oder Text-zu-Handschrift.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
