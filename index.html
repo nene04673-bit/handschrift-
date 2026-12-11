@@ -376,7 +376,7 @@ textarea:focus-visible{outline:0;border-color:var(--ink);box-shadow:0 0 0 1px va
       <span>Stift</span><div class="seg" data-k="pen"><button data-v="druck">Füller (mit Druck)</button><button data-v="gleich">Fineliner</button><button data-v="bleistift">Bleistift</button></div>
       <label for="r-slant">Neigung</label><input type="range" id="r-slant" data-k="slant" min="-0.35" max="0.35" step="0.01">
       <label for="r-wide">Breite</label><input type="range" id="r-wide" data-k="wide" min="0.8" max="1.25" step="0.01">
-      <label for="r-wsp">Wortabstand</label><input type="range" id="r-wsp" data-k="wsp" min="0.18" max="0.7" step="0.01">
+      <label for="r-wsp">Wortabstand</label><input type="range" id="r-wsp" data-k="wsp" min="0.18" max="1.1" step="0.01">
       <label for="r-lift">Abstand zur Linie</label><input type="range" id="r-lift" data-k="lift" min="0" max="3" step="0.1">
       <span>Formen mischen</span><div class="seg" data-k="morph"><button data-v="an">An: Zwischenformen aus deinen Varianten</button><button data-v="aus">Aus</button></div>
       <span></span><button class="b" id="sreset">Auf Standard zurücksetzen</button>
@@ -397,7 +397,7 @@ textarea:focus-visible{outline:0;border-color:var(--ink);box-shadow:0 0 0 1px va
     </div></details>
     <details class="card" open><summary>Natürlichkeit</summary><div class="set">
       <label for="r-size">Größe</label><input type="range" id="r-size" data-k="size" min="0.7" max="1.4" step="0.05">
-      <label for="r-thick">Strichstärke</label><input type="range" id="r-thick" data-k="thick" min="0.4" max="1.8" step="0.05">
+      <label for="r-thick">Strichstärke</label><input type="range" id="r-thick" data-k="thick" min="0.4" max="2.5" step="0.05">
       <label for="r-gap">Buchstabenabstand</label><input type="range" id="r-gap" data-k="gap" min="0" max="0.25" step="0.01">
       <label for="r-vary">Buchstaben-Variation</label><input type="range" id="r-vary" data-k="vary" min="0" max="1" step="0.05">
       <label for="r-messy">Zeilen-Unruhe</label><input type="range" id="r-messy" data-k="messy" min="0" max="1" step="0.05">
@@ -1205,13 +1205,16 @@ async function unzip(buf){const u=new Uint8Array(buf),d=new DataView(u.buffer,u.
   return{names:Object.keys(F),async get(name){const f=F[name],s=f.lo+30+d.getUint16(f.lo+26,true)+d.getUint16(f.lo+28,true),data=u.subarray(s,s+f.cs);
     if(f.m===0)return data;if(f.m!==8)throw new Error('zip-m');return new Uint8Array(await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer())}}}
 /* Erkannte Wörter aus GoodNotes' Suchindex: [{lab, s:[[x,y,x,y,…]]}] (y nach unten) */
-function words(b){const P=GN.parse,out=[],f32=v=>new DataView(v.buffer,v.byteOffset,4).getFloat32(0,true);
+function words(b,sw=[]){const P=GN.parse,out=[],f32=v=>new DataView(v.buffer,v.byteOffset,4).getFloat32(0,true);
   for(const[fn,wt,v]of P(b)){if(fn!==6||wt!==2)continue;let lab=null;const s=[];
     for(const[g,w,x]of P(v)){if(g===3&&w===2&&lab===null)lab=td.decode(x);
-      if(g===7&&w===2){const pts=[];for(const[h,hw,y]of P(x))if(h===4&&hw===2){const q={};for(const[k,kw,z]of P(y))if(kw===5)q[k]=f32(z);pts.push(q[1]||0,q[2]||0)}if(pts.length)s.push(pts)}}
+      if(g===7&&w===2){const pts=[];for(const[h,hw,y]of P(x)){if(h===4&&hw===2){const q={};for(const[k,kw,z]of P(y))if(kw===5)q[k]=f32(z);pts.push(q[1]||0,q[2]||0)}if(h===6&&hw===5)sw.push(f32(y))}if(pts.length)s.push(pts)}}
     if(lab&&s.length)out.push({lab:lab.trim(),s})}
   return out}
-async function fromGoodnotes(buf){const z=await unzip(buf),out=[];for(const n of z.names)if(/^search\//.test(n)){try{out.push(...words(await z.get(n)))}catch(e){}}return out}
+async function fromGoodnotes(buf){const z=await unzip(buf),out=[],sw=[],ls=[];for(const n of z.names)if(/^search\//.test(n)){try{out.push(...words(await z.get(n),sw))}catch(e){}}
+  /* Linienabstand des Papiers (Papier-Ereignis 2, Feld 7) */
+  try{const P=GN.parse;for(const r of GN.recs(await z.get('index.events.pb')))for(const[fn,wt,v]of P(r))if(fn===2&&wt===2)for(const[f,w,x]of P(v))if(f===7&&w===1){const d=new DataView(x.buffer,x.byteOffset,8).getFloat64(0,true);if(d>8&&d<120)ls.push(d)}}catch(e){}
+  out.sw=sw;out.ls=md(ls);return out}
 
 const bb=ss=>{let a=1e9,b=-1e9,c=1e9,d=-1e9;for(const s of ss)for(let i=0;i<s.length;i+=2){a=Math.min(a,s[i]);b=Math.max(b,s[i]);c=Math.min(c,s[i+1]);d=Math.max(d,s[i+1])}return[a,b,c,d]};
 const md=a=>{if(!a.length)return null;a=[...a].sort((x,y)=>x-y);return a[a.length>>1]};
@@ -1250,10 +1253,42 @@ function extract(W,dim=2,pz=.12){
   const by={};for(const l of letters){const v=l.v;let t=-9;for(const st of v.s)for(let i=1;i<st.length;i+=3)t=Math.max(t,st[i]);l.t=t;(by[l.c]=by[l.c]||[]).push(l)}
   for(const c in by){const a=by[c],mw=md(a.map(l=>l.v.w)),mt=md(a.map(l=>l.t));for(const l of a)l.d=(l.ok?0:9)+Math.abs(l.v.w-mw)/(mw||1)+Math.abs(l.t-mt)/(Math.abs(mt)||1);a.sort((x,y)=>x.d-y.d)}
   const wb={};for(const w of words)(wb[w.c]=wb[w.c]||[]).push(w);
-  return{letters:by,words:wb,xh:gx}}
+  /* Schreibstil messen (em-Einheiten, x-Höhe = .37) */
+  const prof=(ix,base)=>{const L={},R={};for(const i of ix){const s=it2s(i);for(let j=0;j<s.length;j+=2){const a=j?j-2:j,n=Math.max(1,Math.ceil(Math.hypot(s[j]-s[a],s[j+1]-s[a+1])*k0/.02));
+    for(let m=1;m<=n;m++){const x=(s[a]+(s[j]-s[a])*m/n)*k0,y=(base-(s[a+1]+(s[j+1]-s[a+1])*m/n))*k0,bd=Math.floor((y+.45)/.1);L[bd]=Math.min(L[bd]??1e9,x);R[bd]=Math.max(R[bd]??-1e9,x)}}}return{L,R}};
+  const k0=.37/gx;let it2s;const gaps=[],wx=[],sl=[],wg=[];
+  for(const it of items){if(it.cl.length!==it.L.length)continue;it2s=i=>it.S2[i];
+    it.L.forEach((c,j)=>{const b=it.cl[j].b;if(XS.has(c))wx.push((b[1]-b[0])*k0);
+      if('lbdhk'.includes(c)){let best=null,h=0;for(const i of it.cl[j].i){const q=bb([it.S2[i]]);if(q[3]-q[2]>h){h=q[3]-q[2];best=it.S2[i]}}
+        if(best&&h>gx*1.2){let n=0,mx=0,my=0;for(let m=0;m<best.length;m+=2){mx+=best[m];my+=best[m+1];n++}mx/=n;my/=n;let cv=0,vy=0;for(let m=0;m<best.length;m+=2){cv+=(best[m]-mx)*(best[m+1]-my);vy+=(best[m+1]-my)**2}if(vy>0)sl.push(-cv/vy)}}});
+    for(let j=1;j<it.cl.length;j++){const A=prof(it.cl[j-1].i,it.base),B=prof(it.cl[j].i,it.base);let d=1e9;for(const i in A.R)for(const o of[-1,0,1]){const l=B.L[+i+o];if(l!==undefined)d=Math.min(d,l-A.R[i])}if(d<1e8)gaps.push(d)}}
+  const lines=[];for(const it of[...items].sort((a,b)=>a.base-b.base)){const l=lines[lines.length-1];if(l&&Math.abs(it.base-l[l.length-1].base)<gx*1.2)l.push(it);else lines.push([it])}
+  for(const l of lines){l.sort((a,b)=>a.b[0]-b.b[0]);for(let j=1;j<l.length;j++){const g=(l[j].b[0]-l[j-1].b[1])*k0;if(g>.05&&g<3)wg.push(g)}}
+  const st={};if(gaps.length>=8)st.gap=md(gaps);if(wg.length>=5)st.word=md(wg);if(wx.length>=8)st.wx=md(wx);if(sl.length>=5)st.slope=md(sl);
+  if(W.sw&&W.sw.length>=8)st.stroke=md(W.sw)*2/1.8333;if(W.ls)st.xhLS=gx/W.ls;
+  return{letters:by,words:wb,xh:gx,style:st}}
 return{fromGoodnotes,extract,unzip,words};
 })();
 
+
+/* Gemessenen Stil in Regler-Werte für die aktuelle Schrift umrechnen */
+function styleFor(st){
+  const X=stats().X||.37,out={},cl=(v,a,b)=>Math.round(Math.max(a,Math.min(b,v))*100)/100;
+  if(st.xhLS)out.size=cl(st.xhLS*17.5/(X*15),.7,1.4);
+  const gap=st.gap!=null?cl(st.gap/.37*X,0,.25):S.gap;if(st.gap!=null)out.gap=gap;
+  if(st.word!=null)out.wsp=cl(st.word/.37*X-gap,.18,1.1);
+  const ws=[],sls=[],pf=[];
+  for(const c in G()){if(clen(c)!==1)continue;for(const v0 of vars(c)){const v=norm(clean(v0,c),c);
+    if(XC.has(c)&&c!=='i')ws.push(v.w);
+    if('lbdhk'.includes(c)){let best=null,h=0;for(const t of v.s){let lo=1e9,hi=-1e9;for(let i=1;i<t.length;i+=3){lo=Math.min(lo,t[i]);hi=Math.max(hi,t[i])}if(hi-lo>h){h=hi-lo;best=t}}
+      if(best&&h>X*1.2){let n=0,mx=0,my=0;for(let i=0;i<best.length;i+=3){mx+=best[i];my+=best[i+1];n++}mx/=n;my/=n;let cv=0,vy=0;for(let i=0;i<best.length;i+=3){cv+=(best[i]-mx)*(best[i+1]-my);vy+=(best[i+1]-my)**2}if(vy>0)sls.push(cv/vy)}}
+    for(const t of v.s)for(let i=2;i<t.length;i+=9)pf.push(S.pen==='gleich'?1:S.pen==='bleistift'?.6+.55*t[i]:.55+.9*t[i])}}
+  if(st.wx!=null&&ws.length>=5)out.wide=cl((st.wx/.37)/(med(ws)/X),.8,1.25);
+  if(st.slope!=null&&sls.length>=3)out.slant=cl(st.slope-med(sls),-.35,.35);
+  if(st.stroke&&pf.length)out.thick=cl(st.stroke/(pf.reduce((a,b)=>a+b,0)/pf.length),.4,2.5);
+  return out}
+const STN={size:'Größe',gap:'Buchstabenabstand',wsp:'Wortabstand',wide:'Breite',slant:'Neigung',thick:'Strichstärke'};
+function applyStyle(st){const o=styleFor(st);for(const k in o)S[k]=o[k];ls.set(KS,JSON.stringify(S));syncSet();schedule();sp();return Object.keys(o).length}
 let exR=null;
 $('#exopen').onclick=()=>overlay('exsheet',true);
 $('#exclose').onclick=()=>overlay('exsheet',false);
@@ -1279,17 +1314,23 @@ function exShow(){
   for(const c of Object.keys(R.words).sort((a,b)=>a.localeCompare(b,'de'))){const a=R.words[c],n=Math.min(free(c),2);a.slice(0,Math.max(n,1)).forEach((w,i)=>{gw.append(item(c,w.v,i<n,true));nw++})}
   hl.textContent='Buchstaben';hw.textContent='Ganze Wörter';
   const p=document.createElement('p');p.className='hint';p.textContent='Tipp auf alles, was nicht passt (falscher Buchstabe darüber, abgeschnitten, zwei Buchstaben in einem). Ausgegraute Varianten werden nicht übernommen. Bei Wörtern prüf vor allem, ob das Wort darüber stimmt.';
+  const sb=document.createElement('div');const o=styleFor(R.style);
+  if(Object.keys(o).length){const h=document.createElement('h3');h.textContent='Dein Schreibstil';const ul=document.createElement('p');ul.className='hint';
+    ul.textContent='Gemessen an deiner Seite: '+Object.keys(o).map(k=>`${STN[k]} ${String(S[k]).replace('.',',')} → ${String(o[k]).replace('.',',')}`).join(' · ');
+    const lb=document.createElement('label');lb.className='chk';lb.innerHTML='<input type="checkbox" id="exst" checked> Größe, Abstände, Breite, Neigung und Strichstärke so einstellen wie auf der Seite';
+    sb.append(h,ul,lb)}
   const row=document.createElement('div');row.className='row';const ok=document.createElement('button');ok.className='b p';ok.id='exok';ok.onclick=exApply;row.append(ok);
-  box.append(p,hl,nl?gl:document.createTextNode('Keine einzelnen Buchstaben gefunden (alles verbunden geschrieben?).'),hw,nw?gw:document.createTextNode('Keine Wörter gefunden.'),row);
+  box.append(p,hl,nl?gl:document.createTextNode('Keine einzelnen Buchstaben gefunden (alles verbunden geschrieben?).'),hw,nw?gw:document.createTextNode('Keine Wörter gefunden.'),sb,row);const cb=$('#exst');if(cb)cb.onchange=exCount;
   for(const b of box.querySelectorAll('.exi'))drawThumb(b.querySelector('canvas'),b._v.v,b._v.word?null:b._v.c);
   exCount()}
-function exCount(){const n=$('#exres').querySelectorAll('.exi[aria-pressed=true]').length;const b=$('#exok');if(b){b.textContent=n?`${n} übernehmen`:'Nichts ausgewählt';b.disabled=!n}}
+function exCount(){const n=$('#exres').querySelectorAll('.exi[aria-pressed=true]').length,st=$('#exst')&&$('#exst').checked;const b=$('#exok');if(b){b.textContent=n?`${n} übernehmen`+(st?' + Stil':''):st?'Nur Stil übernehmen':'Nichts ausgewählt';b.disabled=!n&&!st}}
 function exApply(){
   const now=Date.now(),L=G();let k=0,w=0;
   for(const b of $('#exres').querySelectorAll('.exi[aria-pressed=true]')){const{c,v,word}=b._v,old=vars(c);if(old.length>=MAXV)continue;
     const nv=word?v:clean(v,c);L[c]={t:now,v:[...old,{w:r3(nv.w),s:nv.s.map(st=>st.map(r3))}],...((word||(L[c]&&L[c].w))&&clen(c)>1&&!isLig(c)?{w:1}:{})};queueDb(S.font,c);if(word)w++;else k++}
-  saveLocal(S.font);gen++;fontUI();buildGrid();select(sel);progress();sp();overlay('exsheet',false);$('#exres').innerHTML='';exR=null;
-  toast(`${k} Buchstaben-Varianten und ${w} Wörter übernommen.`)}
+  const doSt=$('#exst')&&$('#exst').checked;
+  saveLocal(S.font);gen++;fontUI();buildGrid();select(sel);progress();const ns=doSt?applyStyle(exR.style):0;sp();overlay('exsheet',false);$('#exres').innerHTML='';exR=null;
+  toast(`${k} Buchstaben-Varianten und ${w} Wörter übernommen`+(ns?', Stil angepasst.':'.'))}
 
 
 /* ---------- OneNote: Tinte als durchsichtiges Bild, alle Seiten untereinander ---------- */
