@@ -447,6 +447,7 @@ textarea:focus-visible{outline:0;border-color:var(--ink);box-shadow:0 0 0 1px va
       <label for="r-gap">Buchstabenabstand</label><input type="range" id="r-gap" data-k="gap" min="0" max="0.25" step="0.01">
       <label for="r-vary">Buchstaben-Variation</label><input type="range" id="r-vary" data-k="vary" min="0" max="1" step="0.05">
       <label for="r-shapev">Formvariation (jeder Buchstabe wird maschinell leicht abgewandelt)</label><input type="range" id="r-shapev" data-k="shapev" min="0" max="1" step="0.05">
+      <label for="r-calm">Ruhige Hand (glättet Zittern, zieht fast gerade Striche wie i, l, t und Bindestrich gerade)</label><input type="range" id="r-calm" data-k="calm" min="0" max="1" step="0.05">
       <label for="r-messy">Zeilen-Unruhe</label><input type="range" id="r-messy" data-k="messy" min="0" max="1" step="0.05">
       <label for="r-fat">Ermüdung zum Seitenende</label><input type="range" id="r-fat" data-k="fatigue" min="0" max="1" step="0.05">
       <span>Verschreiber (ab und zu ein durchgestrichener Wortanfang)</span><div class="seg" data-k="oops"><button data-v="aus">Aus</button><button data-v="selten">Selten</button><button data-v="oft">Öfter</button></div>
@@ -504,7 +505,7 @@ const ORDER=[...SETS.flatMap(s=>Array.from(s[1])),...LIGS];
 const CORE=Array.from('abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.,!?-');
 const MAXV=5,PH=1.4,PT=1.0;
 const FORMATS={a4:{w:593,h:842},a4q:{w:842,h:593},a5:{w:420,h:595},a6q:{w:420,h:298}},LSS={eng:17.5,mittel:24,weit:31};
-const DEF={paper:'liniert',bg:'creme',size:1.1,messy:.5,vary:.6,gap:.09,thick:.9,ink:'#1f3a93',step:1,seed:1,format:'a4',ls:'eng',rand:'aus',hyph:'an',fatigue:.4,font:'main',norm:'an',punct:'an',slant:0,wide:1,wsp:.34,lift:.8,morph:'an',pen:'druck',oops:'aus',tempo:.35,shapev:.5,conn:'aus',hcol:'',lines:'gerade'};
+const DEF={paper:'liniert',bg:'creme',size:1.1,messy:.5,vary:.6,gap:.09,thick:.9,ink:'#1f3a93',step:1,seed:1,format:'a4',ls:'eng',rand:'aus',hyph:'an',fatigue:.4,font:'main',norm:'an',punct:'an',slant:0,wide:1,wsp:.34,lift:.8,morph:'an',pen:'druck',oops:'aus',tempo:.35,shapev:.5,conn:'aus',calm:.6,hcol:'',lines:'gerade'};
 const INKS=[['#1f3a93','Blau'],['#1b1b1f','Schwarz'],['#4a4f58','Graphit'],['#0d6b5f','Petrol'],['#a3242f','Rot']];
 const SAMPLE='# Mein Wochenende\n\nLiebe Lena,\n\ndanke für deinen Brief! Die letzten Wochen waren ziemlich voll:\n- Schule und **viele** Tests\n- Training am Dienstag\n- Omas 80. Geburtstag\n\nWir haben Kuchen gebacken und bis spät abends gefeiert. ==Wann kommst du uns besuchen?==\n\nViele Grüße';
 const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v);return true}catch(e){return false}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
@@ -960,7 +961,7 @@ let CUR=null;
 function runs(out,P){let run=null,cw=-1;for(let i=3;i<P.length;i+=3){const w=Math.round((P[i-1]+P[i+2])/2*20)/20;if(!run||w!==cw){run={w,p:[P[i-3],P[i-2]],c:P.c};out.push(run);cw=w}run.p.push(P[i],P[i+1])}}
 function addStroke(o,P,c){P.c=c===undefined?CUR:c;if(o.full)o.full.push(P);runs(o,P)}
 /* Maschinelle Formvariation: weiches Verzerrungsfeld + veränderte Strichenden, je Buchstabe neu */
-function elast(rng,a){const k=[];for(let i=0;i<3;i++)k.push(3+rng()*6,(rng()-.5)*6,rng()*6.283,(rng()-.5)*6,3+rng()*6,rng()*6.283);return{E:.03*a,k,sd:(rng()*4294967296)>>>0,T:.1*a}}
+function elast(rng,a){const k=[];for(let i=0;i<3;i++)k.push(2+rng()*4,(rng()-.5)*4,rng()*6.283,(rng()-.5)*4,2+rng()*4,rng()*6.283);return{E:.03*a,k,sd:(rng()*4294967296)>>>0,T:.1*a}}
 function shapeVar(st,el,si){
   let a=st;const n=a.length/3;
   if(n>=5){let L=0;for(let i=3;i<a.length;i+=3)L+=Math.hypot(a[i]-a[i-3],a[i+1]-a[i-2]);
@@ -970,18 +971,40 @@ function shapeVar(st,el,si){
         if(e<0){let cut=0,i=3;while(i<a.length-6&&cut<-e){cut+=Math.hypot(a[i]-a[i-3],a[i+1]-a[i-2]);i+=3}a=a.slice(i-3)}
         else{const j=Math.min(9,a.length-3),dx=a[0]-a[j],dy=a[1]-a[j+1],d=Math.hypot(dx,dy);if(d>1e-4)a=[a[0]+dx/d*e,a[1]+dy/d*e,a[2]*.8,...a]}
         if(end)a=rev3(a)}}}
-  const k=el.k,E=el.E,o=new Array(a.length);
-  for(let i=0;i<a.length;i+=3){const x=a[i],y=a[i+1];let dx=0,dy=0;for(let j=0;j<3;j++){const q=k.slice(j*6,j*6+6);dx+=Math.sin(q[0]*x+q[1]*y+q[2])/(j+1);dy+=Math.sin(q[3]*x+q[4]*y+q[5])/(j+1)}
-    o[i]=x+E*dx;o[i+1]=y+E*dy;o[i+2]=a[i+2]}
+  const k=el.k,E=el.E,o=new Array(a.length),F=(x,y)=>{let dx=0,dy=0;for(let j=0;j<3;j++){const q=k.slice(j*6,j*6+6);dx+=Math.sin(q[0]*x+q[1]*y+q[2])/(j+1);dy+=Math.sin(q[3]*x+q[4]*y+q[5])/(j+1)}return[dx,dy]};
+  let L=0,mx=0,my=0;for(let i=0;i<a.length;i+=3){mx+=a[i];my+=a[i+1];if(i)L+=Math.hypot(a[i]-a[i-3],a[i+1]-a[i-2])}
+  const w=Math.min(1,L/.45),c=F(mx/(a.length/3),my/(a.length/3));
+  for(let i=0;i<a.length;i+=3){const x=a[i],y=a[i+1],d=F(x,y);
+    o[i]=x+E*(w*d[0]+(1-w)*c[0]);o[i+1]=y+E*(w*d[1]+(1-w)*c[1]);o[i+2]=a[i+2]}
   return o}
+/* Ruhige Hand: Zittern glätten (Ecken bleiben), fast gerade Striche gerade ziehen */
+const CALM=new WeakMap();
+function calmStroke(a,c,only){
+  if(c<=0||a.length<9)return a;let m=only?null:CALM.get(a);if(m&&m.has(c))return m.get(c);
+  const n=a.length/3,x=[],y=[];for(let i=0;i<n;i++){x.push(a[3*i]);y.push(a[3*i+1])}
+  const cum=[0];for(let i=1;i<n;i++)cum.push(cum[i-1]+Math.hypot(x[i]-x[i-1],y[i]-y[i-1]));const L=cum[n-1];
+  let o=a;
+  if(L>.02){
+    const pin=new Array(n).fill(false),h=Math.max(.025,L*.08);pin[0]=pin[n-1]=true;
+    for(let i=1;i<n-1;i++){let j=i,k=i;while(j>0&&cum[i]-cum[j]<h)j--;while(k<n-1&&cum[k]-cum[i]<h)k++;
+      const ax=x[i]-x[j],ay=y[i]-y[j],bx=x[k]-x[i],by=y[k]-y[i],la=Math.hypot(ax,ay),lb=Math.hypot(bx,by);
+      if(la>1e-4&&lb>1e-4&&(ax*bx+ay*by)/(la*lb)<.55)pin[i]=true}
+    let X=x.slice(),Y=y.slice();const it=only?0:Math.round(1+5*c);
+    for(let t=0;t<it;t++){const X2=X.slice(),Y2=Y.slice();for(let i=1;i<n-1;i++)if(!pin[i]){X2[i]=(X[i-1]+2*X[i]+X[i+1])/4;Y2[i]=(Y[i-1]+2*Y[i]+Y[i+1])/4}X=X2;Y=Y2}
+    const ex=X[n-1]-X[0],ey=Y[n-1]-Y[0],ch=Math.hypot(ex,ey);
+    if(ch>.03){let dv=0;for(let i=1;i<n-1;i++)dv=Math.max(dv,Math.abs((X[i]-X[0])*ey-(Y[i]-Y[0])*ex)/ch);
+      const r=dv/ch,lim=.08+.06*c;
+      if(r<lim){const b=c*Math.min(1,1.3*(1-r/lim));for(let i=1;i<n-1;i++){const u=((X[i]-X[0])*ex+(Y[i]-Y[0])*ey)/(ch*ch);X[i]+=(X[0]+u*ex-X[i])*b;Y[i]+=(Y[0]+u*ey-Y[i])*b}}}
+    o=[];for(let i=0;i<n;i++)o.push(X[i],Y[i],a[3*i+2])}
+  if(only)return o;if(!m)CALM.set(a,m=new Map());m.set(c,o);return o}
 const rev3=a=>{const o=[];for(let i=a.length-3;i>=0;i-=3)o.push(a[i],a[i+1],a[i+2]);return o};
 function inkGlyph(out,v,X,B,em,s,r,wp){
   const cx=v.w/2,co=Math.cos(r),si=Math.sin(r),sx=wp.sx,sy=wp.sy;
   for(const st0 of v.s){
-    const si0=v.s.indexOf(st0),st=wp.el?shapeVar(st0,wp.el,si0):st0;
+    const si0=v.s.indexOf(st0),c0=calmStroke(st0,S.calm??.6),st=wp.el?calmStroke(shapeVar(c0,wp.el,si0),S.calm??.6,1):c0;let sL=0;for(let i=3;i<c0.length;i+=3)sL+=Math.hypot(c0[i]-c0[i-3],c0[i+1]-c0[i-2]);const aw=Math.min(1,sL/.6)*(1-.85*(S.calm??.6));
     let dX=0,dY=0;if(wp.dd&&v.s.length>1&&st.length<=60){let a=1e9,b=-1e9,c=1e9,d=-1e9;for(let i=0;i<st.length;i+=3){a=Math.min(a,st[i]);b=Math.max(b,st[i]);c=Math.min(c,st[i+1]);d=Math.max(d,st[i+1])}if(b-a<.09&&d-c<.09&&c>.42){dX=wp.dd;dY=wp.dy2}}
     const P=[],n=st.length/3,ph1=wp.ph+st.length,ph2=wp.ph*1.7+st.length*.3,jx=wp.A*1.4*Math.sin(wp.ph*3.1+si0*1.7),jy=wp.A*1.4*Math.cos(wp.ph*2.3+si0*2.9);
-    for(let i=0;i<st.length;i+=3){const t=i/3/Math.max(1,n-1),nx=wp.A*Math.sin(6.283*wp.f*t+ph1),ny=wp.A*Math.sin(6.283*wp.f*t+ph2);
+    for(let i=0;i<st.length;i+=3){const t=i/3/Math.max(1,n-1),nx=wp.A*aw*Math.sin(6.283*wp.f*Math.min(1,sL/.4+.25)*t+ph1),ny=wp.A*aw*Math.sin(6.283*wp.f*Math.min(1,sL/.4+.25)*t+ph2);
       const gx=(st[i]-cx)*(1+sx)+wp.sl*st[i+1]+nx+jx+dX,gy=st[i+1]*(1+sy)+ny+jy+dY;
       const lx=gx*em*s,ly=-gy*em*s;P.push(X+cx*(1+sx)*em*s+lx*co-ly*si,B+lx*si+ly*co,S.thick*s*wp.pw*(S.pen==='gleich'?1:S.pen==='bleistift'?.6+.55*st[i+2]:.55+.9*st[i+2]))}
     if(P.length===3)P.push(P[0]+.15,P[1],P[2]);
@@ -2118,7 +2141,7 @@ $('#aiopen').onclick=()=>overlay('aisheet',true);
 $('#aiclose').onclick=()=>overlay('aisheet',false);
 $('#scrim').onclick=()=>OVL.forEach(k=>overlay(k,false));
 addEventListener('keydown',e=>{if(e.key==='Escape'){OVL.forEach(k=>overlay(k,false));$('#moremenu').hidden=true}});
-$('#sreset').onclick=()=>{for(const k of ['slant','wide','wsp','lift','morph','pen','size','thick','gap','vary','messy','fatigue','tempo','oops','shapev','conn'])S[k]=DEF[k];setS('seed',S.seed);toast('Auf Standard zurückgesetzt.')};
+$('#sreset').onclick=()=>{for(const k of ['slant','wide','wsp','lift','morph','pen','size','thick','gap','vary','messy','fatigue','tempo','oops','shapev','conn','calm'])S[k]=DEF[k];setS('seed',S.seed);toast('Auf Standard zurückgesetzt.')};
 
 /* ---------- text + settings ---------- */
 const ta=$('#ta');
