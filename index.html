@@ -252,7 +252,7 @@ textarea:focus-visible{outline:0;border-color:var(--ink);box-shadow:0 0 0 1px va
   .editor textarea{flex:1;min-height:180px;resize:none}
   .pv{padding:0 6px 20px}
   .bar{position:sticky;top:0}
-  #gal{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding-bottom:40px}
+  #gal,#ws{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding-bottom:40px}
 }
 @media(max-width:900px){.bar{top:0}.tabs{position:sticky;top:0;z-index:5}}
 .exg{display:grid;grid-template-columns:repeat(auto-fill,minmax(62px,1fr));gap:6px;margin:6px 0 4px}
@@ -265,6 +265,12 @@ textarea:focus-visible{outline:0;border-color:var(--ink);box-shadow:0 0 0 1px va
 #exsample{white-space:pre-wrap;background:var(--bg2);border-radius:10px;padding:10px 12px;font-size:15px;margin:8px 0}
 #exres h3{margin:16px 0 2px}
 .mwrap{position:relative}
+.wspages{display:flex;flex-direction:column;gap:22px;max-width:920px;margin:0 auto;padding-bottom:40px}
+.wspg{position:relative;width:100%;background:#fff;box-shadow:0 0 0 1px rgba(60,50,30,.10),0 3px 10px -4px rgba(60,50,30,.25)}
+.wspg canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.wspg canvas+canvas{touch-action:pinch-zoom;cursor:text}
+.wsed{position:absolute;z-index:4;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px;width:min(360px,92%);box-shadow:0 14px 30px -14px rgba(30,20,10,.45)}
+.wsed textarea{min-height:76px;font-size:16px}
 .menu{position:absolute;left:0;top:calc(100% + 6px);z-index:12;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px;display:flex;flex-direction:column;min-width:min(320px,86vw);box-shadow:0 18px 40px -18px rgba(30,20,10,.45);animation:rise .2s}
 .menu button{border:0;background:none;color:var(--ink);text-align:left;font:500 15px -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;min-height:44px;padding:0 12px;border-radius:8px;cursor:pointer}
 .menu button:hover{background:var(--panel)}.menu button:disabled{opacity:.4}
@@ -287,6 +293,7 @@ textarea:focus-visible{outline:0;border-color:var(--ink);box-shadow:0 0 0 1px va
 <nav class="tabs" role="tablist"><div id="tabw">
   <button role="tab" id="t-learn" aria-selected="true">Schrift lernen</button>
   <button role="tab" id="t-text" aria-selected="false">Text → PDF</button>
+  <button role="tab" id="t-ws" aria-selected="false">Arbeitsblatt</button>
   <button role="tab" id="t-gal" aria-selected="false" hidden>Schriften teilen</button>
   <span class="tabi" id="tabi"></span>
 </div></nav>
@@ -335,14 +342,19 @@ textarea:focus-visible{outline:0;border-color:var(--ink);box-shadow:0 0 0 1px va
   <div class="editor">
     <div class="edhead"><h2>Dein Text</h2><span class="small" id="tnote"></span></div>
     <div class="tools" id="tools" aria-label="Formatieren">
-      <button data-md="h1">Überschrift</button><button data-md="h2">Unterüberschrift</button><button data-md="li">Aufzählung</button><button data-md="ol">Nummeriert</button><button data-md="b"><b>Fett</b></button><button data-md="hl"><mark>Markieren</mark></button><button data-md="pb">Neue Seite</button>
+      <button data-md="h1">Überschrift</button><button data-md="h2">Unterüberschrift</button><button data-md="li">Aufzählung</button><button data-md="ol">Nummeriert</button><button data-md="b"><b>Fett</b></button><button data-md="hl"><mark>Markieren</mark></button><button data-md="u"><u>Unterstreichen</u></button><button data-md="s"><s>Durchstreichen</s></button><button data-md="ci">Einkreisen</button><button data-md="col" style="color:#c62828">Rot</button><button data-md="m">Formel</button><button data-md="box">Kasten</button><button data-md="tbl">Tabelle</button><button data-md="mm">Mindmap</button><button data-md="card">Lernkarte</button><button data-md="pb">Neue Seite</button>
     </div>
     <textarea id="ta" aria-label="Text, der in Handschrift umgewandelt wird"></textarea>
     <div class="row">
       <button class="b p" id="aiopen">Prompt für ChatGPT &amp; Co.</button>
       <button class="b" id="setopen">Schrift und Seite anpassen</button>
     </div>
-    <p class="md">Tipp: Markier Text und tipp oben auf eine Formatierung. Oder tipp direkt: <code># Überschrift</code> · <code>- Punkt</code> · <code>1. Punkt</code> · <code>**fett**</code> · <code>==markiert==</code> · <code>---</code> neue Seite</p>
+    <p class="md">Tipp: Markier Text und tipp oben auf eine Formatierung. Oder tipp direkt: <code># Überschrift</code> · <code>- Punkt</code> · <code>1. Punkt</code> · <code>**fett**</code> · <code>==markiert==</code> · <code>__unterstrichen__</code> · <code>~~durchgestrichen~~</code> · <code>((eingekreist))</code> · <code>[rot]farbig[/]</code> · <code>-&gt;</code> Pfeil · <code>---</code> neue Seite</p>
+    <details class="md" style="margin-top:4px"><summary style="min-height:32px">Mehr: Formeln, Kästen, Tabellen, Mindmaps, Lernkarten</summary>
+      <p style="margin:4px 0">Formel: <code>$a^2 + b^2 = c^2$</code>, Bruch <code>$3/4$</code> oder <code>$(a+b)/2$</code>, Wurzel <code>$sqrt(16)$</code>, tief <code>$x_1$</code>, Zeichen <code>*</code> → ·, <code>&lt;=</code> → ≤, <code>!=</code> → ≠, <code>pi</code> → π.<br>
+      Kasten: Zeilen mit <code>&gt; </code> beginnen. Tabelle: <code>| Spalte | Spalte |</code> je Zeile.<br>
+      Mindmap: <code>[mindmap]</code>, dann das Thema, darunter <code>- Ast</code> und eingerückt <code>  - Unterpunkt</code>, zum Schluss <code>[/mindmap]</code>.<br>
+      Lernkarten: <code>Begriff :: Erklärung</code>, je Zeile eine Karte (Vorderseite, Rückseite). Farben: rot, blau, grün, lila, orange, schwarz, grau, pink, petrol.</p></details>
   </div>
   <div class="pv">
     <div class="bar">
@@ -368,6 +380,20 @@ textarea:focus-visible{outline:0;border-color:var(--ink);box-shadow:0 0 0 1px va
     <div class="pages" id="pages"></div>
     <p class="small">Tipp: Tippe auf ein Wort in der Vorschau, um es anders zu mischen oder von Hand neu zu schreiben. Das PDF teilst du an GoodNotes (Teilen → GoodNotes → Als neues Dokument importieren). Mit „Als GoodNotes-Datei“ wird deine Schrift in GoodNotes zu echter Tinte, die du radieren, verschieben und ergänzen kannst.</p>
   </div>
+</section>
+
+<section id="ws" hidden>
+  <div class="bar">
+    <button class="b p" id="wsopen">PDF oder Foto öffnen</button>
+    <label class="small" for="wssize">Schriftgröße</label><input type="range" id="wssize" min="0.5" max="2.2" step="0.05" value="1" style="width:150px">
+    <button class="b" id="wspdf" disabled>Als PDF speichern</button>
+    <button class="b" id="wsgn" disabled>Als GoodNotes-Datei</button>
+    <span class="small" id="wsstat" aria-live="polite"></span>
+  </div>
+  <input type="file" id="wsfile" accept="application/pdf,.pdf,image/*" hidden>
+  <div id="wsempty" class="empty">Arbeitsblatt ausfüllen: Öffne ein PDF oder ein Foto. Tipp dann auf die Stelle, an der du schreiben willst, und gib den Text ein. Er erscheint dort in deiner Handschrift. Geschriebenes kannst du antippen zum Ändern oder mit dem Finger verschieben.</div>
+  <div id="wspages" class="wspages"></div>
+  <div id="wsed" class="wsed" hidden><textarea id="wsta" aria-label="Text an dieser Stelle" placeholder="Text eingeben …"></textarea><div class="row" style="margin-top:6px"><button class="b p" id="wsok">Fertig</button><button class="b warn" id="wsdel">Löschen</button></div></div>
 </section>
 
 <section id="gal" hidden>
@@ -1713,7 +1739,7 @@ $('#onb').onclick=async()=>{
 };
 
 /* ---------- Mehr-Menü ---------- */
-$('#more').onclick=e=>{e.stopPropagation();const m=$('#moremenu'),on=m.hidden;m.hidden=!on;$('#more').setAttribute('aria-expanded',on)};
+$('#more').onclick=e=>{e.stopPropagation();const m=$('#moremenu'),on=m.hidden;m.hidden=!on;$('#more').setAttribute('aria-expanded',on);if(on){m.style.left='0';m.style.right='auto';const r=m.getBoundingClientRect();if(r.right>innerWidth-8){m.style.left='auto';m.style.right='0'}}};
 addEventListener('click',e=>{if(!e.target.closest('.mwrap')){$('#moremenu').hidden=true;$('#more').setAttribute('aria-expanded','false')}});
 $('#moremenu').addEventListener('click',e=>{if(e.target.closest('button')){$('#moremenu').hidden=true;$('#more').setAttribute('aria-expanded','false')}});
 const fileBase=()=>docTitle().replace(/[\\/:*?"<>|]+/g,'').replace(/\s+/g,' ').trim()||'Handschrift';
@@ -1723,7 +1749,7 @@ function svgDoc(L,mode){
   const g=L.g,gap=24,n=L.pages.length,TH=n*g.H+(n-1)*gap,ic=inkC(),PP=paper(g),q=v=>Math.round(v*10)/10;
   const pd=(P,st)=>{let d='M'+q(P[0])+' '+q(P[1]);for(let i=st;i<P.length;i+=st)d+='L'+q(P[i])+' '+q(P[i+1]);return d};
   let o=`<svg xmlns="http://www.w3.org/2000/svg" width="${g.W}pt" height="${TH}pt" viewBox="0 0 ${g.W} ${TH}">\n`;
-  if(mode==='ani')o+='<style>.s{fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;animation:w linear forwards}@keyframes w{to{stroke-dashoffset:0}}</style>\n';
+  if(mode==='ani')o+='<style>.s{fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;animation:w linear forwards}@keyframes w{to{stroke-dashoffset:0}}.d{fill:none;stroke-linecap:round;opacity:0;animation:o 0s forwards}@keyframes o{to{opacity:1}}</style>\n';
   let t=.4,last=null;
   L.pages.forEach((pg,i)=>{o+=`<g transform="translate(0 ${i*(g.H+gap)})">\n`;
     if(mode!=='plot'){o+=`<rect width="${g.W}" height="${g.H}" fill="${rgb(PP.bg)}"/>\n`;
@@ -1735,7 +1761,7 @@ function svgDoc(L,mode){
     else if(mode==='plot'){o+='<g fill="none" stroke-width="0.6" stroke-linecap="round" stroke-linejoin="round">\n';for(const P of pg.ink.full)o+=`<path d="${pd(P,3)}" stroke="${P.c||ic}"/>\n`;o+='</g>\n'}
     else{if(i>0)t+=.8;for(const P of pg.ink.full){let len=0,w=0;for(let j=3;j<P.length;j+=3)len+=Math.hypot(P[j]-P[j-3],P[j+1]-P[j-2]);for(let j=2;j<P.length;j+=3)w+=P[j];w/=P.length/3;
       if(last)t+=Math.hypot(P[0]-last[0],P[1]-last[1])>18?.14:.03;const dur=Math.max(.05,len/150);
-      o+=`<path class="s" pathLength="1" d="${pd(P,3)}" stroke="${P.c||ic}" stroke-width="${q(w)}" style="animation-duration:${dur.toFixed(2)}s;animation-delay:${t.toFixed(2)}s"/>\n`;t+=dur;last=[P[P.length-3],P[P.length-2]]}}
+      o+=len<2?`<path class="d" d="${pd(P,3)}" stroke="${P.c||ic}" stroke-width="${q(w)}" style="animation-delay:${t.toFixed(2)}s"/>\n`:`<path class="s" pathLength="1" d="${pd(P,3)}" stroke="${P.c||ic}" stroke-width="${q(w)}" style="animation-duration:${dur.toFixed(2)}s;animation-delay:${t.toFixed(2)}s"/>\n`;t+=dur;last=[P[P.length-3],P[P.length-2]]}}
     o+='</g>\n'});
   return o+'</svg>\n'}
 for(const[id,mode,msg]of[['#svgb','voll','SVG gespeichert. Es lässt sich ohne Qualitätsverlust beliebig vergrößern.'],['#plotb','plot','Plotter-SVG gespeichert: jeder Strich ist eine einzelne Linie ohne Hintergrund. In Cricut Design Space die Linien auf „Zeichnen“ stellen.'],['#anib','ani','Animiertes SVG gespeichert. Öffne es im Browser: die Schrift schreibt sich Strich für Strich selbst.']])
@@ -1876,6 +1902,97 @@ $('#gnrput').onclick=()=>{const v=$('#gnrtext').value,old=text;ta.value=v;ta.dis
 $('#gnradd').onclick=()=>{const v=$('#gnrtext').value;ta.value=(text.trim()?text.replace(/\s*$/,'')+'\n\n':'')+v;ta.dispatchEvent(new Event('input'));overlay('gnrsheet',false);tab('text');toast('Text angehängt.')};
 $('#gnrtxt').onclick=()=>saveFile('Handschrift als Text.txt',new Blob([$('#gnrtext').value],{type:'text/plain'}),()=>toast('Textdatei gespeichert.'));
 
+/* ---------- Arbeitsblatt ausfüllen (PDF oder Foto) ---------- */
+const WS={src:null,pages:[],ents:[],sel:null,nid:1};
+let pdfjsP=null;
+const loadPdfjs=()=>pdfjsP||(pdfjsP=import('./vendor/pdfjs/pdf.min.mjs').then(m=>{m.GlobalWorkerOptions.workerSrc=new URL('vendor/pdfjs/pdf.worker.min.mjs',location.href).href;return m}).catch(e=>{pdfjsP=null;throw e}));
+$('#wsopen').onclick=()=>$('#wsfile').click();
+$('#wsfile').onchange=async e=>{
+  const fl=e.target.files[0];e.target.value='';if(!fl)return;const st=$('#wsstat');st.textContent='Wird geöffnet …';
+  try{const bytes=new Uint8Array(await fl.arrayBuffer());let pages=[];
+    if(fl.type==='application/pdf'||/\.pdf$/i.test(fl.name)){
+      let lib;try{lib=await loadPdfjs()}catch(err){st.textContent='PDFs lassen sich hier nicht öffnen. Öffne die App im Browser oder nimm ein Foto bzw. einen Screenshot des Arbeitsblatts.';return}
+      const doc=await lib.getDocument({data:bytes.slice()}).promise;
+      for(let i=1;i<=Math.min(doc.numPages,40);i++){const p=await doc.getPage(i),v=p.getViewport({scale:1});pages.push({W:v.width,H:v.height,pdf:p})}
+      WS.src={kind:'pdf',bytes,name:fl.name,doc}}
+    else{const url=URL.createObjectURL(new Blob([bytes],{type:fl.type||'image/jpeg'})),img=new Image();await new Promise((r,j)=>{img.onload=r;img.onerror=j;img.src=url});
+      const W=595.28,H=W*img.naturalHeight/img.naturalWidth;pages=[{W,H,img}];WS.src={kind:'img',bytes,name:fl.name,img}}
+    WS.pages=pages;WS.ents=[];WS.sel=null;wsBuild();st.textContent=pages.length===1?'Tipp auf die Stelle, an der du schreiben willst.':`${pages.length} Seiten. Tipp auf die Stelle, an der du schreiben willst.`;
+  }catch(err){console.error(err);st.textContent='Diese Datei konnte nicht geöffnet werden.'}
+};
+function wsBuild(){
+  const box=$('#wspages');box.textContent='';$('#wsempty').hidden=!!WS.pages.length;$('#wspdf').disabled=$('#wsgn').disabled=!WS.pages.length;
+  WS.pages.forEach((p,i)=>{const w=document.createElement('div');w.className='wspg';w.style.aspectRatio=p.W+'/'+p.H;
+    const bg=document.createElement('canvas'),ink=document.createElement('canvas');ink.setAttribute('aria-label','Seite '+(i+1)+': tippen zum Schreiben');w.append(bg,ink);box.append(w);
+    p.wrap=w;p.bg=bg;p.ink=ink;wsEvents(i)});
+  requestAnimationFrame(wsPaintAll)}
+async function wsBg(p,cv,scale){const x=cv.getContext('2d');x.setTransform(1,0,0,1,0,0);x.fillStyle='#fff';x.fillRect(0,0,cv.width,cv.height);
+  if(p.pdf){const v=p.pdf.getViewport({scale});await p.pdf.render({canvasContext:x,viewport:v}).promise}else x.drawImage(p.img,0,0,cv.width,cv.height)}
+let wsT=0;
+async function wsPaintAll(){const my=++wsT;for(const p of WS.pages){if(my!==wsT)return;const d=devicePixelRatio||1,w=p.wrap.clientWidth;if(!w)continue;const k=w/p.W*d;
+  if(p._bw!==w){p._bw=w;p.bg.width=Math.round(p.W*k);p.bg.height=Math.round(p.H*k);try{await wsBg(p,p.bg,k)}catch(e){console.error(e)}}wsPaint(WS.pages.indexOf(p))}}
+function wsInk(e,p){
+  const em=15*S.size*e.sz,lh=em*1.25,maxW=Math.max(em*3,p.W-e.x-14),out=Object.assign([],{full:[]}),sp=em*S.wsp;let j=0,y=e.y,mx=0,nl=0;
+  for(const para of e.t.split('\n')){let x=e.x;nl++;
+    for(const wd of splitWords(parseInline(para))){if(!wd.length)continue;const w=buildWord(wd,hash(S.seed,e.id,j++),em,0);
+      if(x>e.x&&x+w.width>e.x+maxW){x=e.x;y+=lh;nl++}
+      CUR=(w.fl&&w.fl.col)||null;for(const it of w.items)inkGlyph(out,it.v,x+it.gx,y+it.dy,w.em,it.s,it.r,it.wp);x+=w.width;mx=Math.max(mx,x);x+=sp}
+    y+=lh}
+  CUR=null;e.bb=[e.x-4,e.y-em*.9,Math.max(mx,e.x+em*2)+4,e.y+(nl-1)*lh+em*.4];return out}
+function wsPaint(i){const p=WS.pages[i];if(!p)return;const[x,w]=fitCanvas(p.ink),k=w/p.W;x.scale(k,k);x.lineCap='round';x.lineJoin='round';
+  for(const e of WS.ents){if(e.pi!==i)continue;inkRuns(x,wsInk(e,p));if(WS.sel===e){x.strokeStyle='rgba(43,40,36,.45)';x.setLineDash([4,3]);x.lineWidth=.8;x.strokeRect(e.bb[0],e.bb[1],e.bb[2]-e.bb[0],e.bb[3]-e.bb[1]);x.setLineDash([])}}}
+function wsEvents(i){const p=WS.pages[i],cv=p.ink;let drag=null;
+  const pt=ev=>{const r=cv.getBoundingClientRect();return[(ev.clientX-r.left)/r.width*p.W,(ev.clientY-r.top)/r.height*p.H,r.width/p.W]};
+  cv.addEventListener('pointerdown',ev=>{const[x,y]=pt(ev),hit=[...WS.ents].reverse().find(e=>e.pi===i&&e.bb&&x>=e.bb[0]&&x<=e.bb[2]&&y>=e.bb[1]&&y<=e.bb[3]);
+    drag={x,y,hit,ox:hit?hit.x:0,oy:hit?hit.y:0,moved:false};try{cv.setPointerCapture(ev.pointerId)}catch(e){}});
+  cv.addEventListener('pointermove',ev=>{if(!drag||!drag.hit)return;const[x,y,s]=pt(ev);if(!drag.moved&&Math.hypot(x-drag.x,y-drag.y)*s<6)return;drag.moved=true;ev.preventDefault();
+    drag.hit.x=drag.ox+x-drag.x;drag.hit.y=drag.oy+y-drag.y;WS.sel=drag.hit;wsPaint(i);wsEdPos()});
+  cv.addEventListener('pointerup',()=>{const d=drag;drag=null;if(!d||d.moved)return;
+    if(d.hit){wsEdit(d.hit);return}
+    if(WS.sel&&!$('#wsed').hidden){wsDone();return}
+    const e={id:WS.nid++,pi:i,x:d.x,y:d.y,t:'',sz:+$('#wssize').value};WS.ents.push(e);wsEdit(e)});
+  cv.addEventListener('pointercancel',()=>{drag=null})}
+function wsEdPos(){const e=WS.sel,ed=$('#wsed');if(!e||ed.hidden)return;const p=WS.pages[e.pi],k=p.wrap.clientWidth/p.W,bb=e.bb||[e.x,e.y,e.x,e.y];
+  if(ed.parentNode!==p.wrap)p.wrap.append(ed);const left=Math.max(0,Math.min(p.wrap.clientWidth-ed.offsetWidth,bb[0]*k));ed.style.left=left+'px';
+  const below=bb[3]*k+8;ed.style.top=(below+ed.offsetHeight>p.wrap.clientHeight?Math.max(0,bb[1]*k-ed.offsetHeight-8):below)+'px'}
+function wsEdit(e){WS.sel=e;const ed=$('#wsed');ed.hidden=false;$('#wsta').value=e.t;$('#wssize').value=e.sz;wsPaint(e.pi);wsEdPos();$('#wsta').focus()}
+function wsDone(){const e=WS.sel;$('#wsed').hidden=true;WS.sel=null;if(e&&!e.t.trim())WS.ents=WS.ents.filter(x=>x!==e);if(e)wsPaint(e.pi)}
+$('#wsta').addEventListener('input',()=>{const e=WS.sel;if(!e)return;e.t=$('#wsta').value;wsPaint(e.pi);wsEdPos()});
+$('#wssize').addEventListener('input',()=>{const e=WS.sel;if(!e)return;e.sz=+$('#wssize').value;wsPaint(e.pi);wsEdPos()});
+$('#wsok').onclick=wsDone;
+$('#wsdel').onclick=()=>{const e=WS.sel;if(!e)return;e.t='';wsDone()};
+new ResizeObserver(()=>{if(!$('#ws').hidden&&WS.pages.length){wsPaintAll();wsEdPos()}}).observe($('#wspages'));
+/* Hintergrund als JPEG (für PDF-Export und für Fotos in GoodNotes) */
+async function wsJpeg(p,maxPx=2200){const k=Math.min(maxPx/Math.max(p.W,p.H),p.pdf?2.4:(p.img.naturalWidth/p.W)),cv=document.createElement('canvas');cv.width=Math.round(p.W*k);cv.height=Math.round(p.H*k);
+  await wsBg(p,cv,k);const b=await new Promise(r=>cv.toBlob(r,'image/jpeg',.88));return{bytes:new Uint8Array(await b.arrayBuffer()),w:cv.width,h:cv.height}}
+async function pdfX(pages){/* pages: [{W,H,img:{bytes,w,h},content}] */
+  const enc=new TextEncoder(),parts=[],off=[];let len=0;const add=u=>{if(typeof u==='string')u=enc.encode(u);parts.push(u);len+=u.length};
+  const obj=(i,b)=>{off[i]=len;add(i+' 0 obj\n'+b+'\nendobj\n')};add('%PDF-1.4\n%âãÏÓ\n');const n=pages.length,total=2+3*n;
+  obj(1,'<< /Type /Catalog /Pages 2 0 R >>');obj(2,'<< /Type /Pages /Count '+n+' /Kids ['+pages.map((_,i)=>(3+3*i)+' 0 R').join(' ')+'] >>');
+  for(let i=0;i<n;i++){const p=pages[i],o=3+3*i;
+    obj(o,`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${f(p.W)} ${f(p.H)}] /Resources << /XObject << /Im0 ${o+2} 0 R >> >> /Contents ${o+1} 0 R >>`);
+    const raw=enc.encode(`q ${f(p.W)} 0 0 ${f(p.H)} 0 0 cm /Im0 Do Q\n`+(p.content||'')),z=await deflate(raw),d=z||raw;
+    off[o+1]=len;add((o+1)+' 0 obj\n<< /Length '+d.length+(z?' /Filter /FlateDecode':'')+' >>\nstream\n');add(d);add('\nendstream\nendobj\n');
+    off[o+2]=len;add((o+2)+` 0 obj\n<< /Type /XObject /Subtype /Image /Width ${p.img.w} /Height ${p.img.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${p.img.bytes.length} >>\nstream\n`);add(p.img.bytes);add('\nendstream\nendobj\n')}
+  const xr=len;let t='xref\n0 '+(total+1)+'\n0000000000 65535 f \n';for(let i=1;i<=total;i++)t+=String(off[i]).padStart(10,'0')+' 00000 n \n';
+  add(t+'trailer\n<< /Size '+(total+1)+' /Root 1 0 R >>\nstartxref\n'+xr+'\n%%EOF\n');return new Blob(parts,{type:'application/pdf'})}
+const wsBase=()=>(WS.src&&WS.src.name||'Arbeitsblatt').replace(/\.[^.]+$/,'').replace(/[\\/:*?"<>|]+/g,'')+' (ausgefüllt)';
+$('#wspdf').onclick=async()=>{if(!WS.pages.length)return;wsDone();const b=$('#wspdf'),st=$('#wsstat');b.disabled=true;st.textContent='PDF wird erstellt …';
+  try{const pages=[];for(let i=0;i<WS.pages.length;i++){const p=WS.pages[i],ink=Object.assign([],{full:[]});for(const e of WS.ents)if(e.pi===i){const o=wsInk(e,p);ink.push(...o)}
+      pages.push({W:p.W,H:p.H,img:await wsJpeg(p),content:`q 1 0 0 -1 0 ${f(p.H)} cm\n`+inkStream(ink)+'Q\n'})}
+    const blob=await pdfX(pages);st.textContent='';await saveFile(wsBase()+'.pdf',blob,()=>{st.textContent='PDF gespeichert.'})}
+  catch(e){console.error(e);st.textContent='Das PDF konnte nicht erstellt werden.'}finally{b.disabled=false}};
+$('#wsgn').onclick=async()=>{if(!WS.pages.length)return;wsDone();const b=$('#wsgn'),st=$('#wsstat');b.disabled=true;st.textContent='GoodNotes-Datei wird erstellt …';
+  try{const K=1059.96/578.16,col=[...hex(inkC()),1],kuli=S.pen!=='druck';let pdf;
+    if(WS.src.kind==='pdf')pdf=WS.src.bytes;else{const p=WS.pages[0];pdf=new Uint8Array(await(await pdfX([{W:p.W,H:p.H,img:await wsJpeg(p)}])).arrayBuffer())}
+    const strokes=WS.pages.map((p,i)=>{const st2=[];for(const e of WS.ents)if(e.pi===i)for(const P of wsInk(e,p).full){const pts=[];for(let j=0;j<P.length;j+=3)pts.push([P[j]*K,P[j+1]*K,P[j+2]*K]);const c=P.c?[...hex(P.c),1]:col;
+      st2.push(kuli?{kuli:true,col:c,w:pts.reduce((a,q)=>a+q[2],0)/pts.length,pts}:{kuli:false,col:c,pts})}return st2});
+    let thumb=null;try{const p=WS.pages[0],cv=document.createElement('canvas'),k=350/p.W;cv.width=350;cv.height=Math.round(p.H*k);await wsBg(p,cv,k);const x=cv.getContext('2d');x.scale(k,k);x.lineCap='round';x.lineJoin='round';for(const e of WS.ents)if(e.pi===0)inkRuns(x,wsInk(e,p));
+      const bl=await new Promise(r=>cv.toBlob(r,'image/jpeg',.85));thumb=new Uint8Array(await bl.arrayBuffer())}catch(e){}
+    const blob=await GN.build(strokes,wsBase().slice(0,60),thumb,{pdf,sizes:WS.pages.map(p=>[p.W*K,p.H*K])});st.textContent='';
+    await saveFile(wsBase()+'.goodnotes',blob,()=>{st.textContent='GoodNotes-Datei gespeichert. Das Arbeitsblatt ist dort das Papier, deine Schrift liegt als echte Tinte darauf.'})}
+  catch(e){console.error(e);st.textContent='Die GoodNotes-Datei konnte nicht erstellt werden.'}finally{b.disabled=false}};
+
 /* ---------- shared fonts ---------- */
 const REPO='nene04673-bit/handschrift-';
 const anyIn=f=>Object.values(GS[f]||{}).some(e=>e.v&&e.v.length);
@@ -1948,17 +2065,27 @@ FORMATIERUNG (nur diese, sonst nichts):
 1. Punkt             → nummerierte Liste
 **Wort**             → fett, für wichtige Begriffe (sparsam)
 ==Wort==             → gelber Textmarker (sparsam)
+__Wort__             → unterstrichen
+~~Wort~~             → durchgestrichen
+((Wort))             → eingekreist (sehr sparsam)
+[rot]Text[/]         → farbig; Farben: rot, blau, grün, lila, orange, schwarz, grau, pink, petrol
+->  =>  <-           → werden zu Pfeilen
+$Formel$             → Mathe: $x^2$ hoch, $x_1$ tief, $3/4$ oder $(a+b)/2$ Bruch, $sqrt(x)$ Wurzel, * mal, <= ≤, >= ≥, != ≠, ~= ≈, pi π
+> Text               → Merksatz in einem gezeichneten Kasten (jede Zeile des Kastens mit > beginnen)
+| a | b |            → Tabelle, eine Zeile pro Tabellenzeile, erste Zeile = Kopfzeile
+[mindmap] … [/mindmap] → Mindmap auf eigener Seite: erste Zeile Thema, dann "- Ast" und eingerückt "  - Unterpunkt"
+Begriff :: Erklärung → Lernkarte (Vorderseite Begriff, Rückseite Erklärung), eine Karte pro Zeile
 ---                  → allein in einer Zeile: neue Seite beginnen
 Leere Zeile          → neuer Absatz
 
 VERBOTEN:
-- Anderes Markdown: keine Tabellen, Codeblöcke, Links, Bilder, Zitate (>), Kursiv (*x* oder _x_), Häkchen-Listen
-- Emojis und Sonderzeichen wie → ← • … × ÷ ² ³ ≈ ≠ ° § und LaTeX-Formeln. Schreib stattdessen Wörter, zum Beispiel „hoch 2“, „ungefähr“, „Grad“, „daraus folgt“
+- Anderes Markdown: keine Codeblöcke, Links, Bilder, Kursiv (*x* oder _x_), Häkchen-Listen
+- Emojis und LaTeX-Befehle wie \\frac oder \\cdot. Für Formeln nur die $…$-Schreibweise von oben
 - Einleitungen oder Nachbemerkungen wie „Hier ist dein Text“ – gib NUR den fertigen Text aus
 
-ERLAUBTE ZEICHEN: Buchstaben (auch ä ö ü ß Ä Ö Ü), Ziffern, Leerzeichen und . , ! ? : ; - – ( ) " „ “ ' / & + = % € @ * # _
+ERLAUBTE ZEICHEN: Buchstaben (auch ä ö ü ß Ä Ö Ü), Ziffern, Leerzeichen und . , ! ? : ; - – ( ) " „ “ ' / & + = % € @ * # _ < > sowie → ⇒ · × ÷ ≈ ≠ ≤ ≥ ° π ² ³
 
-STIL: Schreib so, wie ein Mensch von Hand schreiben würde: klare, nicht zu lange Sätze, keine Wörter komplett in Großbuchstaben, Absätze statt Textwänden.
+STIL: Schreib so, wie ein Mensch von Hand schreiben würde: klare, nicht zu lange Sätze, keine Wörter komplett in Großbuchstaben, Absätze statt Textwänden. Formatierungen gezielt einsetzen, nicht in jedem Satz.
 
 Meine Aufgabe:
 `;
@@ -1968,10 +2095,13 @@ $('#aicopy').onclick=async()=>{try{await navigator.clipboard.writeText(AIP);toas
 /* ---------- editor toolbar, drawer, prompt ---------- */
 function mdApply(k){
   const t=ta,a=t.selectionStart,b=t.selectionEnd,v=t.value;
-  if(k==='b'||k==='hl'){const m=k==='b'?'**':'==',w=v.slice(a,b)||(k==='b'?'fett':'markiert');t.setRangeText(m+w+m,a,b,'end');if(a===b){t.selectionStart=a+2;t.selectionEnd=a+2+w.length}}
+  const W={b:['**','**','fett'],hl:['==','==','markiert'],u:['__','__','unterstrichen'],s:['~~','~~','durchgestrichen'],ci:['((','))','eingekreist'],col:['[rot]','[/]','rot'],m:['$','$','a^2 + b^2 = c^2']}[k];
+  const BL={tbl:'| Begriff | Bedeutung |\n| --- | --- |\n| Wort | Erklärung |\n',mm:'[mindmap]\nThema\n- Ast eins\n  - Unterpunkt\n- Ast zwei\n- Ast drei\n[/mindmap]\n',card:'Begriff :: Erklärung\n'}[k];
+  if(W){const w=v.slice(a,b)||W[2];t.setRangeText(W[0]+w+W[1],a,b,'end');if(a===b){t.selectionStart=a+W[0].length;t.selectionEnd=a+W[0].length+w.length}}
   else if(k==='pb'){t.setRangeText((a>0&&v[a-1]!=='\n'?'\n':'')+'---\n',a,b,'end')}
+  else if(BL){const pre=(a>0&&v[a-1]!=='\n'?'\n':'')+(a>1&&v.slice(a-2,a)!=='\n\n'?'\n':'');t.setRangeText(pre+BL,a,b,'end')}
   else{const ls0=v.lastIndexOf('\n',a-1)+1;let le=v.indexOf('\n',Math.max(a,b-(b>a&&v[b-1]==='\n'?1:0)));if(le<0)le=v.length;
-    const pre={h1:'# ',h2:'## ',li:'- ',ol:'1. '}[k],lines=v.slice(ls0,le).split('\n'),strip=l=>l.replace(/^(#{1,2} |\s*[-*•] |\s*\d+[.)] )/,'');
+    const pre={h1:'# ',h2:'## ',li:'- ',ol:'1. ',box:'> '}[k],lines=v.slice(ls0,le).split('\n'),strip=l=>l.replace(/^(#{1,2} |\s*[-*•] |\s*\d+[.)] |> ?)/,'');
     const on=lines.every(l=>k==='ol'?/^\d+[.)] /.test(l):l.startsWith(pre));let n=0;
     t.setRangeText(lines.map(l=>on?strip(l):(k==='ol'?(++n)+'. ':pre)+strip(l)).join('\n'),ls0,le,'select')}
   t.focus();t.dispatchEvent(new Event('input'));
@@ -2001,7 +2131,7 @@ const STK=['size','gap','wsp','wide','slant','thick','messy','lift'];
 const curF=()=>FONTS.list.find(x=>x.id===S.font);
 let sfT;function keepStyle(){const f=curF();if(!f)return;f.st={};for(const k of STK)f.st[k]=S[k];clearTimeout(sfT);sfT=setTimeout(saveFonts,800)}
 function loadStyle(f){if(!f||!f.st||typeof f.st!=='object')return;for(const k of STK){const v=+f.st[k],r=document.querySelector(`input[data-k="${k}"]`);if(isFinite(v)&&r&&v>=+r.min&&v<=+r.max)S[k]=v}ls.set(KS,JSON.stringify(S));syncSet()}
-function setS(k,v){S[k]=v;ls.set(KS,JSON.stringify(S));keepStyle();syncSet();schedule();sp()}
+function setS(k,v){S[k]=v;ls.set(KS,JSON.stringify(S));keepStyle();syncSet();schedule();sp();if(!$('#ws').hidden&&WS.pages.length)WS.pages.forEach((_,i)=>wsPaint(i))}
 document.querySelectorAll('.seg[data-k]').forEach(g=>g.addEventListener('click',e=>{const b=e.target.closest('button');if(b)setS(g.dataset.k,g.dataset.k==='step'||g.dataset.k==='tempo'?+b.dataset.v:b.dataset.v)}));
 document.querySelectorAll('input[type=range]').forEach(r=>r.addEventListener('input',()=>setS(r.dataset.k,+r.value)));
 $('#inks').innerHTML=INKS.map(([c,n])=>`<button class="sw" data-c="${c}" style="background:${c}" aria-label="${n}"></button>`).join('');
@@ -2014,12 +2144,12 @@ function moveInd(){const b=document.querySelector('.tabs button[aria-selected=tr
 function tab(t){
   if(t==='gal'&&!GAL)t='learn';
   const prev=ls.get(KTAB);
-  for(const k of ['learn','text','gal']){$('#'+k).hidden=t!==k;$('#t-'+k).setAttribute('aria-selected',t===k)}
+  for(const k of ['learn','text','gal','ws']){$('#'+k).hidden=t!==k;$('#t-'+k).setAttribute('aria-selected',t===k)}
   $('#sheet').hidden=true;moveInd();
   if(prev!==t&&scrollY>200)scrollTo({top:0,behavior:'smooth'});
-  ls.set(KTAB,t);if(t==='text'){wordMode=false;renderPreview()}else if(t==='learn'){renderHead();requestAnimationFrame(()=>{redrawPad();renderVars();cellEl.forEach((b,k)=>updateCell(k))});sp()}else loadGallery();
+  ls.set(KTAB,t);if(t==='text'){wordMode=false;renderPreview()}else if(t==='learn'){renderHead();requestAnimationFrame(()=>{redrawPad();renderVars();cellEl.forEach((b,k)=>updateCell(k))});sp()}else if(t==='ws')requestAnimationFrame(wsPaintAll);else loadGallery();
 }
-$('#t-learn').onclick=()=>tab('learn');$('#t-text').onclick=()=>tab('text');$('#t-gal').onclick=()=>tab('gal');
+$('#t-learn').onclick=()=>tab('learn');$('#t-ws').onclick=()=>tab('ws');$('#t-text').onclick=()=>tab('text');$('#t-gal').onclick=()=>tab('gal');
 $('#gogal').onclick=()=>tab('gal');
 $('#t-gal').hidden=!GAL;
 const tabRO=new ResizeObserver(moveInd);tabRO.observe($('#tabw'));
@@ -2034,7 +2164,7 @@ text=ls.get(KT);if(text===null)text=SAMPLE;ta.value=text;tnote();
 fontUI();buildGrid();syncSet();progress();
 select(ORDER.find(c=>clen(c)===1&&vars(c).length<3)||'a');
 const anyG=Object.values(G()).some(e=>e.v&&e.v.length);
-const lt=ls.get(KTAB);tab(lt==='gal'?'gal':lt==='text'&&anyG?'text':'learn');
+const lt=ls.get(KTAB);tab(lt==='gal'?'gal':lt==='ws'&&anyG?'ws':lt==='text'&&anyG?'text':'learn');
 if(GAL&&!FONTS.list.some(f=>anyIn(f.id)))$('#welcome').hidden=false;
 connectDb();
 if(!window.claude&&'serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});

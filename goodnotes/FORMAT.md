@@ -104,6 +104,25 @@ Schema 24. Deren Feldnummern verschieben sich je nach Art.
 | **104 / 105** | Handschrifterkennung angefordert / erledigt | Seiten-ID, `"de_DE"`, Inhalts-Hash. Für eigene Dateien nicht nötig |
 | **10**, **102** | Ansichts-/Sync-Hilfsereignisse | z. B. `"PagingViewServiceUpdater:…"` |
 
+### Eigenes PDF als Papier (z. B. Arbeitsblatt)
+
+Auch das normale linierte Papier ist ein PDF-Anhang. Ein beliebiges PDF wird
+so zum Papier:
+
+* Anhang-Datei `attachments/<Anhang-ID>` durch das PDF ersetzen, in Art 6
+  `f5` auf die neue Bytegröße setzen.
+* Je Seite eine Papier-Ebene (Art 2) mit `f4` = Anhang-ID, `f5` =
+  **Seitennummer im PDF (ab 1)**, `f8` = Seitengröße in pt × 11/6,
+  `f9` = eine neue UUID (statt Vorlagenname), `f12` nur das Register
+  `{2: Version}` ohne Wert. `f7` (Linienabstand) und `f18` (Ränder) fallen weg.
+* Geprüft an einem in GoodNotes importierten PDF: 1280 × 905 pt ergibt genau
+  die Canvas 2346,67 × 1659,17 – die Regel *pt × 11/6* gilt also auch hier.
+
+### Linienabstand
+
+`f7` der Papier-Ebene (Double) ist der Linienabstand in Canvas-Einheiten:
+32,0833 = 17,5 pt × 11/6. Die erste Linie liegt bei etwa 50 pt.
+
 ### Seitenreihenfolge
 
 Die Anzeige folgt der **byteweisen Sortierung der Sortierschlüssel**
@@ -281,6 +300,10 @@ Textmarker: Körper `f5 = 1`, Alpha 0,5.
 * `search/<Seite>`: *eine* Nachricht (ohne Längenpräfix). Pro erkanntem Wort
   gibt es Kandidaten (`"Die"`, `"die"`, `"Wie"` …), Rechtecke und
   Strich-Bezüge.
+* Die Wort-Einträge (Feld 6) enthalten das erkannte Wort (`f3`) und die
+  Punkte der zugehörigen Striche (`f7` → `f4` = `{1: x, 2: y}` in Canvas-
+  Einheiten). Daraus lässt sich der Text der Seite in Zeilen ordnen
+  (so macht es „Handschrift in Text umwandeln“ in der App).
 * `search/<Anhang>`: `04 10 01 1a 00` (= `{2: 1, 3: ""}` mit Längenpräfix).
 * **Optional**: Ältere Dateien haben ein leeres `index.search.pb` und gar
   keinen `search/`-Ordner. Für neue Seiten lässt man den Eintrag weg,
