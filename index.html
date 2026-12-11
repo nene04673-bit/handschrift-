@@ -402,6 +402,7 @@ textarea:focus-visible{outline:0;border-color:var(--ink);box-shadow:0 0 0 1px va
       <label for="r-vary">Buchstaben-Variation</label><input type="range" id="r-vary" data-k="vary" min="0" max="1" step="0.05">
       <label for="r-messy">Zeilen-Unruhe</label><input type="range" id="r-messy" data-k="messy" min="0" max="1" step="0.05">
       <label for="r-fat">Ermüdung zum Seitenende</label><input type="range" id="r-fat" data-k="fatigue" min="0" max="1" step="0.05">
+      <span>Verschreiber (ab und zu ein durchgestrichener Wortanfang)</span><div class="seg" data-k="oops"><button data-v="aus">Aus</button><button data-v="selten">Selten</button><button data-v="oft">Öfter</button></div>
     </div></details>
 </aside>
 <div id="exsheet" class="modal" hidden role="dialog" aria-label="Schriftprobe auslesen">
@@ -440,7 +441,7 @@ const ORDER=[...SETS.flatMap(s=>Array.from(s[1])),...LIGS];
 const CORE=Array.from('abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.,!?-');
 const MAXV=5,PH=1.4,PT=1.0;
 const FORMATS={a4:{w:593,h:842},a4q:{w:842,h:593},a5:{w:420,h:595}},LSS={eng:17.5,mittel:24,weit:31};
-const DEF={paper:'liniert',bg:'creme',size:1.1,messy:.5,vary:.6,gap:.09,thick:.9,ink:'#1f3a93',step:1,seed:1,format:'a4',ls:'eng',rand:'aus',hyph:'an',fatigue:.4,font:'main',norm:'an',punct:'an',slant:0,wide:1,wsp:.34,lift:.8,morph:'an',pen:'druck'};
+const DEF={paper:'liniert',bg:'creme',size:1.1,messy:.5,vary:.6,gap:.09,thick:.9,ink:'#1f3a93',step:1,seed:1,format:'a4',ls:'eng',rand:'aus',hyph:'an',fatigue:.4,font:'main',norm:'an',punct:'an',slant:0,wide:1,wsp:.34,lift:.8,morph:'an',pen:'druck',oops:'aus'};
 const INKS=[['#1f3a93','Blau'],['#1b1b1f','Schwarz'],['#4a4f58','Graphit'],['#0d6b5f','Petrol'],['#a3242f','Rot']];
 const SAMPLE='# Mein Wochenende\n\nLiebe Lena,\n\ndanke für deinen Brief! Die letzten Wochen waren ziemlich voll:\n- Schule und **viele** Tests\n- Training am Dienstag\n- Omas 80. Geburtstag\n\nWir haben Kuchen gebacken und bis spät abends gefeiert. ==Wann kommst du uns besuchen?==\n\nViele Grüße';
 const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v);return true}catch(e){return false}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
@@ -721,7 +722,7 @@ $('#fdel').onclick=()=>{
   delete GS[f];ls.del(lkey(f));FONTS.list=FONTS.list.filter(x=>x.id!==f);saveFonts();setFont('main');toast('Schrift gelöscht.');
 };
 $('#font').onchange=e=>setFont(e.target.value);
-function setFont(id){gen++;S.font=id;ls.set(KS,JSON.stringify(S));reroll={};fontUI();buildGrid();progress();wordMode=false;select(ORDER.find(c=>clen(c)===1&&vars(c).length<3)||'a');schedule()}
+function setFont(id){gen++;S.font=id;loadStyle(curF());ls.set(KS,JSON.stringify(S));reroll={};fontUI();buildGrid();progress();wordMode=false;select(ORDER.find(c=>clen(c)===1&&vars(c).length<3)||'a');schedule()}
 
 /* ---------- text parsing + layout ---------- */
 function mulberry(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
@@ -794,7 +795,7 @@ function breaks(chars){
 }
 const ligLens=()=>[3,2].filter(L=>LIGS.some(k=>clen(k)===L&&vars(k).length));
 function buildWord(chars,seed,em,fat){
-  const rng=mulberry(seed),m=S.messy*(1+fat),q=S.vary,items=[],miss=[];let gx=0,prev=null;em*=1+.07*fat;
+  const rng=mulberry(seed),m=S.messy*(1+fat),q=S.vary,items=[],miss=[];let gx=0,prev=null;em*=1+.07*fat;const wdy=(rng()-.5)*.3*m*em;
   const txt=chars.map(c=>c.c).join(''),bold=chars.some(c=>c.b),hl=chars.some(c=>c.hl);
   let units=[],whole=false;
   const mt=txt.match(/^([^\p{L}\p{N}]*)([\p{L}\p{N}](?:[\p{L}\p{N}-]*[\p{L}\p{N}])?)([^\p{L}\p{N}]*)$/u);
@@ -803,7 +804,7 @@ function buildWord(chars,seed,em,fat){
   for(const u of units){
     const g=pick(u,rng,prev);
     if(!g){miss.push(u);gx+=.45*em;if(items.length)items[items.length-1].gapAfter=1;continue}
-    const s=1+(rng()-.5)*.12*m,r=(rng()-.5)*.07*m,dy=(rng()-.5)*.08*m*em;
+    const s=1+(rng()-.5)*.12*m,r=(rng()-.5)*.07*m,dy=wdy+(rng()-.5)*.08*m*em;
     const wp={sx:(rng()-.5)*.16*q+(S.wide-1),sy:(rng()-.5)*.14*q,sl:(rng()-.5)*.16*q+.07*fat+S.slant,A:.012*q*rng(),f:1+rng()*2,ph:rng()*6.283,pw:(1+(rng()-.5)*.3*q)*(bold?1.7:1)};
     if(PUN.has(u)&&items.length){const l=items[items.length-1];gx-=l.adv-(l.v.w*l.s*(1+l.wp.sx))*em-S.gap*.35*em}
     else if(items.length&&!items[items.length-1].gapAfter){const l=items[items.length-1];gx-=kern(l.v,l.s*(1+l.wp.sx),g.v,s*(1+wp.sx))*em}
@@ -865,8 +866,21 @@ function layout(){
     if(j>0)x+=em0*mul*S.wsp*(1+(mulberry(hash(S.seed,wi,99))()-.5)*.5*S.messy);
     if(!wd.length)return;wi++;
     const core=wd.map(c=>c.c).join('').replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu,'');
+    oops(wd,core,mul);
     place(wd,hash(S.seed,wi,reroll[wi]||0),mul,core,wi);
   })};
+  const oops=(wd,core,mul)=>{
+    const a=Array.from(core);if(S.oops==='aus'||head||a.length<4||!/^\p{L}+$/u.test(core))return;
+    const r=mulberry(hash(S.seed,wi,313));if(r()>(S.oops==='oft'?.035:.012))return;
+    const L=Math.min(a.length-1,2+Math.floor(r()*2)),pre=a.slice(0,L);if(r()<.6&&a.length>L+1)pre[L-1]=a[L];
+    const t=wd.find(c=>/[\p{L}]/u.test(c.c))||wd[0],w=buildWord(pre.map(c=>({...t,c})),hash(S.seed,wi,314),em0*mul,fatOf());
+    if(!w.items.length||w.miss.length||x+w.width+em0*mul*S.wsp>g.MR)return;
+    const x0=x;for(const it of w.items){const X=x0+it.gx;inkGlyph(pg.ink,it.v,X,yAt(X)+it.dy,w.em,it.s,it.r,it.wp)}
+    const e=w.em,x1=x0+w.width-S.gap*e,W=(x1-x0)/e+.16,n=14,y0=.15+r()*.08,tl=(r()-.5)*.06,ph=r()*6,pts=[];
+    for(let i=0;i<n;i++){const u=i/(n-1);pts.push(Math.round(u*W*1000)/1000,Math.round((y0+tl*u+Math.sin(u*9+ph)*.012)*1000)/1000,.5)}
+    const v={w:W,s:[pts]};if(r()<.45){const q=[];for(let i=0;i<n;i++){const u=1-i/(n-1);q.push(Math.round(u*W*1000)/1000,Math.round((y0+.07+tl*u)*1000)/1000,.5)}v.s.push(q)}
+    inkGlyph(pg.ink,v,x0-.08*e,yAt(x0),e,1,0,{sx:0,sy:0,sl:0,A:0,f:1,ph:0,pw:1});
+    x=x1+em0*mul*S.wsp*(.9+r()*.3)};
   const bullet=(bx)=>{const rng=mulberry(hash(S.seed,wi,55));const v=pick('-',rng,null);const vv=v?v.v:{w:.3,s:[[0,.22,.6,.15,.23,.6,.3,.22,.6]]};
     inkGlyph(pg.ink,vv,bx,yAt(bx),em0,.85,(rng()-.5)*.05,{sx:0,sy:0,sl:0,A:0,f:1,ph:0,pw:1})};
   newPage();let started=false;
@@ -1020,7 +1034,7 @@ $('#file').onchange=async e=>{
   const fl=e.target.files[0];e.target.value='';if(!fl)return;
   try{const o=JSON.parse(await fl.text());let n=0;const now=Date.now();
     const imp=(fid,map)=>{const L=GS[fid]||(GS[fid]={});for(const c in map){if(clen(c)>=1&&clen(c)<=24&&map[c]&&valid(map[c].v)){L[c]={t:now,v:map[c].v.slice(0,MAXV),...(map[c].w?{w:1}:{})};queueDb(fid,c);n++}}saveLocal(fid)};
-    if(o&&o.glyphs&&Array.isArray(o.fonts)){for(const ft of o.fonts){if(!ft||typeof ft.id!=='string'||!/^[a-z0-9]{1,20}$/.test(ft.id))continue;if(!FONTS.list.some(x=>x.id===ft.id))FONTS.list.push({id:ft.id,name:String(ft.name||'Schrift').slice(0,30)});imp(ft.id,o.glyphs[ft.id]||{})}saveFonts()}
+    if(o&&o.glyphs&&Array.isArray(o.fonts)){for(const ft of o.fonts){if(!ft||typeof ft.id!=='string'||!/^[a-z0-9]{1,20}$/.test(ft.id))continue;if(!FONTS.list.some(x=>x.id===ft.id))FONTS.list.push({id:ft.id,name:String(ft.name||'Schrift').slice(0,30),...(ft.st&&typeof ft.st==='object'?{st:ft.st}:{})});imp(ft.id,o.glyphs[ft.id]||{})}saveFonts()}
     else if(o&&o.format==='handschrift-add'&&o.glyphs){let k=0,w=0;const L=G();
       for(const c in o.glyphs){const e=o.glyphs[c];if(!(clen(c)>=1&&clen(c)<=24&&e&&valid(e.v)))continue;const old=vars(c),js=new Set(old.map(x=>JSON.stringify(x)));
         const add=e.v.filter(v=>!js.has(JSON.stringify(v))).slice(0,Math.max(0,MAXV-old.length));if(!add.length)continue;
@@ -1206,15 +1220,28 @@ async function unzip(buf){const u=new Uint8Array(buf),d=new DataView(u.buffer,u.
     if(f.m===0)return data;if(f.m!==8)throw new Error('zip-m');return new Uint8Array(await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer())}}}
 /* Erkannte Wörter aus GoodNotes' Suchindex: [{lab, s:[[x,y,x,y,…]]}] (y nach unten) */
 function words(b,sw=[]){const P=GN.parse,out=[],f32=v=>new DataView(v.buffer,v.byteOffset,4).getFloat32(0,true);
-  for(const[fn,wt,v]of P(b)){if(fn!==6||wt!==2)continue;let lab=null;const s=[];
+  for(const[fn,wt,v]of P(b)){if(fn!==6||wt!==2)continue;let lab=null;const s=[],ids=[];
     for(const[g,w,x]of P(v)){if(g===3&&w===2&&lab===null)lab=td.decode(x);
-      if(g===7&&w===2){const pts=[];for(const[h,hw,y]of P(x)){if(h===4&&hw===2){const q={};for(const[k,kw,z]of P(y))if(kw===5)q[k]=f32(z);pts.push(q[1]||0,q[2]||0)}if(h===6&&hw===5)sw.push(f32(y))}if(pts.length)s.push(pts)}}
-    if(lab&&s.length)out.push({lab:lab.trim(),s})}
+      if(g===7&&w===2){const pts=[];let id='';for(const[h,hw,y]of P(x)){if(h===1&&hw===2)id=td.decode(y);if(h===4&&hw===2){const q={};for(const[k,kw,z]of P(y))if(kw===5)q[k]=f32(z);pts.push(q[1]||0,q[2]||0)}if(h===6&&hw===5)sw.push(f32(y))}if(pts.length){s.push(pts);ids.push(id)}}}
+    if(lab&&s.length)out.push({lab:lab.trim(),s,ids})}
   return out}
 async function fromGoodnotes(buf){const z=await unzip(buf),out=[],sw=[],ls=[];for(const n of z.names)if(/^search\//.test(n)){try{out.push(...words(await z.get(n),sw))}catch(e){}}
   /* Linienabstand des Papiers (Papier-Ereignis 2, Feld 7) */
   try{const P=GN.parse;for(const r of GN.recs(await z.get('index.events.pb')))for(const[fn,wt,v]of P(r))if(fn===2&&wt===2)for(const[f,w,x]of P(v))if(f===7&&w===1){const d=new DataView(x.buffer,x.byteOffset,8).getFloat64(0,true);if(d>8&&d<120)ls.push(d)}}catch(e){}
-  out.sw=sw;out.ls=md(ls);return out}
+  const rad={};for(const n of z.names)if(/^notes\//.test(n)){try{for(const r of GN.recs(await z.get(n))){const t=GN.parse(r);if(t.length!==1||t[0][0]!==7||t[0][1]!==2)continue;let id='',blob=null;
+    for(const[f,w,x]of GN.parse(t[0][2])){if(f===1&&w===2)id=td.decode(x);if(f===2&&w===2)blob=x}if(id&&blob){try{const rr=fRad(alz4(blob));if(rr)rad[id]=rr}catch(e){}}}}catch(e){}}
+  out.sw=sw;out.ls=md(ls);out.rad=rad;return out}
+/* Apple-LZ4 entpacken und Füller-Radien (Druck) lesen */
+function lz4d(src,size){const out=new Uint8Array(size);let i=0,o=0;while(i<src.length){const t=src[i++];let l=t>>4;if(l===15){let c;do{c=src[i++];l+=c}while(c===255)}out.set(src.subarray(i,i+l),o);i+=l;o+=l;if(i>=src.length)break;
+  const off=src[i]|src[i+1]<<8;i+=2;let m=t&15;if(m===15){let c;do{c=src[i++];m+=c}while(c===255)}m+=4;for(let k=0;k<m;k++,o++)out[o]=out[o-off]}return out.subarray(0,o)}
+function alz4(b){const d=new DataView(b.buffer,b.byteOffset,b.byteLength),parts=[];let i=0;
+  while(i+4<=b.length){const m=td.decode(b.subarray(i,i+4));if(m==='bv4$')break;
+    if(m==='bv41'){const raw=d.getUint32(i+4,true),cs=d.getUint32(i+8,true);parts.push(lz4d(b.subarray(i+12,i+12+cs),raw));i+=12+cs}
+    else if(m==='bv4-'){const raw=d.getUint32(i+4,true);parts.push(b.subarray(i+8,i+8+raw));i+=8+raw}else throw new Error('lz4')}
+  let n=0;for(const x of parts)n+=x.length;const o=new Uint8Array(n);n=0;for(const x of parts){o.set(x,n);n+=x.length}return o}
+function fRad(raw){if(raw[0]!==116||raw[1]!==112)return null;const d=new DataView(raw.buffer,raw.byteOffset,raw.byteLength);let e=8;while(raw[e])e++;
+  if(!td.decode(raw.subarray(8,e)).startsWith('vA(v)A(u)A(u)'))return null;let o=e+3;o+=4+d.getUint32(o,true)*2;const n2=d.getUint32(o,true);o+=4;const r0=d.getFloat32(o+8,true);o+=4*n2;
+  const n3=d.getUint32(o,true);o+=4;const r=[r0];for(let i=0;i+5<n3;i+=6)r.push(d.getFloat32(o+4*(i+5),true));return r}
 
 const bb=ss=>{let a=1e9,b=-1e9,c=1e9,d=-1e9;for(const s of ss)for(let i=0;i<s.length;i+=2){a=Math.min(a,s[i]);b=Math.max(b,s[i]);c=Math.min(c,s[i+1]);d=Math.max(d,s[i+1])}return[a,b,c,d]};
 const md=a=>{if(!a.length)return null;a=[...a].sort((x,y)=>x-y);return a[a.length>>1]};
@@ -1236,18 +1263,19 @@ function extract(W,dim=2,pz=.12){
   const items=W.map(w=>{const L=Array.from(w.lab),S2=w.s.map(xy),cl=clusters(S2,U),it={w,L,S2,cl,b:bb(S2),base:null,xh:null};
     if(cl.length===L.length){const bots=[],tops=[];L.forEach((c,j)=>{const b=cl[j].b;if(XS.has(c)||AS.has(c)||(cap(c)&&!'QJ'.includes(c)))bots.push(b[3]);if(XS.has(c))tops.push(b[2])});
       if(bots.length)it.base=md(bots);if(it.base!=null&&tops.length)it.xh=it.base-md(tops)}
-    return it});
+    it.good=it.base!=null;return it});
   const gx=md(items.filter(i=>i.xh>0).map(i=>i.xh))||md(hs)/2;
-  const letters=[],words=[];
+  const letters=[],words=[],RV=[];if(W.rad)for(const id in W.rad)for(const r of W.rad[id])RV.push(r);const RM=md(RV)||1;
   for(const it of items){
     if(it.base==null){const bots=it.cl.map(c=>c.b[3]).sort((a,b)=>a-b),hasD=it.L.some(c=>DS.has(c));it.base=bots[hasD?Math.max(0,(bots.length>>1)-1):bots.length>>1]}
     const xh=it.xh&&it.xh>.75*gx&&it.xh<1.3*gx&&it.L.length>=3?it.xh:gx,k=.37/xh;
-    const em=(i,x0,squash)=>{const s=it.w.s[i],o=[];for(let j=0;j<s.length;j+=dim){let y=(it.base-s[j+1])*k;if(squash&&y>.37)y=.37+(y-.37)*.66;o.push(r3((s[j]-x0)*k),r3(y),dim===3?Math.round(s[j+2]*100)/100:pz)}return o};
+    const em=(i,x0,squash)=>{const s=it.w.s[i],o=[],rr=W.rad&&it.w.ids&&W.rad[it.w.ids[i]],n=s.length/dim;for(let j=0;j<s.length;j+=dim){let y=(it.base-s[j+1])*k;if(squash&&y>.37)y=.37+(y-.37)*.66;
+      const pr=rr?Math.round(Math.max(0,Math.min(1,(.91*rr[Math.round(j/dim*(rr.length-1)/Math.max(1,n-1))]/RM-.55)/.9))*100)/100:dim===3?Math.round(s[j+2]*100)/100:pz;o.push(r3((s[j]-x0)*k),r3(y),pr)}return o};
     if(it.cl.length===it.L.length)it.L.forEach((c,j)=>{if(!/[\p{L}\p{N}]/u.test(c))return;const b=it.cl[j].b,v={w:r3(Math.max(.04,(b[1]-b[0])*k)),s:it.cl[j].i.map(i=>em(i,b[0]))};
       const top=(it.base-b[2])*k,bot=(it.base-b[3])*k,cls=XS.has(c)?'x':AS.has(c)?'a':DS.has(c)?'d':cap(c)?'c':'o';
       const ok=v.w<1.2&&(cls==='x'?top>.18&&top<.62&&bot>-.12:cls==='a'||cls==='c'?top>.45&&top<1.4&&bot>-.2:cls==='d'?bot<-.05&&top<.75:top>.1&&top<1.4);
       letters.push({c,v,ok})});
-    if(/^\p{L}{2,24}$/u.test(it.w.lab)){const b=it.b;words.push({c:it.w.lab,v:{w:r3((b[1]-b[0])*k),s:it.w.s.map((_,i)=>em(i,b[0],1))}})}
+    if(/^\p{L}{2,24}$/u.test(it.w.lab)&&it.b[3]-it.b[2]<5*gx){const b=it.b;words.push({c:it.w.lab,v:{w:r3((b[1]-b[0])*k),s:it.w.s.map((_,i)=>em(i,b[0],1))}})}
   }
   /* je Zeichen die typischsten Varianten zuerst */
   const by={};for(const l of letters){const v=l.v;let t=-9;for(const st of v.s)for(let i=1;i<st.length;i+=3)t=Math.max(t,st[i]);l.t=t;(by[l.c]=by[l.c]||[]).push(l)}
@@ -1266,6 +1294,9 @@ function extract(W,dim=2,pz=.12){
   for(const l of lines){l.sort((a,b)=>a.b[0]-b.b[0]);for(let j=1;j<l.length;j++){const g=(l[j].b[0]-l[j-1].b[1])*k0;if(g>.05&&g<3)wg.push(g)}}
   const st={};if(gaps.length>=8)st.gap=md(gaps);if(wg.length>=5)st.word=md(wg);if(wx.length>=8)st.wx=md(wx);if(sl.length>=5)st.slope=md(sl);
   if(W.sw&&W.sw.length>=8)st.stroke=md(W.sw)*2/1.8333;if(W.ls)st.xhLS=gx/W.ls;
+  const wbl=[];for(const l of lines){const q=l.filter(i=>i.good);if(q.length<3)continue;const n=q.length,xs=q.map(i=>(i.b[0]+i.b[1])/2),ys=q.map(i=>i.base),mx=xs.reduce((a,b)=>a+b)/n,my=ys.reduce((a,b)=>a+b)/n;
+    let sxy=0,sxx=0;for(let j=0;j<n;j++){sxy+=(xs[j]-mx)*(ys[j]-my);sxx+=(xs[j]-mx)**2}const b1=sxx?sxy/sxx:0;let ss=0;for(let j=0;j<n;j++)ss+=(ys[j]-my-b1*(xs[j]-mx))**2;wbl.push(Math.sqrt(ss/Math.max(1,n-2))*k0)}
+  if(wbl.length>=3)st.wob=md(wbl);
   return{letters:by,words:wb,xh:gx,style:st}}
 return{fromGoodnotes,extract,unzip,words};
 })();
@@ -1285,10 +1316,11 @@ function styleFor(st){
     for(const t of v.s)for(let i=2;i<t.length;i+=9)pf.push(S.pen==='gleich'?1:S.pen==='bleistift'?.6+.55*t[i]:.55+.9*t[i])}}
   if(st.wx!=null&&ws.length>=5)out.wide=cl((st.wx/.37)/(med(ws)/X),.8,1.25);
   if(st.slope!=null&&sls.length>=3)out.slant=cl(st.slope-med(sls),-.35,.35);
+  if(st.wob!=null)out.messy=cl(st.wob/.37*X/.087,.1,1);
   if(st.stroke&&pf.length)out.thick=cl(st.stroke/(pf.reduce((a,b)=>a+b,0)/pf.length),.4,2.5);
   return out}
-const STN={size:'Größe',gap:'Buchstabenabstand',wsp:'Wortabstand',wide:'Breite',slant:'Neigung',thick:'Strichstärke'};
-function applyStyle(st){const o=styleFor(st);for(const k in o)S[k]=o[k];ls.set(KS,JSON.stringify(S));syncSet();schedule();sp();return Object.keys(o).length}
+const STN={messy:'Zeilen-Unruhe',size:'Größe',gap:'Buchstabenabstand',wsp:'Wortabstand',wide:'Breite',slant:'Neigung',thick:'Strichstärke'};
+function applyStyle(st){const o=styleFor(st);for(const k in o)S[k]=o[k];ls.set(KS,JSON.stringify(S));keepStyle();syncSet();schedule();sp();return Object.keys(o).length}
 let exR=null;
 $('#exopen').onclick=()=>overlay('exsheet',true);
 $('#exclose').onclick=()=>overlay('exsheet',false);
@@ -1366,7 +1398,7 @@ function importFont(o,src){
   let fid;
   if(!anyIn('main')){fid='main';const f=FONTS.list.find(x=>x.id==='main');if(f)f.name=name}
   else{fid=Date.now().toString(36);FONTS.list.push({id:fid,name})}
-  GS[fid]=map;saveLocal(fid);for(const c in map)queueDb(fid,c);saveFonts();
+  GS[fid]=map;saveLocal(fid);for(const c in map)queueDb(fid,c);{const ent=FONTS.list.find(x=>x.id===fid);if(ent&&o.style&&typeof o.style==='object')ent.st=o.style}saveFonts();
   if(src){const m=JSON.parse(ls.get('hw.took.v1')||'{}');m[src]=fid;ls.set('hw.took.v1',JSON.stringify(m))}
   setFont(fid);toast(`„${name}“ übernommen: ${n} Zeichen.`);$('#welcome').hidden=true;return fid;
 }
@@ -1415,7 +1447,7 @@ $('#smake').onclick=()=>{
   if(!anyIn(S.font)){toast('Die ausgewählte Schrift ist noch leer.');return}
   const glyphs={};for(const c in G())if(vars(c).length)glyphs[c]={v:vars(c),...(G()[c].w?{w:1}:{})};
   const file=name.normalize('NFKD').replace(/[̀-ͯ]/g,'').replace(/[^A-Za-z0-9]+/g,'-').replace(/^-|-$/g,'').toLowerCase()||'schrift';
-  saveFile(file+'.json',JSON.stringify({format:'handschrift-font',version:1,name,glyphs}),()=>toast('Datei erstellt. Jetzt auf „Auf GitHub hochladen“ tippen.'));
+  saveFile(file+'.json',JSON.stringify({format:'handschrift-font',version:1,name,glyphs,style:Object.fromEntries(STK.map(k=>[k,S[k]]))}),()=>toast('Datei erstellt. Jetzt auf „Auf GitHub hochladen“ tippen.'));
 };
 
 /* ---------- prompt for other AIs ---------- */
@@ -1476,7 +1508,11 @@ function syncSet(){
   document.querySelectorAll('input[type=range]').forEach(r=>r.value=S[r.dataset.k]);
   $('#inks').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===S.ink?'true':'false'));
 }
-function setS(k,v){S[k]=v;ls.set(KS,JSON.stringify(S));syncSet();schedule();sp()}
+const STK=['size','gap','wsp','wide','slant','thick','messy','lift'];
+const curF=()=>FONTS.list.find(x=>x.id===S.font);
+let sfT;function keepStyle(){const f=curF();if(!f)return;f.st={};for(const k of STK)f.st[k]=S[k];clearTimeout(sfT);sfT=setTimeout(saveFonts,800)}
+function loadStyle(f){if(!f||!f.st||typeof f.st!=='object')return;for(const k of STK){const v=+f.st[k],r=document.querySelector(`input[data-k="${k}"]`);if(isFinite(v)&&r&&v>=+r.min&&v<=+r.max)S[k]=v}ls.set(KS,JSON.stringify(S));syncSet()}
+function setS(k,v){S[k]=v;ls.set(KS,JSON.stringify(S));keepStyle();syncSet();schedule();sp()}
 document.querySelectorAll('.seg[data-k]').forEach(g=>g.addEventListener('click',e=>{const b=e.target.closest('button');if(b)setS(g.dataset.k,g.dataset.k==='step'?+b.dataset.v:b.dataset.v)}));
 document.querySelectorAll('input[type=range]').forEach(r=>r.addEventListener('input',()=>setS(r.dataset.k,+r.value)));
 $('#inks').innerHTML=INKS.map(([c,n])=>`<button class="sw" data-c="${c}" style="background:${c}" aria-label="${n}"></button>`).join('');
