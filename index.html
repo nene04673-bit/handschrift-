@@ -1000,6 +1000,11 @@ $('#file').onchange=async e=>{
   try{const o=JSON.parse(await fl.text());let n=0;const now=Date.now();
     const imp=(fid,map)=>{const L=GS[fid]||(GS[fid]={});for(const c in map){if(clen(c)>=1&&clen(c)<=24&&map[c]&&valid(map[c].v)){L[c]={t:now,v:map[c].v.slice(0,MAXV),...(map[c].w?{w:1}:{})};queueDb(fid,c);n++}}saveLocal(fid)};
     if(o&&o.glyphs&&Array.isArray(o.fonts)){for(const ft of o.fonts){if(!ft||typeof ft.id!=='string'||!/^[a-z0-9]{1,20}$/.test(ft.id))continue;if(!FONTS.list.some(x=>x.id===ft.id))FONTS.list.push({id:ft.id,name:String(ft.name||'Schrift').slice(0,30)});imp(ft.id,o.glyphs[ft.id]||{})}saveFonts()}
+    else if(o&&o.format==='handschrift-add'&&o.glyphs){let k=0,w=0;const L=G();
+      for(const c in o.glyphs){const e=o.glyphs[c];if(!(clen(c)>=1&&clen(c)<=24&&e&&valid(e.v)))continue;const old=vars(c),js=new Set(old.map(x=>JSON.stringify(x)));
+        const add=e.v.filter(v=>!js.has(JSON.stringify(v))).slice(0,Math.max(0,MAXV-old.length));if(!add.length)continue;
+        L[c]={t:now,v:[...old,...add],...((e.w||(L[c]&&L[c].w))?{w:1}:{})};queueDb(S.font,c);if(clen(c)>1)w++;else k+=add.length}
+      saveLocal(S.font);gen++;fontUI();buildGrid();select(sel);progress();sp();toast(`${k} neue Varianten und ${w} ganze Wörter hinzugefügt.`);return}
     else if(o&&o.format==='handschrift-font'&&o.glyphs){importFont(o);return}
     else imp(S.font,o||{});
     gen++;fontUI();buildGrid();select(sel);progress();sp();toast(n+' Zeichen geladen.')}
