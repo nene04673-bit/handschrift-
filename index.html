@@ -438,6 +438,7 @@ textarea:focus-visible{outline:0;border-color:var(--ink);box-shadow:0 0 0 1px va
       <span>Angleichen</span><div class="seg" data-k="norm"><button data-v="an">Höhe und Linie automatisch</button><button data-v="aus">Aus</button></div>
       <span>Satzzeichen</span><div class="seg" data-k="punct"><button data-v="an">Leerzeichen davor entfernen</button><button data-v="aus">Wie getippt</button></div>
       <span>Tinte</span><div class="seg" id="inks"></div>
+      <span>Tabellen und Kästen</span><div class="seg" data-k="lines"><button data-v="gerade">Gerade Linien (wie GoodNotes-Formen)</button><button data-v="hand">Von Hand gezeichnet</button></div>
       <span>Farbe der Überschriften</span><div class="seg" data-k="hcol"><button data-v="">Wie die Tinte</button><button data-v="#c62828">Rot</button><button data-v="#2e7d32">Grün</button><button data-v="#6a1b9a">Lila</button><button data-v="#e46c0a">Orange</button></div>
     </div></details>
     <details class="card" open><summary>Natürlichkeit</summary><div class="set">
@@ -503,7 +504,7 @@ const ORDER=[...SETS.flatMap(s=>Array.from(s[1])),...LIGS];
 const CORE=Array.from('abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.,!?-');
 const MAXV=5,PH=1.4,PT=1.0;
 const FORMATS={a4:{w:593,h:842},a4q:{w:842,h:593},a5:{w:420,h:595},a6q:{w:420,h:298}},LSS={eng:17.5,mittel:24,weit:31};
-const DEF={paper:'liniert',bg:'creme',size:1.1,messy:.5,vary:.6,gap:.09,thick:.9,ink:'#1f3a93',step:1,seed:1,format:'a4',ls:'eng',rand:'aus',hyph:'an',fatigue:.4,font:'main',norm:'an',punct:'an',slant:0,wide:1,wsp:.34,lift:.8,morph:'an',pen:'druck',oops:'aus',tempo:.35,shapev:.5,conn:'aus',hcol:''};
+const DEF={paper:'liniert',bg:'creme',size:1.1,messy:.5,vary:.6,gap:.09,thick:.9,ink:'#1f3a93',step:1,seed:1,format:'a4',ls:'eng',rand:'aus',hyph:'an',fatigue:.4,font:'main',norm:'an',punct:'an',slant:0,wide:1,wsp:.34,lift:.8,morph:'an',pen:'druck',oops:'aus',tempo:.35,shapev:.5,conn:'aus',hcol:'',lines:'gerade'};
 const INKS=[['#1f3a93','Blau'],['#1b1b1f','Schwarz'],['#4a4f58','Graphit'],['#0d6b5f','Petrol'],['#a3242f','Rot']];
 const SAMPLE='# Mein Wochenende\n\nLiebe Lena,\n\ndanke für deinen Brief! Die letzten Wochen waren ziemlich voll:\n- Schule und **viele** Tests\n- Training am Dienstag\n- Omas 80. Geburtstag\n\nWir haben Kuchen gebacken und bis spät abends gefeiert. ==Wann kommst du uns besuchen?==\n\nViele Grüße';
 const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v);return true}catch(e){return false}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
@@ -1074,10 +1075,11 @@ function layout(opt={}){
     CUR=CDEF;inkGlyph(pg.ink,vv,bx,yAt(bx),em0,.85,(rng()-.5)*.05,{sx:0,sy:0,sl:0,A:0,f:1,ph:0,pw:1})};
   /* ---------- Handgezeichnetes: Linien, Kästen, Kurven ---------- */
   const th0=()=>S.thick*1.05;
-  const line2=(o,a,b,c,sd,P=[])=>{const r=mulberry(sd),L=Math.hypot(b[0]-a[0],b[1]-a[1])||1,n=Math.max(2,Math.ceil(L/5)),bw=(r()-.5)*Math.min(3,L*.012),ph=r()*6,nx=-(b[1]-a[1])/L,ny=(b[0]-a[0])/L;
-    for(let i=P.length?1:0;i<=n;i++){const t=i/n,o2=bw*Math.sin(t*3.1416)+.3*Math.sin(t*L/9+ph);P.push(a[0]+(b[0]-a[0])*t+nx*o2,a[1]+(b[1]-a[1])*t+ny*o2,th0())}
+  const STR=S.lines!=='hand';
+  const line2=(o,a,b,c,sd,P=[])=>{const r=mulberry(sd),L=Math.hypot(b[0]-a[0],b[1]-a[1])||1,n=STR?1:Math.max(2,Math.ceil(L/5)),bw=(r()-.5)*Math.min(3,L*.012),ph=r()*6,nx=-(b[1]-a[1])/L,ny=(b[0]-a[0])/L;
+    for(let i=P.length?1:0;i<=n;i++){const t=i/n,o2=STR?0:bw*Math.sin(t*3.1416)+.3*Math.sin(t*L/9+ph);P.push(a[0]+(b[0]-a[0])*t+nx*o2,a[1]+(b[1]-a[1])*t+ny*o2,th0())}
     if(c!==false)addStroke(o,P,c);return P};
-  const rect=(o,x0,y0,x1,y1,c,sd)=>{const r=mulberry(sd),j=()=>(r()-.5)*1.8,C=[[x0+7+j(),y0+j()],[x1+j(),y0+j()],[x1+j(),y1+j()],[x0+j(),y1+j()],[x0+j(),y0+j()],[x0+11,y0+(r()-.5)*.6]];
+  const rect=(o,x0,y0,x1,y1,c,sd)=>{const r=mulberry(sd),j=()=>STR?0:(r()-.5)*1.8;if(STR){let P=[];for(const[a,b]of[[[x0,y0],[x1,y0]],[[x1,y0],[x1,y1]],[[x1,y1],[x0,y1]],[[x0,y1],[x0,y0]]])P=line2(o,a,b,false,0,P);addStroke(o,P,c);return}const C=[[x0+7+j(),y0+j()],[x1+j(),y0+j()],[x1+j(),y1+j()],[x0+j(),y1+j()],[x0+j(),y0+j()],[x0+11,y0+(r()-.5)*.6]];
     let P=[];for(let s=0;s<C.length-1;s++)P=line2(o,C[s],C[s+1],false,hash(sd,s),P);addStroke(o,P,c)};
   const curve=(o,a,b,c,sd,w=1)=>{const r=mulberry(sd),L=Math.hypot(b[0]-a[0],b[1]-a[1])||1,bend=(r()-.5)*.35*L,m=[(a[0]+b[0])/2-(b[1]-a[1])/L*bend,(a[1]+b[1])/2+(b[0]-a[0])/L*bend],P=[],n=Math.max(6,Math.ceil(L/6));
     for(let i=0;i<=n;i++){const t=i/n,u=1-t;P.push(u*u*a[0]+2*u*t*m[0]+t*t*b[0],u*u*a[1]+2*u*t*m[1]+t*t*b[1],th0()*w*(1-.35*t))}addStroke(o,P,c)};
