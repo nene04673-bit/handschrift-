@@ -433,6 +433,22 @@ textarea:focus-visible{outline:0;border-color:var(--ink);box-shadow:0 0 0 1px va
   <input type="file" id="exfile" hidden>
   <div id="exres" aria-live="polite"></div>
 </div>
+<div id="gncsheet" class="modal" hidden role="dialog" aria-label="In GoodNotes weiterschreiben">
+  <h2>In GoodNotes weiterschreiben</h2>
+  <ol class="steps"><li>In GoodNotes das Notizbuch öffnen: Teilen → Exportieren → Format „GoodNotes“.</li><li>Die Datei hier wählen. Dein Text aus dem Editor wird unter die letzte beschriebene Zeile der letzten Seite geschrieben, mit deiner Schrift und deinen Einstellungen. Reicht der Platz nicht, kommen neue Seiten dazu.</li><li>Die neue Datei in GoodNotes importieren. Sie erscheint als eigenes Notizbuch, alles bleibt bearbeitbar.</li></ol>
+  <div class="row"><button class="b p" id="gncpick">GoodNotes-Datei wählen</button><span class="grow"></span><button class="b" id="gncclose">Schließen</button></div>
+  <input type="file" id="gncfile" hidden>
+  <p class="hint" id="gncres" aria-live="polite"></p>
+</div>
+<div id="gnrsheet" class="modal" hidden role="dialog" aria-label="Handschrift in Text umwandeln">
+  <h2>Handschrift in Text umwandeln</h2>
+  <ol class="steps"><li>In GoodNotes das Notizbuch mit deinen Notizen exportieren: Teilen → Exportieren → Format „GoodNotes“.</li><li>Die Datei hier wählen. Die App liest GoodNotes' eigene Schrifterkennung aus und ordnet die Wörter in Zeilen und Absätze.</li></ol>
+  <div class="row"><button class="b p" id="gnrpick">GoodNotes-Datei wählen</button><span class="grow"></span><button class="b" id="gnrclose">Schließen</button></div>
+  <input type="file" id="gnrfile" hidden>
+  <p class="hint" id="gnrstat" aria-live="polite"></p>
+  <div id="gnrres" hidden><textarea id="gnrtext" aria-label="Erkannter Text"></textarea>
+  <div class="row"><button class="b p" id="gnrcopy">Kopieren</button><button class="b" id="gnrput">In den Editor (ersetzen)</button><button class="b" id="gnradd">An den Text anhängen</button><button class="b" id="gnrtxt">Als .txt speichern</button></div></div>
+</div>
 <div id="aisheet" class="modal" hidden role="dialog" aria-label="Prompt für andere KIs">
   <h2>Prompt für ChatGPT &amp; Co.</h2>
   <p class="small" style="font-size:15px;margin:6px 0 12px">Kopier den Prompt in eine andere KI und schreib deine Aufgabe ans Ende. Die Antwort fügst du hier direkt ein, die Formatierung passt dann schon.</p>
@@ -1367,10 +1383,10 @@ function thin(p,md){if(p.length<3)return p.slice();const o=[p[0]];for(let i=1;i<
 
 const DEV=7444784795848798912n,SCH=24;
 /* strokes: {kuli:bool, col:[r,g,b,a], pts:[[x,y,volle Breite]], w} in Canvas-Einheiten */
-function notes(strokes){const out=[];let seq=0,z=0;
+function notes(strokes,o={}){const out=[];let seq=o.seq||0,z=o.z||0;const dev=o.dev||DEV,h14=o.h14||5381;
   for(const s of strokes){const pts=thin(s.pts,.8);if(!pts.length)continue;const oid=uuid(),vr=r32();seq++;z++;
     let blob;if(s.kuli)blob=encKuli(pts,(s.w||pts.reduce((a,p)=>a+p[2],0)/pts.length)*12/11);else blob=encFueller(pts.map(p=>[p[0],p[1],Math.max(.05,p[2]/2)]));
-    out.push(enc([[1,2,oid],[2,2,ver(2,vr)],[8,0,DEV],[9,0,seq],[14,0,5381],[16,0,SCH]]));
+    out.push(enc([[1,2,oid],[2,2,ver(2,vr)],[8,0,dev],[9,0,seq],[14,0,h14],[16,0,SCH]]));
     const body=[[1,2,oid],[2,2,lz4(blob)]];if(!s.kuli)body.push([3,0,1]);
     body.push([4,2,cat(s.col.map((c,i)=>c?cat([vEnc((i+1)*8+5),f32(c)]):new Uint8Array(0)))],[6,2,''],[7,2,enc([[1,2,ver(z)]])],[9,2,''],[15,2,ver(2,vr)],[20,2,''],[21,0,SCH]);
     out.push(enc([[7,2,enc(body)]]))}
@@ -1391,9 +1407,73 @@ async function zip(files){const parts=[],cen=[];let off=0;const d=new Date(),tm=
   return new Blob([...parts,cs,e],{type:'application/octet-stream'})}
 
 const KA='0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';
+/* Ereignis klonen: neue Ereignis-ID, Uhrzeit, HLC; drop = Felder weglassen */
+const restamp=(inner,fix,tick,drop=[])=>enc(inner.filter(([fn])=>!drop.includes(fn)).map(([fn,wt,v])=>{
+    if(fn in fix)return typeof fix[fn]==='string'||fix[fn] instanceof Uint8Array?[fn,2,fix[fn]]:[fn,typeof fix[fn]==='bigint'||Number.isInteger(fix[fn])?0:wt,fix[fn]];
+    if(fn===10&&wt===1)return[fn,1,f64(Date.now())];
+    if(fn===11&&wt===2)return[fn,2,uuid()];
+    if(wt===0&&v>=10n**12n&&v<10n**13n)return[fn,0,tick()];
+    if(wt===2&&isReg(v))return[fn,2,rerand(v)];
+    return[fn,wt,v]}));
+const newNid=()=>{let nid;do nid=uuid();while(!'13579BDF'.includes(nid[35]));return nid};
+const pidOf=nid=>nid.slice(0,35)+H[H.indexOf(nid[35])-1];
+/* Papier aus einem PDF: Ebenen-Felder (Seite, Größe, eigene Vorlagen-ID; keine Linien) */
+const pdfLayer=(i,cv)=>({fix:{5:BigInt(i+1),8:enc([[1,5,f32(cv[0])],[2,5,f32(cv[1])]]),9:uuid(),12:enc([[2,2,ver(1)]])},drop:[7,18]});
+const td8=new TextDecoder();
+const str=b=>b instanceof Uint8Array?td8.decode(b):'';
+const regVal=b=>{try{const r=parse(b),c=get(parse(get(r,2)||new Uint8Array(0)),1);return[str(get(r,1)),Number(c||0)]}catch(e){return['',-1]}};
+/* vorhandene .goodnotes-Datei lesen (F: Map Name -> Bytes) */
+function readDoc(F){
+  const ev=recs(F.get('index.events.pb')||new Uint8Array(0)).map(r=>r.slice()),layers={},pages={},del=new Set();let docId='',dev=0n,hlc=0n,n=0;
+  for(const r of ev)for(const[fn,wt,v]of parse(r)){if(fn===1||wt!==2)continue;let f;try{f=parse(v)}catch(e){continue}
+    for(const[,b,x]of f)if(b===0&&x>=10n**12n&&x<10n**13n&&x>hlc)hlc=x;
+    if(fn===30){docId=str(get(f,1));const d=get(f,13);if(typeof d==='bigint')dev=d}
+    else if(fn===2){const lid=str(get(f,2)),L=layers[lid]||(layers[lid]={});L.rec=r;const a=get(f,4);if(a)L.att=str(a);
+      const sz=get(f,8);if(sz){const q=parse(sz),fl=k=>{const u=get(q,k);return u?new DataView(u.buffer,u.byteOffset,4).getFloat32(0,true):0};L.cv=[fl(1),fl(2)]}
+      const l7=get(f,7);if(l7&&l7.length===8)L.ls=new DataView(l7.buffer,l7.byteOffset,8).getFloat64(0,true)}
+    else if(fn===54||fn===55){const pid=str(get(f,2)),P=pages[pid]||(pages[pid]={pid,o:n++,key:'',kv:-1,lay:'',lv:-1});if(fn===54)P.rec=r;
+      for(const[sub,nm]of fn===54?[[3,'lay'],[4,'key']]:[[3,'key']]){const g=get(f,sub);if(!(g instanceof Uint8Array))continue;const[val,c]=regVal(g);if(nm==='key'&&c>=P.kv){P.key=val;P.kv=c}if(nm==='lay'&&c>=P.lv){P.lay=val;P.lv=c}}}
+    else if(fn===56)del.add(str(get(f,2)))}
+  const nf=[...F.keys()].filter(k=>k.startsWith('notes/')).map(k=>k.slice(6));
+  const out=Object.values(pages).filter(P=>!del.has(P.pid)&&P.rec).map(P=>{const L=layers[P.lay]||{};let nid=nf.find(x=>x.slice(0,35)===P.pid.slice(0,35)&&x!==P.pid);
+    if(!nid&&H.indexOf(P.pid[35])<15)nid=P.pid.slice(0,35)+H[H.indexOf(P.pid[35])+1];return{...P,nid,cv:L.cv||[1059.96,1511.4],ls:L.ls,att:L.att,layRec:L.rec}}).filter(P=>P.nid);
+  out.sort((a,b)=>a.key<b.key?-1:a.key>b.key?1:a.o-b.o);
+  if(!dev)for(const k of F.keys())if(k.startsWith('notes/')){try{for(const r of recs(F.get(k))){const d=get(parse(r),8);if(typeof d==='bigint'&&d>(1n<<32n)){dev=d;break}}}catch(e){}if(dev)break}
+  return{ev,pages:out,docId,dev:dev||DEV,hlc}}
+/* Zustand einer Notizdatei: Laufnummern und unterster Tintenpunkt (Canvas-Einheiten) */
+const ZF={7:7,1:5,9:3};
+function noteState(b,alz){let seq=0,z=0,h14=5381,maxY=-1,hdr=null;
+  for(const r of recs(b||new Uint8Array(0))){let t;try{t=parse(r)}catch(e){continue}
+    if(t.length===1&&t[0][1]===2){const kind=t[0][0];let body;try{body=parse(t[0][2])}catch(e){continue}
+      try{const zz=get(body,ZF[kind]);if(zz){const c=get(parse(get(parse(zz),1)),1);if(typeof c==='bigint'&&Number(c)>z)z=Number(c)}}catch(e){}
+      if(kind===7&&!(hdr&&get(hdr,3)===1n)&&get(body,14)!==1n){try{const y=inkBottom(alz(get(body,2)));if(y>maxY)maxY=y}catch(e){}}hdr=null}
+    else{hdr=t;const q=get(t,9);if(typeof q==='bigint'&&Number(q)>seq)seq=Number(q);const h=get(t,14);if(typeof h==='bigint')h14=Number(h)}}
+  return{seq,z,h14,maxY}}
+function inkBottom(raw){const d=new DataView(raw.buffer,raw.byteOffset,raw.byteLength);let e=8;while(raw[e])e++;const sig=td8.decode(raw.subarray(8,e));let o=e+1,m=-1;const fy=(o2,n,st,ys)=>{for(let i=0;i<n;i+=st)for(const k of ys)m=Math.max(m,d.getFloat32(o2+4*(i+k),true))};
+  if(sig.startsWith('vA(v)A(u)A(u)')){o+=2;o+=4+d.getUint32(o,true)*2;let n=d.getUint32(o,true);o+=4;fy(o,n,3,[1]);o+=4*n;n=d.getUint32(o,true);o+=4;fy(o,n,6,[1,4])}
+  else if(sig.startsWith('vuA(v)A(S(uu))A(S(uuuu))')){o+=6;o+=4+d.getUint32(o,true)*2;let n=d.getUint32(o,true);o+=4;fy(o,2*n,2,[1]);o+=8*n;n=d.getUint32(o,true);o+=4;fy(o,4*n,2,[1])}
+  return m}
+/* Striche an das Dokument anhängen: pages[0] auf die letzte Seite (außer startNew), Rest als neue Seiten */
+async function append(F,D,pages,startNew,alz){
+  let hlc=D.hlc||BigInt(Date.now());const tick=()=>++hlc,last=D.pages[D.pages.length-1],ev=D.ev,idx=recs(F.get('index.notes.pb')||new Uint8Array(0)).map(r=>r.slice()),targets=[];
+  const known=new Set(idx.map(r=>str(get(parse(r),1))));
+  if(!startNew)targets.push(last.nid);
+  const li=parse(get(parse(last.layRec),2)),pi=parse(get(parse(last.rec),54));let j=0;
+  for(let i=targets.length;i<pages.length;i++,j++){const nid=newNid(),pid=pidOf(nid),lid=uuid(),key=last.key+KA[(j/62|0)%62]+KA[j%62];
+    ev.push(enc([[1,2,lid],[2,2,restamp(li,{2:lid},tick)]]));
+    const fix={2:pid};for(const[fn]of pi){if(fn===3)fix[3]=enc([[1,2,lid],[2,2,ver(1)]]);if(fn===4)fix[4]=enc([[1,2,key],[2,2,ver(1)]])}
+    ev.push(enc([[1,2,pid],[54,2,restamp(pi,fix,tick)]]));targets.push(nid)}
+  targets.forEach((nid,i)=>{const p='notes/'+nid,old=F.get(p)||new Uint8Array(0),st=noteState(old,alz);
+    if(!known.has(nid)){idx.push(enc([[1,2,nid],[2,2,p]]));known.add(nid)}
+    F.set(p,cat([old,notes(pages[i],{seq:st.seq,z:st.z,h14:st.h14,dev:D.dev})]))});
+  F.set('index.events.pb',wrecs(ev));F.set('index.notes.pb',wrecs(idx));
+  /* neue Dokument-ID, damit GoodNotes die Datei als eigenes Notizbuch importiert */
+  if(D.docId&&D.docId.length===36){const nw=uuid(),A=te.encode(D.docId),B=te.encode(nw);
+    for(const[k,b]of F)if(k.endsWith('.pb')||k.startsWith('notes/')||k.startsWith('search/')){let hit=false;for(let i=0;i+36<=b.length;i++){if(b[i]!==A[0])continue;let ok=true;for(let q=1;q<36;q++)if(b[i+q]!==A[q]){ok=false;break}if(ok){if(!hit){hit=true}b.set(B,i);i+=35}}}}
+  return zip([...F])}
 const RE=/[0-9A-F]{8}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{12}/g;
 /* pages: [[stroke,…],…]; thumb: Uint8Array (JPEG) oder null */
-async function build(pages,title,thumb){
+async function build(pages,title,thumb,opt={}){
   const pre=new Map(),hex8=()=>r32().toString(16).toUpperCase().padStart(8,'0');
   const rm=s=>s.replace(RE,u=>{if(u.startsWith('238EE861'))return u;const p=u.slice(0,8);if(!pre.has(p))pre.set(p,hex8());return pre.get(p)+u.slice(8)});
   const rmB=u=>{let s='';for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));s=rm(s);return Uint8Array.from(s,c=>c.charCodeAt(0))};
@@ -1403,28 +1483,24 @@ async function build(pages,title,thumb){
   /* Titel (Ereignis 30, Feld 2) */
   ev[0]=enc(parse(ev[0]).map(([fn,wt,v])=>fn!==30?[fn,wt,v]:[fn,wt,enc(parse(v).map(([f,w,x])=>f!==2?[f,w,x]:[f,w,enc([[1,2,title],[2,2,ver(Number(get(parse(get(parse(x),2)),1)||1)+1)]])]))]));
   const first=k=>ev.find(r=>parse(r).some(([fn,wt])=>fn===k&&wt===2));
-  const lay=first(2),pg=first(54);
-  const restamp=(inner,fix)=>enc(inner.map(([fn,wt,v])=>{
-    if(fn in fix)return typeof fix[fn]==='string'||fix[fn] instanceof Uint8Array?[fn,2,fix[fn]]:[fn,0,fix[fn]];
-    if(fn===10&&wt===1)return[fn,1,f64(Date.now())];
-    if(fn===11&&wt===2)return[fn,2,uuid()];
-    if(wt===0&&v>=10n**12n&&v<10n**13n)return[fn,0,tick()];
-    if(wt===2&&isReg(v))return[fn,2,rerand(v)];
-    return[fn,wt,v]}));
+  let lay=first(2);const pg=first(54);
+  if(opt.pdf){const ak=[...F.keys()].find(n=>n.startsWith('attachments/'));F.set(ak,opt.pdf);
+    const i6=ev.findIndex(r=>parse(r).some(([fn,wt])=>fn===6&&wt===2));ev[i6]=enc(parse(ev[i6]).map(([fn,wt,v])=>fn!==6?[fn,wt,v]:[fn,wt,enc(parse(v).map(([a,b,x])=>a===5?[a,0,BigInt(opt.pdf.length)]:[a,b,x]))]));
+    const i2=ev.indexOf(lay),L0=pdfLayer(0,opt.sizes[0]);ev[i2]=enc(parse(ev[i2]).map(([fn,wt,v])=>fn!==2?[fn,wt,v]:[fn,wt,restamp(parse(v),L0.fix,tick,L0.drop)]))}
   const idx=recs(F.get('index.notes.pb')).map(r=>r.slice()),noteIds=[note];
   for(let i=1;i<pages.length;i++){
     let nid;do nid=uuid();while(!'13579BDF'.includes(nid[35]));
     const pid=nid.slice(0,35)+H[H.indexOf(nid[35])-1],lid=uuid(),key=GNT.key+KA[((i-1)/62|0)%62]+KA[(i-1)%62];
-    const li=parse(get(parse(lay),2));ev.push(enc([[1,2,lid],[2,2,restamp(li,{2:lid})]]));
+    const li=parse(get(parse(opt.pdf?ev.find(r=>parse(r).some(([fn,wt])=>fn===2&&wt===2)):lay),2)),PL=opt.pdf?pdfLayer(i,opt.sizes[i]):{fix:{},drop:[]};ev.push(enc([[1,2,lid],[2,2,restamp(li,{...PL.fix,2:lid},tick,PL.drop)]]));
     const pi=parse(get(parse(pg),54)),fix={2:pid};for(const[fn]of pi){if(fn===3)fix[3]=enc([[1,2,lid],[2,2,ver(1)]]);if(fn===4)fix[4]=enc([[1,2,key],[2,2,ver(1)]])}
-    ev.push(enc([[1,2,pid],[54,2,restamp(pi,fix)]]));
+    ev.push(enc([[1,2,pid],[54,2,restamp(pi,fix,tick)]]));
     idx.push(enc([[1,2,nid],[2,2,'notes/'+nid]]));noteIds.push(nid)}
   F.set('index.events.pb',wrecs(ev));F.set('index.notes.pb',wrecs(idx));
   pages.forEach((st,i)=>F.set('notes/'+noteIds[i],notes(st)));
   if(thumb)F.set('thumbnail.jpg',thumb);
   return zip([...F]);
 }
-return{build,encFueller,encKuli,notes,parse,recs,lz4};
+return{build,encFueller,encKuli,notes,parse,recs,lz4,readDoc,noteState,append,zip};
 })();
 
 function gnPages(L,cw=1059.96){
@@ -1545,7 +1621,7 @@ function extract(W,dim=2,pz=.12){
     let sxy=0,sxx=0;for(let j=0;j<n;j++){sxy+=(xs[j]-mx)*(ys[j]-my);sxx+=(xs[j]-mx)**2}const b1=sxx?sxy/sxx:0;let ss=0;for(let j=0;j<n;j++)ss+=(ys[j]-my-b1*(xs[j]-mx))**2;wbl.push(Math.sqrt(ss/Math.max(1,n-2))*k0)}
   if(wbl.length>=3)st.wob=md(wbl);
   return{letters:by,words:wb,xh:gx,style:st}}
-return{fromGoodnotes,extract,unzip,words};
+return{fromGoodnotes,extract,unzip,words,alz4};
 })();
 
 
@@ -1751,6 +1827,55 @@ $('#ttfb').onclick=async()=>{
     await saveFile(fam.replace(/[\\/:*?"<>|]+/g,'')+'.ttf',new Blob([r.bytes],{type:'font/ttf'}),()=>{$('#pstat').textContent=`Schriftart „${fam}“ gespeichert: ${r.chars} Zeichen`+(r.alts?`, bei ${r.alts} Zeichen wechseln sich deine Varianten automatisch ab`:'')+(r.ligs?`, ${r.ligs} Buchstabenpaare`:'')+'. Installieren: Datei öffnen (Mac, Windows) oder auf dem iPad mit einer App wie „iFont“. Danach steht sie in Word, Pages, Keynote und Co. zur Verfügung.'})}
   catch(e){console.error(e);toast('Die Schriftart konnte nicht erstellt werden.')}};
 
+/* ---------- vorhandene GoodNotes-Dateien: weiterschreiben, Handschrift lesen ---------- */
+async function readZip(buf){const z=await EX.unzip(buf),F=new Map();for(const n of z.names)if(!n.endsWith('/'))F.set(n,(await z.get(n)).slice());return F}
+$('#gncont').onclick=()=>{$('#gncres').textContent='';overlay('gncsheet',true)};
+$('#gncclose').onclick=()=>overlay('gncsheet',false);
+$('#gncpick').onclick=()=>$('#gncfile').click();
+$('#gncfile').onchange=async e=>{
+  const fl=e.target.files[0];e.target.value='';if(!fl)return;const st=$('#gncres');st.textContent='Datei wird gelesen …';
+  try{const F=await readZip(await fl.arrayBuffer()),D=GN.readDoc(F);if(!D.pages.length)throw new Error('keine Seiten');
+    const P=D.pages[D.pages.length-1],K=1059.96/578.16,cw=P.cv[0],ch=P.cv[1],ns=GN.noteState(F.get('notes/'+P.nid),EX.alz4);
+    /* Seite in Punkt, Linien wie im Notizbuch (sonst GoodNotes-Standard) */
+    const LS=P.ls&&P.ls>8&&P.ls<120?P.ls/K:17.5,g0=geo(),W=cw/K,Hh=ch/K;
+    const g={...g0,W,H:Hh,LS,L0:50.25,LAST:Math.floor((Hh-21.75-50.25)/LS),ML:36,MR:W-32,mL:null,mR:null};
+    let k0=1;if(ns.maxY>0)k0=Math.max(1,Math.ceil((ns.maxY/K-g.L0+S.lift*LS/17.5)/LS)+2);
+    const startNew=k0>g.LAST;
+    const L=layout({g,k0:startNew?1:k0}),pages=gnPages(L,cw);
+    st.textContent='Neue Datei wird erstellt …';
+    const blob=await GN.append(F,D,pages,startNew,EX.alz4);
+    const name=fl.name.replace(/\.goodnotes$/i,'')+' (weitergeschrieben).goodnotes';st.textContent='';
+    await saveFile(name,blob,()=>{st.textContent=(startNew?'Die letzte Seite war voll, deshalb geht es auf einer neuen Seite weiter. ':`Dein Text steht ab Zeile ${k0} der letzten Seite. `)+(L.pages.length>(startNew?0:1)?`${L.pages.length-(startNew?0:1)} neue ${L.pages.length-(startNew?0:1)===1?'Seite wurde':'Seiten wurden'} angehängt. `:'')+'Importier die Datei in GoodNotes: sie erscheint als neues Notizbuch, dein Original bleibt unverändert.'});
+  }catch(err){console.error(err);st.textContent='Das ist keine lesbare GoodNotes-Datei. In GoodNotes: Teilen → Exportieren → Format „GoodNotes“.'}
+};
+/* Handschrift → Text: GoodNotes' eigene Schrifterkennung (Suchindex) in Zeilen ordnen */
+function inkToText(W){
+  const bx=W.map(w=>{let a=1e9,b=-1e9,c=1e9,d=-1e9;for(const s of w.s)for(let i=0;i<s.length;i+=2){a=Math.min(a,s[i]);b=Math.max(b,s[i]);c=Math.min(c,s[i+1]);d=Math.max(d,s[i+1])}return{t:w.lab.replace(/\s+/g,' ').trim(),x0:a,x1:b,y0:c,y1:d,h:d-c,cy:(c+d)/2}}).filter(b=>b.x1>b.x0&&b.t);
+  if(!bx.length)return'';const mh=med(bx.map(b=>b.h))||20,lines=[];
+  for(const b of [...bx].sort((p,q)=>p.cy-q.cy)){const l=lines.find(l=>Math.abs(l.cy-b.cy)<.55*Math.max(mh,Math.min(l.h,b.h)));if(l){l.w.push(b);l.cy=(l.cy*(l.w.length-1)+b.cy)/l.w.length;l.h=Math.max(l.h,b.h)}else lines.push({w:[b],cy:b.cy,h:b.h})}
+  lines.sort((p,q)=>p.cy-q.cy);const gaps=lines.slice(1).map((l,i)=>l.cy-lines[i].cy),mg=med(gaps)||mh*1.8;let out='';
+  lines.forEach((l,i)=>{l.w.sort((p,q)=>p.x0-q.x0);let s=l.w.map(b=>b.t).join(' ').replace(/\s+([.,;:!?])/g,'$1').trim();const lh=med(l.w.map(b=>b.h));
+    if(lh>1.5*mh&&s.length<60&&!/^[-•*]/.test(s))s='# '+s;else s=s.replace(/^[•·]\s*/,'- ');
+    if(i>0)out+=gaps[i-1]>1.7*mg?'\n\n':'\n';out+=s});
+  return out}
+$('#gnread').onclick=()=>{$('#gnrres').hidden=true;$('#gnrstat').textContent='';overlay('gnrsheet',true)};
+$('#gnrclose').onclick=()=>overlay('gnrsheet',false);
+$('#gnrpick').onclick=()=>$('#gnrfile').click();
+$('#gnrfile').onchange=async e=>{
+  const fl=e.target.files[0];e.target.value='';if(!fl)return;const st=$('#gnrstat');st.textContent='Datei wird gelesen …';$('#gnrres').hidden=true;
+  try{const F=await readZip(await fl.arrayBuffer()),D=GN.readDoc(F),parts=[];let n=0;
+    for(const P of D.pages){const b=F.get('search/'+P.nid);if(!b){parts.push('');continue}let W=[];try{W=EX.words(b)}catch(err){}n+=W.length;parts.push(inkToText(W))}
+    if(!n){st.textContent='In dieser Datei hat GoodNotes noch keine Handschrift erkannt. Öffne das Notizbuch in GoodNotes, warte kurz, bis die Suche deine Schrift findet, und exportiere dann noch einmal.';return}
+    while(parts.length&&!parts[parts.length-1].trim())parts.pop();
+    $('#gnrtext').value=parts.join('\n\n---\n\n');$('#gnrres').hidden=false;
+    st.textContent=`${n} Wörter auf ${parts.length} ${parts.length===1?'Seite':'Seiten'} erkannt. Prüf den Text kurz, die Erkennung macht ab und zu Fehler.`}
+  catch(err){console.error(err);st.textContent='Das ist keine lesbare GoodNotes-Datei. In GoodNotes: Teilen → Exportieren → Format „GoodNotes“.'}
+};
+$('#gnrcopy').onclick=async()=>{try{await navigator.clipboard.writeText($('#gnrtext').value);toast('Text kopiert.')}catch(e){$('#gnrtext').select();toast('Kopieren geht hier nicht automatisch. Der Text ist markiert.')}};
+$('#gnrput').onclick=()=>{const v=$('#gnrtext').value,old=text;ta.value=v;ta.dispatchEvent(new Event('input'));overlay('gnrsheet',false);tab('text');toast('Text übernommen.',()=>{ta.value=old;ta.dispatchEvent(new Event('input'))})};
+$('#gnradd').onclick=()=>{const v=$('#gnrtext').value;ta.value=(text.trim()?text.replace(/\s*$/,'')+'\n\n':'')+v;ta.dispatchEvent(new Event('input'));overlay('gnrsheet',false);tab('text');toast('Text angehängt.')};
+$('#gnrtxt').onclick=()=>saveFile('Handschrift als Text.txt',new Blob([$('#gnrtext').value],{type:'text/plain'}),()=>toast('Textdatei gespeichert.'));
+
 /* ---------- shared fonts ---------- */
 const REPO='nene04673-bit/handschrift-';
 const anyIn=f=>Object.values(GS[f]||{}).some(e=>e.v&&e.v.length);
@@ -1853,13 +1978,14 @@ function mdApply(k){
 }
 $('#tools').addEventListener('pointerdown',e=>{if(e.target.closest('button'))e.preventDefault()});
 $('#tools').addEventListener('click',e=>{const b=e.target.closest('button');if(b)mdApply(b.dataset.md)});
-function overlay(id,on){$('#'+id).hidden=!on;$('#scrim').hidden=!($('#drawer').hidden===false||$('#aisheet').hidden===false||$('#exsheet').hidden===false)}
+const OVL=['drawer','aisheet','exsheet','gncsheet','gnrsheet'];
+function overlay(id,on){$('#'+id).hidden=!on;$('#scrim').hidden=!OVL.some(k=>$('#'+k).hidden===false)}
 $('#setopen').onclick=$('#setopen2').onclick=()=>overlay('drawer',true);
 $('#dclose').onclick=()=>overlay('drawer',false);
 $('#aiopen').onclick=()=>overlay('aisheet',true);
 $('#aiclose').onclick=()=>overlay('aisheet',false);
-$('#scrim').onclick=()=>{overlay('drawer',false);overlay('aisheet',false);overlay('exsheet',false)};
-addEventListener('keydown',e=>{if(e.key==='Escape'){overlay('drawer',false);overlay('aisheet',false);overlay('exsheet',false)}});
+$('#scrim').onclick=()=>OVL.forEach(k=>overlay(k,false));
+addEventListener('keydown',e=>{if(e.key==='Escape'){OVL.forEach(k=>overlay(k,false));$('#moremenu').hidden=true}});
 $('#sreset').onclick=()=>{for(const k of ['slant','wide','wsp','lift','morph','pen','size','thick','gap','vary','messy','fatigue','tempo','oops','shapev','conn'])S[k]=DEF[k];setS('seed',S.seed);toast('Auf Standard zurückgesetzt.')};
 
 /* ---------- text + settings ---------- */
