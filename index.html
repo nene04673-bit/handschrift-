@@ -342,6 +342,7 @@ textarea:focus-visible{outline:0;border-color:var(--ink);box-shadow:0 0 0 1px va
     <div class="bar">
       <button class="b p" id="pdf">PDF für GoodNotes speichern</button>
       <button class="b" id="gnb">Als GoodNotes-Datei</button>
+      <button class="b" id="onb">Für OneNote (Bild)</button>
       <button class="b" id="mix">Neu mischen</button>
       <button class="b" id="setopen2">Anpassen</button>
       <span class="small" id="pinfo"></span>
@@ -936,13 +937,13 @@ function drawPage(cv,pg,g){
 function renderPreview(){
   const L=layout();lastL=L;const box=$('#pages');
   const anyG=Object.values(G()).some(e=>e.v&&e.v.length);
-  if(!anyG){box.innerHTML='<div class="empty">In dieser Schrift sind noch keine Buchstaben gespeichert. Fang bei Schritt 1 an und schreib zuerst die Kleinbuchstaben.</div>';$('#pinfo').textContent='';$('#missw').hidden=true;$('#pdf').disabled=$('#gnb').disabled=true;return}
+  if(!anyG){box.innerHTML='<div class="empty">In dieser Schrift sind noch keine Buchstaben gespeichert. Fang bei Schritt 1 an und schreib zuerst die Kleinbuchstaben.</div>';$('#pinfo').textContent='';$('#missw').hidden=true;$('#pdf').disabled=$('#gnb').disabled=$('#onb').disabled=true;return}
   if(box.querySelector('.empty'))box.textContent='';
   while(box.children.length>L.pages.length){const w=box.lastChild;pgIO.unobserve(w.querySelector('canvas'));w.remove()}
   while(box.children.length<L.pages.length){const i=box.children.length,w=document.createElement('div');w.className='pgw';const lb=document.createElement('div');lb.className='pgl';const cv=document.createElement('canvas');cv.dataset.i=i;cv.setAttribute('aria-label','Seite '+(i+1));cv.addEventListener('click',hit);w.append(lb,cv);box.append(w);pgIO.observe(cv)}
   [...box.children].forEach((w,i)=>{w.querySelector('.pgl').textContent=`Seite ${i+1} von ${L.pages.length}`;const cv=w.querySelector('canvas');cv.style.aspectRatio=L.g.W+'/'+L.g.H;cv._dirty=true;if(cv._vis||i<2)paintPage(cv)});
   $('#pinfo').textContent=L.pages.length===1?'1 Seite':L.pages.length+' Seiten';
-  $('#pdf').disabled=$('#gnb').disabled=!text.trim();
+  $('#pdf').disabled=$('#gnb').disabled=$('#onb').disabled=!text.trim();
   const mw=$('#missw'),mb=$('#miss');mw.hidden=!L.missing.length;mb.textContent='';
   for(const c of L.missing){if(/\s/.test(c))continue;const b=document.createElement('button');b.textContent=c;b.setAttribute('aria-label','Zeichen '+c+' schreiben');b.onclick=()=>{if(!ORDER.includes(c)){toast('Dieses Sonderzeichen kann hier nicht angelernt werden.');return}wordMode=false;tab('learn');select(c)};mb.append(b)}
 }
@@ -1000,7 +1001,7 @@ const errMsg=e=>({declined:'Speichern abgebrochen.',rate_limited:'Gerade läuft 
 async function saveFile(name,data,ok){
   const dl=await dlP;
   if(!dl&&!window.claude){
-    const type=name.endsWith('.pdf')?'application/pdf':name.endsWith('.json')?'application/json':'application/octet-stream',blob=data instanceof Blob?data:new Blob([data],{type});
+    const type=name.endsWith('.pdf')?'application/pdf':name.endsWith('.json')?'application/json':name.endsWith('.png')?'image/png':'application/octet-stream',blob=data instanceof Blob?data:new Blob([data],{type});
     try{const file=new File([blob],name,{type});if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file]});ok&&ok();return true}}catch(e){if(e&&e.name==='AbortError')return false}
     const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);ok&&ok();return true;
   }
@@ -1289,6 +1290,30 @@ function exApply(){
     const nv=word?v:clean(v,c);L[c]={t:now,v:[...old,{w:r3(nv.w),s:nv.s.map(st=>st.map(r3))}],...((word||(L[c]&&L[c].w))&&clen(c)>1&&!isLig(c)?{w:1}:{})};queueDb(S.font,c);if(word)w++;else k++}
   saveLocal(S.font);gen++;fontUI();buildGrid();select(sel);progress();sp();overlay('exsheet',false);$('#exres').innerHTML='';exR=null;
   toast(`${k} Buchstaben-Varianten und ${w} Wörter übernommen.`)}
+
+
+/* ---------- OneNote: Tinte als durchsichtiges Bild, alle Seiten untereinander ---------- */
+function docTitle(){return(text.split('\n').map(t=>t.replace(/^\s*(#+|[-*]|\d+\.)\s*/,'').replace(/\*\*|==/g,'').trim()).find(Boolean)||'Handschrift').slice(0,60)}
+$('#onb').onclick=async()=>{
+  const b=$('#onb');b.disabled=true;$('#pstat').textContent='Bild wird erstellt …';
+  try{
+    const L=lastL||layout(),g=L.g;
+    /* nur den beschriebenen Bereich jeder Seite, damit keine großen Lücken entstehen */
+    const parts=L.pages.map(pg=>{let t=1e9,u=-1e9;for(const r of pg.ink)for(let i=1;i<r.p.length;i+=2){t=Math.min(t,r.p[i]);u=Math.max(u,r.p[i])}for(const q of pg.hl)for(let i=1;i<8;i+=2){t=Math.min(t,q[i]);u=Math.max(u,q[i])}return t>u?null:{pg,t:Math.max(0,t-12),u:Math.min(g.H,u+12)}}).filter(Boolean);
+    const gap=g.LS*2,H=parts.reduce((a,p)=>a+p.u-p.t,0)+gap*Math.max(0,parts.length-1);
+    const k=Math.max(1,Math.min(2.5,Math.sqrt(15e6/(g.W*H)),15000/H));
+    const cv=document.createElement('canvas');cv.width=Math.round(g.W*k);cv.height=Math.max(1,Math.round(H*k));const x=cv.getContext('2d');
+    x.scale(k,k);x.lineCap='round';x.lineJoin='round';let y0=0;
+    for(const{pg,t,u}of parts){x.save();x.translate(0,y0-t);
+      x.fillStyle='rgba(255,214,64,.45)';for(const q of pg.hl){x.beginPath();x.moveTo(q[0],q[1]);for(let i=2;i<8;i+=2)x.lineTo(q[i],q[i+1]);x.fill()}
+      x.strokeStyle=inkC();for(const r of pg.ink){x.lineWidth=r.w;x.beginPath();x.moveTo(r.p[0],r.p[1]);for(let i=2;i<r.p.length;i+=2)x.lineTo(r.p[i],r.p[i+1]);x.stroke()}
+      x.restore();y0+=u-t+gap}
+    const blob=await new Promise(r=>cv.toBlob(r,'image/png'));if(!blob)throw new Error('png');
+    const fn=docTitle().replace(/[\\/:*?"<>|]+/g,'').replace(/\s+/g,' ').trim()||'Handschrift';$('#pstat').textContent='';
+    await saveFile(fn+'.png',blob,()=>{$('#pstat').textContent='Bild gespeichert. Im Teilen-Menü OneNote wählen oder in OneNote über Einfügen → Bild einfügen. Der Hintergrund ist durchsichtig, die Schrift liegt also direkt auf deiner OneNote-Seite.'});
+  }catch(e){console.error(e);$('#pstat').textContent='Das Bild konnte nicht erstellt werden.'}
+  finally{b.disabled=false}
+};
 
 /* ---------- shared fonts ---------- */
 const REPO='nene04673-bit/handschrift-';
