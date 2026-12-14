@@ -397,6 +397,8 @@ textarea:focus-visible{outline:0;border-color:var(--ink);box-shadow:0 0 0 1px va
           <hr>
           <button role="menuitem" id="gncont">In eine GoodNotes-Datei weiterschreiben …</button>
           <button role="menuitem" id="gnread">GoodNotes-Handschrift in Text umwandeln …</button>
+          <hr class="lockx" hidden>
+          <button role="menuitem" id="relock" class="lockx" hidden>Dieses Gerät wieder sperren</button>
         </div></div>
       <button class="b" id="mix">Neu mischen</button>
       <button class="b" id="setopen2">Anpassen</button>
@@ -1791,9 +1793,13 @@ $('#onb').onclick=async()=>{
 };
 
 /* ---------- Mehr-Menü ---------- */
-$('#more').onclick=e=>{e.stopPropagation();const m=$('#moremenu'),on=m.hidden;m.hidden=!on;$('#more').setAttribute('aria-expanded',on);if(on){m.style.left='0';m.style.right='auto';const r=m.getBoundingClientRect();if(r.right>innerWidth-8){m.style.left='auto';m.style.right='0'}}};
+$('#more').onclick=e=>{e.stopPropagation();const m=$('#moremenu'),on=m.hidden;m.hidden=!on;$('#more').setAttribute('aria-expanded',on);if(on){m.style.left='0';m.style.right='auto';const r=m.getBoundingClientRect();if(r.right>innerWidth-8){m.style.left='auto';m.style.right='0'}m.style.maxHeight=Math.max(160,innerHeight-r.top-10)+'px';m.style.overflowY='auto'}};
 addEventListener('click',e=>{if(!e.target.closest('.mwrap')){$('#moremenu').hidden=true;$('#more').setAttribute('aria-expanded','false')}});
 $('#moremenu').addEventListener('click',e=>{if(e.target.closest('button')){$('#moremenu').hidden=true;$('#more').setAttribute('aria-expanded','false')}});
+/* Passwortsperre auf diesem Gerät wieder einschalten (nur auf GitHub Pages, wo die Sperre gilt) */
+if(/github\.io$/.test(location.hostname))document.querySelectorAll('.lockx').forEach(e=>e.hidden=false);
+$('#relock').onclick=()=>{if(!confirm('Dieses Gerät wieder sperren? Danach erscheint hier nur noch die 404-Seite, bis jemand das Passwort eingibt. Deine Schriften und Texte bleiben gespeichert.'))return;
+  try{localStorage.removeItem('hs-unlock')}catch(e){}location.reload()};
 const fileBase=()=>docTitle().replace(/[\\/:*?"<>|]+/g,'').replace(/\s+/g,' ').trim()||'Handschrift';
 
 /* ---------- SVG: Vektor, Plotter (eine Linie), animiert ---------- */
