@@ -6,29 +6,54 @@
 <title>Meine Handschrift</title>
 <style>
 html.locked body>*:not(#gate){display:none!important}
-html.locked body{background:#f1f1f1!important;margin:0}
-#gate{font:16px -apple-system,BlinkMacSystemFont,"Helvetica Neue",Helvetica,Arial,sans-serif;color:#777;text-align:center;padding:80px 20px}
-#gate h1{font-size:120px;font-weight:200;color:#222;margin:20px 0 40px;letter-spacing:-2px}
-#gate p{margin:0 0 30px;font-weight:600;color:#666}
-#gate input{font:inherit;width:220px;max-width:80%;padding:8px 10px;border:1px solid #ddd;border-radius:6px;background:#f7f7f7;color:#555;text-align:center;outline:none}
-#gate input:focus{border-color:#bbb;background:#fff}
-#gate.no input{animation:gsh .3s}
-@keyframes gsh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+html.locked,html.locked body{background:#f5f4f1!important;margin:0;min-height:100%}
+#gate{--fg:#1d1d1f;--mut:#86868b;--line:#e2e0db;--field:#fff;font:16px -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Helvetica,Arial,sans-serif;color:var(--fg);min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:40px 24px;box-sizing:border-box;
+  background:radial-gradient(ellipse 70% 50% at 50% 38%,#fff 0%,rgba(255,255,255,0) 70%),#f5f4f1;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+#gate .num{font-size:clamp(120px,26vw,220px);font-weight:200;line-height:1;letter-spacing:-.05em;margin:0 0 18px;display:flex;justify-content:center;
+  background:linear-gradient(180deg,#2b2b2e 0%,#8b8b91 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+#gate .num span{display:inline-block;padding:0 .02em;cursor:default}
+#gate h1{font-size:24px;font-weight:600;letter-spacing:-.01em;margin:0 0 10px}
+#gate p{font-size:15px;line-height:1.5;color:var(--mut);margin:0 auto;max-width:34ch}
+#gate .sbox{position:relative;margin:34px auto 0;width:300px;max-width:86vw}
+#gate .sbox svg{position:absolute;left:15px;top:50%;transform:translateY(-50%);width:17px;height:17px;stroke:var(--mut);fill:none;stroke-width:2;stroke-linecap:round;pointer-events:none}
+#gate input{font:inherit;font-size:16px;width:100%;box-sizing:border-box;padding:12px 16px 12px 42px;border:1px solid var(--line);border-radius:999px;background:var(--field);color:var(--fg);outline:none;-webkit-appearance:none;appearance:none;box-shadow:0 1px 2px rgba(0,0,0,.04);transition:border-color .2s,box-shadow .2s;-webkit-user-select:text;user-select:text}
+#gate input::placeholder{color:#b0afb5}
+#gate input:focus{border-color:#c9c7c1;box-shadow:0 0 0 4px rgba(0,0,0,.04)}
+#gate .res{font-size:13px;color:var(--mut);height:18px;margin-top:12px}
+#gate .foot{position:fixed;bottom:max(18px,env(safe-area-inset-bottom));left:0;right:0;font-size:12px;color:#b4b2ad;letter-spacing:.04em}
+#gate.no .sbox{animation:gsh .32s}
+@keyframes gsh{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+@media (prefers-color-scheme:dark){html.locked,html.locked body{background:#111113!important}
+  #gate{--fg:#f5f5f7;--mut:#8e8e93;--line:#2c2c30;--field:#1c1c1f;background:radial-gradient(ellipse 70% 50% at 50% 38%,#1f1f23 0%,rgba(17,17,19,0) 70%),#111113}
+  #gate .num{background:linear-gradient(180deg,#f5f5f7 0%,#6e6e73 100%);-webkit-background-clip:text;background-clip:text}
+  #gate input::placeholder{color:#5c5c61}#gate .foot{color:#48484c}}
 </style>
 <script>
-/* Passwortsperre nur auf GitHub Pages: sieht aus wie eine 404-Seite. Einmal richtig eingegeben, bleibt das Gerät freigeschaltet. */
-(()=>{const K='hs-unlock',H='b929a1da64dc282006431a207e1c7c0de03d141573e714a2c0ee6ac1c3c3c27b';
-let ok=false;try{ok=localStorage.getItem(K)===H}catch(e){}
-if(ok||!/github\.io$/.test(location.hostname))return;
-const de=document.documentElement;de.classList.add('locked');const t0=document.title;document.title='404';
+/* Sperre nur auf GitHub Pages: sieht aus wie eine 404-Seite.
+   Normal: das Suchfeld nimmt das Passwort. Lockdown: kein Feld, entsperrt nur mit der geheimen Geste.
+   Einmal entsperrt, bleibt das Gerät freigeschaltet. */
+(()=>{const K='hs-unlock',LD='hs-lockdown',H='b929a1da64dc282006431a207e1c7c0de03d141573e714a2c0ee6ac1c3c3c27b';
+const ls={g:k=>{try{return localStorage.getItem(k)}catch(e){return null}},s:(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}};
+if(ls.g(K)===H||!/github\.io$/.test(location.hostname))return;
+const lock=ls.g(LD)==='1',de=document.documentElement;de.classList.add('locked');const t0=document.title;document.title='404 – Page not found';
 const show=()=>{const g=document.createElement('div');g.id='gate';
-  g.innerHTML='<h1>404</h1><p>There isn\'t a page here.</p><input type="password" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Suche">';
-  document.body.prepend(g);const i=g.querySelector('input');
-  i.addEventListener('keydown',async e=>{if(e.key!=='Enter')return;
-    const d=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(i.value.trim().toLowerCase()));
+  g.innerHTML='<div class="num" aria-label="404"><span>4</span><span>0</span><span>4</span></div><h1>Page not found</h1><p>The page you’re looking for doesn’t exist or may have been moved.</p>'+
+    (lock?'':'<form class="sbox" role="search" onsubmit="return false"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" placeholder="Search" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="search" aria-label="Search"></form><div class="res"></div>')+
+    '<div class="foot">ERROR 404</div>';
+  document.body.prepend(g);
+  const open=()=>{ls.s(K,H);ls.s(LD,null);g.remove();de.classList.remove('locked');document.title=t0};
+  /* geheime Geste: 3× auf die 0 tippen, dann die letzte 4 zwei Sekunden gedrückt halten */
+  const [,d0,d4]=g.querySelectorAll('.num span');let taps=[],armed=0,hold=null;
+  d0.addEventListener('pointerdown',e=>{e.preventDefault();const t=Date.now();taps=taps.filter(x=>t-x<2500);taps.push(t);if(taps.length>=3){armed=t;taps=[]}});
+  d4.addEventListener('pointerdown',e=>{e.preventDefault();clearTimeout(hold);if(Date.now()-armed<6000)hold=setTimeout(open,2000)});
+  for(const ev of['pointerup','pointercancel','pointerleave'])d4.addEventListener(ev,()=>clearTimeout(hold));
+  g.querySelector('.num').addEventListener('contextmenu',e=>e.preventDefault());
+  const i=g.querySelector('input');if(!i)return;const res=g.querySelector('.res');
+  i.addEventListener('keydown',async e=>{if(e.key!=='Enter')return;e.preventDefault();const v=i.value.trim();if(!v)return;
+    const d=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(v.toLowerCase()));
     const h=[...new Uint8Array(d)].map(b=>b.toString(16).padStart(2,'0')).join('');
-    if(h===H){try{localStorage.setItem(K,H)}catch(e){}g.remove();de.classList.remove('locked');document.title=t0}
-    else{g.classList.remove('no');void g.offsetWidth;g.classList.add('no');i.value=''}})};
+    if(h===H){i.blur();open()}
+    else{res.textContent='No results for “'+v.slice(0,40)+'”';g.classList.remove('no');void g.offsetWidth;g.classList.add('no');i.value=''}})};
 document.readyState==='loading'?document.addEventListener('DOMContentLoaded',show):show()})();
 </script>
 <meta name="claude:search" content="Ein Werkzeug, das getippten Text in die eigene Handschrift verwandelt. Man schreibt Buchstaben, Buchstabenpaare und Wörter mit dem Apple Pencil oder dem Finger auf eine linierte Übungsfläche, fügt Text mit Überschriften, Aufzählungen und Markierungen ein und bekommt Seiten auf liniertem Notizbuchpapier als PDF für GoodNotes. Mehrere Schriften möglich. Auch bekannt als Handschrift-Generator oder Text-zu-Handschrift.">
@@ -399,6 +424,7 @@ textarea:focus-visible{outline:0;border-color:var(--ink);box-shadow:0 0 0 1px va
           <button role="menuitem" id="gnread">GoodNotes-Handschrift in Text umwandeln …</button>
           <hr class="lockx" hidden>
           <button role="menuitem" id="relock" class="lockx" hidden>Dieses Gerät wieder sperren</button>
+          <button role="menuitem" id="lockdown" class="lockx" hidden>Lockdown (ohne Passwortfeld)</button>
         </div></div>
       <button class="b" id="mix">Neu mischen</button>
       <button class="b" id="setopen2">Anpassen</button>
@@ -1799,7 +1825,9 @@ $('#moremenu').addEventListener('click',e=>{if(e.target.closest('button')){$('#m
 /* Passwortsperre auf diesem Gerät wieder einschalten (nur auf GitHub Pages, wo die Sperre gilt) */
 if(/github\.io$/.test(location.hostname))document.querySelectorAll('.lockx').forEach(e=>e.hidden=false);
 $('#relock').onclick=()=>{if(!confirm('Dieses Gerät wieder sperren? Danach erscheint hier nur noch die 404-Seite, bis jemand das Passwort eingibt. Deine Schriften und Texte bleiben gespeichert.'))return;
-  try{localStorage.removeItem('hs-unlock')}catch(e){}location.reload()};
+  try{localStorage.removeItem('hs-unlock');localStorage.removeItem('hs-lockdown')}catch(e){}location.reload()};
+$('#lockdown').onclick=()=>{if(!confirm('Lockdown einschalten? Die 404-Seite hat dann kein Suchfeld mehr, ein Passwort hilft nicht. Entsperren geht nur noch mit der geheimen Geste. Nur einschalten, wenn du die Geste kennst! Deine Schriften und Texte bleiben gespeichert.'))return;
+  try{localStorage.removeItem('hs-unlock');localStorage.setItem('hs-lockdown','1')}catch(e){}location.reload()};
 const fileBase=()=>docTitle().replace(/[\\/:*?"<>|]+/g,'').replace(/\s+/g,' ').trim()||'Handschrift';
 
 /* ---------- SVG: Vektor, Plotter (eine Linie), animiert ---------- */
