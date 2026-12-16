@@ -330,6 +330,8 @@ textarea:focus-visible{outline:0;border-color:var(--ink);box-shadow:0 0 0 1px va
 .menu button:hover{background:var(--panel)}.menu button:disabled{opacity:.4}
 .menu hr{border:0;border-top:1px solid var(--line);margin:4px 6px}
 #gnrtext{width:100%;min-height:220px;font-size:15px}
+#wstext{width:100%;min-height:170px;font-size:14px;line-height:1.45;box-sizing:border-box}
+#wsbox{margin:0 0 12px}#wsbox summary{font-weight:600;cursor:pointer}
 </style>
 </head>
 <body>
@@ -537,6 +539,11 @@ textarea:focus-visible{outline:0;border-color:var(--ink);box-shadow:0 0 0 1px va
 <div id="aisheet" class="modal" hidden role="dialog" aria-label="Prompt für andere KIs">
   <h2>Prompt für ChatGPT &amp; Co.</h2>
   <p class="small" style="font-size:15px;margin:6px 0 12px">Kopier den Prompt in eine andere KI und schreib deine Aufgabe ans Ende. Die Antwort fügst du hier direkt ein, die Formatierung passt dann schon.</p>
+  <details id="wsbox" class="card"><summary><span>Mein Schreibstil für „<span id="wsfont"></span>“ <span class="small" id="wsstate" style="font-weight:400"></span></span></summary>
+    <p class="small" style="margin:8px 0">Steht im Prompt, damit die KI so formuliert wie du. Gilt für die oben ausgewählte Schrift und wird mit ihr gespeichert und geteilt. Leer lassen, wenn du keinen Stil willst.</p>
+    <textarea id="wstext" aria-label="Mein Schreibstil" spellcheck="false"></textarea>
+    <div class="row"><button class="b" id="wsdef" hidden>Vorschlag für nene wiederherstellen</button></div>
+  </details>
   <pre id="aip"></pre>
   <div class="row"><button class="b p" id="aicopy">Prompt kopieren</button><span class="grow"></span><button class="b" id="aiclose">Schließen</button></div>
 </div>
@@ -2108,7 +2115,7 @@ function importFont(o,src){
   let fid;
   if(!anyIn('main')){fid='main';const f=FONTS.list.find(x=>x.id==='main');if(f)f.name=name}
   else{fid=Date.now().toString(36);FONTS.list.push({id:fid,name})}
-  GS[fid]=map;saveLocal(fid);for(const c in map)queueDb(fid,c);{const ent=FONTS.list.find(x=>x.id===fid);if(ent&&o.style&&typeof o.style==='object')ent.st=o.style}saveFonts();
+  GS[fid]=map;saveLocal(fid);for(const c in map)queueDb(fid,c);{const ent=FONTS.list.find(x=>x.id===fid);if(ent&&o.style&&typeof o.style==='object')ent.st=o.style;if(ent&&typeof o.writing==='string')ent.ws=o.writing.slice(0,4000)}saveFonts();
   if(src){const m=JSON.parse(ls.get('hw.took.v1')||'{}');m[src]=fid;ls.set('hw.took.v1',JSON.stringify(m))}
   setFont(fid);toast(`„${name}“ übernommen: ${n} Zeichen.`);$('#welcome').hidden=true;return fid;
 }
@@ -2156,7 +2163,7 @@ async function loadGallery(force){
       gb.append(mix);
       if(upd){galUpd.add(f.file);galDot();info.textContent+=' · neue Version!';card.classList.add('upd');b.textContent='Aktualisieren';
         b.onclick=()=>{const r=mergeFont(tk.fid,one.glyphs);setTook2(f.file,tk.fid,ver);if(S.font!==tk.fid)setFont(tk.fid);else{fontUI();buildGrid();select(sel);progress();sp()}
-          if(one.style&&typeof one.style==='object'){const ent=FONTS.list.find(x=>x.id===tk.fid);if(ent&&!ent.st)ent.st=one.style;saveFonts()}
+          {const ent=FONTS.list.find(x=>x.id===tk.fid);if(ent&&one.style&&typeof one.style==='object'&&!ent.st)ent.st=one.style;if(ent&&typeof one.writing==='string'&&typeof ent.ws!=='string')ent.ws=one.writing.slice(0,4000);saveFonts()}
           toast(`„${fname(tk.fid)}“ aktualisiert: ${r.k} neue Varianten${r.c0?`, ${r.c0} neue Zeichen`:''}. Deine eigenen Varianten sind geblieben.`);
           b.textContent='Aktuell';b.classList.remove('p');b.disabled=true;card.classList.remove('upd');info.textContent=info.textContent.replace(' · neue Version!','');galUpd.delete(f.file);galDot()}}
       else{b.textContent=has?'Aktuell ✓':'Übernehmen';if(has){b.classList.remove('p');b.disabled=true}
@@ -2191,7 +2198,7 @@ $('#smake').onclick=()=>{
   if(!anyIn(S.font)){toast('Die ausgewählte Schrift ist noch leer.');return}
   const glyphs={};for(const c in G())if(vars(c).length)glyphs[c]={v:vars(c),...(G()[c].w?{w:1}:{})};
   const file=name.normalize('NFKD').replace(/[̀-ͯ]/g,'').replace(/[^A-Za-z0-9]+/g,'-').replace(/^-|-$/g,'').toLowerCase()||'schrift';
-  saveFile(file+'.json',JSON.stringify({format:'handschrift-font',version:1,name,glyphs,style:Object.fromEntries(STK.map(k=>[k,S[k]]))}),()=>toast('Datei erstellt. Jetzt auf „Auf GitHub hochladen“ tippen.'));
+  const wsx=wsOf(curF()).trim();saveFile(file+'.json',JSON.stringify({format:'handschrift-font',version:1,name,glyphs,style:Object.fromEntries(STK.map(k=>[k,S[k]])),...(wsx?{writing:wsx}:{})}),()=>toast('Datei erstellt. Jetzt auf „Auf GitHub hochladen“ tippen.'));
 };
 
 /* ---------- prompt for other AIs ---------- */
@@ -2228,8 +2235,35 @@ STIL: Schreib so, wie ein Mensch von Hand schreiben würde: klare, nicht zu lang
 
 Meine Aufgabe:
 `;
+/* Schreibstil pro Schrift: so formuliert die Person, der die Schrift gehört. Für nene aus ihren Heften abgeleitet. */
+const NENE_WS=`Ich gehe zur Schule und schreibe wie in meinen Schulheften, nicht wie eine KI:
+- Kurze, einfache Sätze. Wenn Nebensätze, dann meist mit „um … zu“, „indem“, „sobald“ oder „welche/welcher“.
+- Typische Verbindungswörter: „Zunächst“, „Auch“, „Dabei“, „Dadurch“, „also“, „aber auch“.
+- Oft „man“: „Man betrachtet also nur die eigenen Gedanken.“
+- Einfache Alltagswörter. Keine KI-Floskeln wie „Zusammenfassend lässt sich sagen“, „Es ist wichtig zu beachten“ oder „Insgesamt zeigt sich“.
+- Kommas sparsam, vor „um … zu“ und „welche“ lasse ich sie oft weg.
+- Textarbeit: Absatzangabe als eigene Zeile („Abs. 2“), darunter 1–2 Sätze, was dort steht. Zitate mit Zeilenangabe: (Z. 31-33) „…“.
+- Stilmittel so: Metapher (Z. 31-33) „…“ soll eine Veranschaulichung der neuen Regelung sein.
+- Analysen fangen direkt mit Autor und Absicht an: „Hessel möchte in seinem Essay „Empört euch“ die Leser dazu bewegen …“
+- Notizen als kurze Stichpunkte ohne Verb und ohne Punkt am Ende: „- Dunkelheit als Stilmittel“, „- Hexen als Zeichen“, „- Schnelle Schnitte“.
+- Lieber knapp: Es soll wie ein Hefteintrag aussehen, nicht wie ein Aufsatz.
+
+Beispiele aus meinem Heft:
+Abs. 2
+Beim Denken teilt man seine Gedanken in Abschnitte auf welche man anschließend verbindet und als ein Ganzes betrachtet um Gedanken zu ordnen und zu verstehen.
+Abs. 7
+Sprache entsteht durch bewusstes Nachdenken. Sobald ein Mensch seine Umwelt bewusst wahrnimmt entsteht Sprache um sich in der Umwelt zu orientieren.
+
+Hessel möchte in seinem Essay „Empört euch“ die Leser dazu bewegen gesellschaftliche Missstände wahrzunehmen und sich gegen die Missstände zu engagieren. Dabei wendet er sich an die Jugend welche er in der Verantwortung sieht. Zunächst nutzt er seine Erfahrung und Mitgliedschaft in der Résistance um Glaubwürdigkeit und Autorität zu gewinnen. Auch spricht er die Leser mit „Empört euch“ direkt an.`;
+const isNene=f=>!!f&&/nene/i.test(f.name||'');
+const wsOf=f=>!f?'':typeof f.ws==='string'?f.ws:isNene(f)?NENE_WS:'';
+const aiPrompt=()=>{const w=wsOf(curF()).trim();return w?AIP.replace('\nMeine Aufgabe:\n',`\nMEIN SCHREIBSTIL (schreib so, dass es klingt wie ich selbst; die Formatierungsregeln oben gelten trotzdem):\n${w}\n\nMeine Aufgabe:\n`):AIP};
+function aiRefresh(){const f=curF();$('#wsfont').textContent=(f&&f.name)||'Schrift';const w=wsOf(f);if(document.activeElement!==$('#wstext'))$('#wstext').value=w;
+  $('#wsstate').textContent=w.trim()?'· aktiv':'· leer';$('#wsdef').hidden=!isNene(f)||w===NENE_WS;$('#aip').textContent=aiPrompt()}
+$('#wstext').addEventListener('input',()=>{const f=curF();if(!f)return;f.ws=$('#wstext').value;saveFonts();aiRefresh()});
+$('#wsdef').onclick=()=>{const f=curF();if(!f)return;f.ws=NENE_WS;saveFonts();$('#wstext').value=NENE_WS;aiRefresh()};
 $('#aip').textContent=AIP;
-$('#aicopy').onclick=async()=>{try{await navigator.clipboard.writeText(AIP);toast('Prompt kopiert. Jetzt in die andere KI einfügen und deine Aufgabe dahinter schreiben.')}catch(e){const r=document.createRange();r.selectNodeContents($('#aip'));const sl=getSelection();sl.removeAllRanges();sl.addRange(r);toast('Kopieren geht hier nicht automatisch. Der Text ist markiert, tipp auf „Kopieren“.')}};
+$('#aicopy').onclick=async()=>{try{await navigator.clipboard.writeText(aiPrompt());toast('Prompt kopiert. Jetzt in die andere KI einfügen und deine Aufgabe dahinter schreiben.')}catch(e){const r=document.createRange();r.selectNodeContents($('#aip'));const sl=getSelection();sl.removeAllRanges();sl.addRange(r);toast('Kopieren geht hier nicht automatisch. Der Text ist markiert, tipp auf „Kopieren“.')}};
 
 /* ---------- editor toolbar, drawer, prompt ---------- */
 function mdApply(k){
@@ -2251,7 +2285,7 @@ const OVL=['drawer','aisheet','exsheet','gncsheet','gnrsheet'];
 function overlay(id,on){$('#'+id).hidden=!on;$('#scrim').hidden=!OVL.some(k=>$('#'+k).hidden===false)}
 $('#setopen').onclick=$('#setopen2').onclick=()=>overlay('drawer',true);
 $('#dclose').onclick=()=>overlay('drawer',false);
-$('#aiopen').onclick=()=>overlay('aisheet',true);
+$('#aiopen').onclick=()=>{aiRefresh();overlay('aisheet',true)};
 $('#aiclose').onclick=()=>overlay('aisheet',false);
 $('#scrim').onclick=()=>OVL.forEach(k=>overlay(k,false));
 addEventListener('keydown',e=>{if(e.key==='Escape'){OVL.forEach(k=>overlay(k,false));$('#moremenu').hidden=true}});
