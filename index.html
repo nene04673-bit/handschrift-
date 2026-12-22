@@ -458,7 +458,7 @@ body.editing[data-tool=pen] #pages canvas{cursor:crosshair}body.editing[data-too
       <button class="b" id="setopen2">Anpassen</button>
       <span class="small" id="pinfo"></span>
       <div id="edbar" hidden role="toolbar" aria-label="Seite bearbeiten">
-        <div class="seg" id="edtools"><button data-t="move" aria-pressed="true">✥ Verschieben</button><button data-t="pen" aria-pressed="false">✎ Stift</button><button data-t="erase" aria-pressed="false">⌫ Radierer</button><button data-t="text" aria-pressed="false">T Text</button></div>
+        <div class="seg" id="edtools"><button data-t="move" aria-pressed="true">✥ Verschieben</button><button data-t="pen" aria-pressed="false">✎ Stift</button><button data-t="line" aria-pressed="false">／ Linie</button><button data-t="erase" aria-pressed="false">⌫ Radierer</button><button data-t="text" aria-pressed="false">T Text</button></div>
         <div class="edcols" id="edcols" aria-label="Stiftfarbe"></div>
         <span class="grow"></span>
         <button class="b" id="edundo" disabled>↶ Rückgängig</button>
@@ -1530,8 +1530,8 @@ function applyEdits(L){
   });
   if(ED.ink.length||ED.tx.length){const mx=Math.max(-1,...ED.ink.map(q=>q.pi),...ED.tx.map(t=>t.pi));if(mx>=L.pages.length)for(const q of [...ED.ink,...ED.tx])if(q.pi>=L.pages.length)q._off=1}
 }
-const EDH={move:'Wort oder Text antippen und ziehen. Freies Papier scrollt weiter.',pen:'Mit Apple Pencil oder Maus auf die Seite schreiben. Der Finger scrollt.',erase:'Über Wörter, Text oder Stiftstriche wischen.',text:'Auf eine Zeile tippen und Text eingeben.'};
-function edTool(t){ETOOL=t;document.body.dataset.tool=t;$('#edtools').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t?'true':'false'));$('#edhint').textContent=EDH[t];$('#edcols').hidden=t!=='pen'&&t!=='text'}
+const EDH={move:'Wort oder Text antippen und ziehen. Freies Papier scrollt weiter.',pen:'Mit Apple Pencil oder Maus auf die Seite schreiben. Der Finger scrollt.',erase:'Über Wörter, Text oder Stiftstriche wischen.',text:'Auf eine Zeile tippen und Text eingeben.',line:'Von Punkt zu Punkt ziehen: gibt eine gerade Linie, z. B. zum Unterstreichen oder Abtrennen.'};
+function edTool(t){ETOOL=t;document.body.dataset.tool=t;$('#edtools').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t?'true':'false'));$('#edhint').textContent=EDH[t];$('#edcols').hidden=t!=='pen'&&t!=='text'&&t!=='line'}
 function edMode(on){EDM=on;document.body.classList.toggle('editing',on);$('#edbar').hidden=!on;$('#edopen').setAttribute('aria-pressed',on?'true':'false');$('#sheet').hidden=true;$('#edtx').hidden=true;if(on){edTool(ETOOL);edCols()}edBadge()}
 function edCols(){const box=$('#edcols');box.textContent='';[[null,'Tintenfarbe'],['#c62828','Rot'],['#1565c0','Blau'],['#2e7d32','Grün'],['#6a1b9a','Lila'],['#111111','Schwarz']].forEach(([c,n])=>{const b=document.createElement('button');b.style.background=c||inkC();b.title=n;b.setAttribute('aria-label',n);b.setAttribute('aria-pressed',String(ECOL===c));b.onclick=()=>{ECOL=c;edCols()};box.append(b)})}
 $('#edopen').onclick=()=>edMode(!EDM);
@@ -1545,13 +1545,14 @@ const edInkAt=(pi,x,y,g)=>{const R2=(g.LS*.35)**2;for(let i=ED.ink.length-1;i>=0
 let EDP=null,EDPEN=false;
 $('#pages').addEventListener('touchstart',e=>{if(!EDM||!lastL)return;const t=e.changedTouches[0],cv=e.target.closest('canvas');if(!cv)return;
   const sty=t.touchType==='stylus';if(sty)EDPEN=true;const pg=lastL.pages[+cv.dataset.i];const [x,y]=edPt(cv,t);
-  let take=false;if(ETOOL==='pen')take=sty||!EDPEN;else if(ETOOL==='move')take=sty||!!edWordAt(pg,x,y,6);else if(ETOOL==='erase')take=sty||!!edWordAt(pg,x,y)||edInkAt(+cv.dataset.i,x,y,lastL.g)>=0;
+  let take=false;if(ETOOL==='pen'||ETOOL==='line')take=sty||!EDPEN;else if(ETOOL==='move')take=sty||!!edWordAt(pg,x,y,6);else if(ETOOL==='erase')take=sty||!!edWordAt(pg,x,y)||edInkAt(+cv.dataset.i,x,y,lastL.g)>=0;
   if(take)e.preventDefault()},{passive:false});
 $('#pages').addEventListener('pointerdown',e=>{if(!EDM||!lastL)return;const cv=e.target.closest('canvas');if(!cv)return;if(e.pointerType==='pen')EDPEN=true;
   const pi=+cv.dataset.i,pg=lastL.pages[pi],g=lastL.g,[x,y]=edPt(cv,e);
   if(ETOOL==='text'){const w=edWordAt(pg,x,y);edText(e,pi,x,y,w&&w.ed==='tx'?w.ti:-1);return}
   if(ETOOL==='pen'){if(e.pointerType==='touch'&&EDPEN)return;e.preventDefault();cv.setPointerCapture(e.pointerId);
     const pr=e.pressure||.5;EDP={t:'pen',cv,pi,pts:[x,y,pr],id:e.pointerId};return}
+  if(ETOOL==='line'){if(e.pointerType==='touch'&&EDPEN)return;e.preventDefault();cv.setPointerCapture(e.pointerId);EDP={t:'line',cv,pi,x0:x,y0:y,x1:x,y1:y,id:e.pointerId};return}
   if(ETOOL==='move'){const w=edWordAt(pg,x,y,6);if(!w)return;e.preventDefault();cv.setPointerCapture(e.pointerId);edSnap();EDP={t:'move',cv,pi,pg,w,x,y,dx:0,dy:0,id:e.pointerId};return}
   if(ETOOL==='erase'){e.preventDefault();cv.setPointerCapture(e.pointerId);edSnap();EDP={t:'erase',cv,pi,pg,hit:0,id:e.pointerId};edErase(x,y);return}
 });
@@ -1563,11 +1564,19 @@ let edRAF=0;
 $('#pages').addEventListener('pointermove',e=>{const P=EDP;if(!P||e.pointerId!==P.id)return;const [x,y]=edPt(P.cv,e);
   if(P.t==='pen'){const ev=e.getCoalescedEvents?e.getCoalescedEvents():[e];const c=P.cv.getContext('2d');c.strokeStyle=ECOL||inkC();c.lineCap='round';c.lineJoin='round';
     for(const q of ev){const [qx,qy]=edPt(P.cv,q),pr=q.pressure||.5,n=P.pts.length;c.lineWidth=S.thick*(.45+1.1*pr);c.beginPath();c.moveTo(P.pts[n-3],P.pts[n-2]);c.lineTo(qx,qy);c.stroke();P.pts.push(qx,qy,pr)}return}
+  if(P.t==='line'){P.x1=x;P.y1=y;if(!edRAF)edRAF=requestAnimationFrame(()=>{edRAF=0;paintPage(P.cv);const c=P.cv.getContext('2d');c.strokeStyle=ECOL||inkC();c.lineWidth=S.thick*1.05;c.lineCap='round';c.beginPath();c.moveTo(P.x0,P.y0);c.lineTo(P.x1,P.y1);c.stroke()});return}
   if(P.t==='move'){const ddx=x-P.x-P.dx,ddy=y-P.y-P.dy;P.dx+=ddx;P.dy+=ddy;shiftWord(P.pg,P.w,ddx,ddy);if(!edRAF)edRAF=requestAnimationFrame(()=>{edRAF=0;paintPage(P.cv)});return}
   if(P.t==='erase')edErase(x,y)});
 const edEnd=e=>{const P=EDP;if(!P||e.pointerId!==P.id)return;EDP=null;const g=lastL.g;
   if(P.t==='pen'){const p=P.pts;if(p.length<3)return;edSnap();const out=[];
     for(let j=0;j<p.length;j+=3){const a=Math.max(0,j-3),b=Math.min(p.length-3,j+3);out.push(+((p[a]+p[j]*2+p[b])/4/g.W).toFixed(5),+((p[a+1]+p[j+1]*2+p[b+1])/4/g.H).toFixed(5),+(S.thick*(.45+1.1*p[j+2])/g.LS).toFixed(4))}
+    ED.ink.push({pi:P.pi,p:out,c:ECOL});edSave();renderPreview();return}
+  if(P.t==='line'){let{x0,y0,x1,y1}=P;
+    /* fast waagerecht/senkrecht: einrasten */
+    const a=Math.atan2(y1-y0,x1-x0),L=Math.hypot(x1-x0,y1-y0);if(L<4){paintPage(P.cv);return}
+    const sn=Math.round(a/(Math.PI/4))*(Math.PI/4);if(Math.abs(a-sn)<.06){x1=x0+Math.cos(sn)*L;y1=y0+Math.sin(sn)*L}
+    edSnap();const n=Math.max(2,Math.ceil(L/6)),r=mulberry(hash(S.seed,ED.ink.length,515)),hand=S.lines==='hand',ph=r()*6,bw=(r()-.5)*Math.min(2.5,L*.01),nx=-(y1-y0)/L,ny=(x1-x0)/L,out=[];
+    for(let i=0;i<=n;i++){const t=i/n,o=hand?bw*Math.sin(t*Math.PI)+.25*Math.sin(t*L/9+ph):0,X=x0+(x1-x0)*t+nx*o,Y=y0+(y1-y0)*t+ny*o;out.push(+(X/g.W).toFixed(5),+(Y/g.H).toFixed(5),+(S.thick*1.05/g.LS).toFixed(4))}
     ED.ink.push({pi:P.pi,p:out,c:ECOL});edSave();renderPreview();return}
   if(P.t==='move'){if(Math.hypot(P.dx,P.dy)<1.5){EUNDO.pop();$('#edundo').disabled=!EUNDO.length;return}
     if(P.w.ed==='tx'){const t=ED.tx[P.w.ti];t.x+=P.dx/g.W;t.y+=P.dy/g.H}else{const o=ED.w[P.w.key]||{};ED.w[P.w.key]={dx:+((o.dx||0)+P.dx/g.LS).toFixed(4),dy:+((o.dy||0)+P.dy/g.LS).toFixed(4)}}
