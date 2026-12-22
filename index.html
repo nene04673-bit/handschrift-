@@ -621,7 +621,7 @@ function selfNorm(v,c){
   if(!ref||ref.key!==key){const hs=vars(c).map(x=>{const q=bounds(x);return q.t-q.b}).filter(h=>h>.08).sort((a,b)=>a-b);ref={key,h:hs.length>=2?hs[hs.length>>1]:null,cache:new WeakMap()};selfC.set(c,ref)}
   if(!ref.h)return v;const hit=ref.cache.get(v);if(hit)return hit;
   const {t,b}=bounds(v),h=t-b;let o=v;
-  if(h>.08){const k0=ref.h/h;if(Math.abs(k0-1)>.08){const k=1+(Math.max(.7,Math.min(1.4,k0))-1)*.85;
+  if(h>.08){const k0=ref.h/h;if(Math.abs(k0-1)>.08){const k=1+(Math.max(.6,Math.min(1.6,k0))-1)*.9;
     o={w:v.w*k,s:v.s.map(a=>a.map((n,i)=>i%3===0?n*k:i%3===1?n*k:n))}}}
   ref.cache.set(v,o);return o}
 function norm(v,c){
@@ -645,9 +645,10 @@ function prof(v){
   for(const st of v.s){put(st[0],st[1]);for(let i=3;i<st.length;i+=3){const n=Math.max(1,Math.ceil(Math.hypot(st[i]-st[i-3],st[i+1]-st[i-2])/.02));for(let j=1;j<=n;j++)put(st[i-3]+(st[i]-st[i-3])*j/n,st[i-2]+(st[i+1]-st[i-2])*j/n)}}
   const r={L,R};prC.set(v,r);return r;
 }
-function kern(pv,psc,cv,csc){
-  const a=prof(pv),b=prof(cv);let d=-1e9;
-  for(let i=0;i<15;i++){if(a.R[i]===null)continue;for(let j=Math.max(0,i-1);j<=Math.min(14,i+1);j++){if(b.L[j]===null)continue;d=Math.max(d,a.R[i]*psc-b.L[j]*csc)}}
+/* Abstand nach Form: wie weit rücken zwei Buchstaben zusammen, ohne sich zu berühren. psl/csl = Neigung (schon mit Größe multipliziert) */
+function kern(pv,psc,cv,csc,psl=0,csl=0){
+  const a=prof(pv),b=prof(cv);let d=-1e9;const yc=i=>(i+.5)*.1-.45;
+  for(let i=0;i<15;i++){if(a.R[i]===null)continue;for(let j=Math.max(0,i-1);j<=Math.min(14,i+1);j++){if(b.L[j]===null)continue;d=Math.max(d,a.R[i]*psc+psl*yc(i)-(b.L[j]*csc+csl*yc(j)))}}
   if(d<-1e8)return 0;const box=pv.w*psc;return Math.max(0,Math.min(.2,box-d));
 }
 
@@ -987,7 +988,7 @@ function buildWord(chars,seed,em,fat){
     const s=(1-.06*hx+.05*Math.max(0,.35-T)/.35)*(1-.14*hx*items.length/Math.max(1,units.length-1))*(1+(rng()-.5)*.12*m),r=(rng()-.5)*.07*m,dy=wdy+(rng()-.5)*.08*m*em;
     const wp={dd:(.01+.11*T)*rng(),dy2:(rng()-.5)*.05*fT,sx:(rng()-.5)*.16*q+(S.wide-1)+.12*hx,sy:(rng()-.5)*.14*q,sl:(rng()-.5)*.16*q+.07*fat+S.slant+.2*hx,A:.018*q*rng()*(1+2.5*hx),f:1+rng()*2,ph:rng()*6.283,pw:(1+(rng()-.5)*.3*q)*(bold?1.7:1),el:S.shapev>0?elast(rng,S.shapev*(.7+.6*T)):null};
     if(PUN.has(u)&&items.length){const l=items[items.length-1];gx-=l.adv-(l.v.w*l.s*(1+l.wp.sx))*em-S.gap*.35*em}
-    else if(items.length&&!items[items.length-1].gapAfter){const l=items[items.length-1];gx-=kern(l.v,l.s*(1+l.wp.sx),g.v,s*(1+wp.sx))*em}
+    else if(items.length&&!items[items.length-1].gapAfter){const l=items[items.length-1];gx-=kern(l.v,l.s*(1+l.wp.sx),g.v,s*(1+wp.sx),l.s*l.wp.sl,s*wp.sl)*em}
     items.push({ch:u,v:g.v,gx,s,r,dy,wp,adv:(g.v.w*s*(1+wp.sx)+S.gap+(S.conn==='alle'?.07:S.conn==='manche'?.035:0)+.02*fat+(rng()-.5)*.1*m)*em});gx+=items[items.length-1].adv;prev=g;
   }
   return{items,width:gx,miss,whole,hl,em,fl:wflags(chars)};
@@ -1033,6 +1034,9 @@ function buildMath(chars,seed,em,fat){
   return{items,width:w,miss,whole:false,hl:chars.some(c=>c.hl),em,math:true,fl:wflags(chars)};
 }
 let CUR=null;
+/* Weiche Begrenzung von Ober- und Unterlängen (in pt), damit Zeilen nicht ineinanderlaufen. Nur im normalen Textfluss gesetzt. */
+let LIM=null;
+const softClip=(y,M)=>{const k=.7*M;return y<=k?y:k+(M-k)*Math.tanh((y-k)/(M-k))};
 function runs(out,P){let run=null,cw=-1;for(let i=3;i<P.length;i+=3){const w=Math.round((P[i-1]+P[i+2])/2*20)/20;if(!run||w!==cw){run={w,p:[P[i-3],P[i-2]],c:P.c};out.push(run);cw=w}run.p.push(P[i],P[i+1])}}
 function addStroke(o,P,c){P.c=c===undefined?CUR:c;if(o.full)o.full.push(P);runs(o,P)}
 /* Maschinelle Formvariation: weiches Verzerrungsfeld + veränderte Strichenden, je Buchstabe neu */
@@ -1087,8 +1091,11 @@ function inkGlyph(out,v,X,B,em,s,r,wp){
     const P=[],n=st.length/3,ph1=wp.ph+st.length,ph2=wp.ph*1.7+st.length*.3,jx=wp.A*1.4*Math.sin(wp.ph*3.1+si0*1.7),jy=wp.A*1.4*Math.cos(wp.ph*2.3+si0*2.9);
     for(let i=0;i<st.length;i+=3){const t=i/3/Math.max(1,n-1),nx=wp.A*aw*Math.sin(6.283*wp.f*Math.min(1,sL/.4+.25)*t+ph1),ny=wp.A*aw*Math.sin(6.283*wp.f*Math.min(1,sL/.4+.25)*t+ph2);
       const gx=(st[i]-cx)*(1+sx)+wp.sl*st[i+1]+nx+jx+dX,gy=st[i+1]*(1+sy)+ny+jy+dY;
-      const lx=gx*em*s,ly=-gy*em*s;P.push(X+cx*(1+sx)*em*s+lx*co-ly*si,B+lx*si+ly*co,S.thick*s*wp.pw*(S.pen==='gleich'?1:S.pen==='bleistift'?.6+.55*Math.max(0,Math.min(1,st[i+2]+dP)):.55+.9*Math.max(0,Math.min(1,st[i+2]+dP))))}
+      let gyc=gy;if(LIM){const u=em*s,a=LIM.a/u,d=LIM.d/u;gyc=gy>=0?softClip(gy,a):-softClip(-gy,d)}
+      const lx=gx*em*s,ly=-gyc*em*s;P.push(X+cx*(1+sx)*em*s+lx*co-ly*si,B+lx*si+ly*co,S.thick*s*wp.pw*(S.pen==='gleich'?1:S.pen==='bleistift'?.6+.55*Math.max(0,Math.min(1,st[i+2]+dP)):.55+.9*Math.max(0,Math.min(1,st[i+2]+dP))))}
     if(P.length===3)P.push(P[0]+.15,P[1],P[2]);
+    {let a=1e9,b=-1e9,c=1e9,d=-1e9;for(let i=0;i<P.length;i+=3){a=Math.min(a,P[i]);b=Math.max(b,P[i]);c=Math.min(c,P[i+1]);d=Math.max(d,P[i+1])}
+      if(Math.max(b-a,d-c)<.06*em*s)for(let i=2;i<P.length;i+=3)P[i]*=1.3}
     addStroke(out,P);
   }
 }
@@ -1135,6 +1142,7 @@ function layout(opt={}){
     addStroke(pg.ink,P)};
   const emit=(w,core,wiN)=>{
     let shift=0,x0=x,end=x,prv=null;CUR=(w.fl&&w.fl.col)||CDEF;
+    {const mE=Math.max(1,w.em/em0),st=(+S.step||1)-1;LIM=w.math?null:{a:(.71+st*.9)*g.LS*mE,d:(.27+st*.5)*g.LS*mE}}
     for(const it of w.items){
       let X=x+it.gx-shift;
       if(!w.math&&X+it.adv>MR+w.em*.3&&X>lineStart+4&&it.gx>shift){box(x0,X,w,core,wiN);newLine();shift=it.gx;x0=x;X=x;prv=null}
@@ -1142,7 +1150,7 @@ function layout(opt={}){
       const cur={ch:it.ch,P:pg.ink.full.slice(f0),base:B0,e:w.em*it.s,gap:it.gapAfter};
       if(prv&&S.conn!=='aus'&&!w.whole&&!w.math&&!prv.gap)connect(prv,cur);prv=cur;
     }
-    x=w.math?x0+w.width-shift:w.items.length?end:x+w.width;box(x0,x,w,core,wiN);CUR=CDEF;
+    x=w.math?x0+w.width-shift:w.items.length?end:x+w.width;box(x0,x,w,core,wiN);CUR=CDEF;LIM=null;
   };
   const place=(chars,seed,mul,core,wiN)=>{
     const w=buildWord(chars,seed,em0*mul,fatOf());w.miss.forEach(c=>missing.add(c));
@@ -1273,6 +1281,8 @@ function layout(opt={}){
       for(const s of head){const P=[],rng=mulberry(hash(S.seed,s.k,s.x0|0)),y0=s.base+s.em*.2,len=s.x1-s.x0+s.em*.3;
         for(let t=0;t<=1.0001;t+=Math.min(1,6/len)){const X=s.x0-s.em*.15+t*len;P.push(X,y0+s.slope*(X-g.ML)+Math.sin(t*5+rng()*6)*.5+(t-.5)*(rng()-.5)*2*S.messy,S.thick*1.1)}
         addStroke(s.pg.ink,P,CDEF)}
+      /* Unterstrich + Oberlängen der nächsten Zeile passen nicht in eine Zeile: eine Leerzeile lassen */
+      {const eh=em0*(h[1].length===1?1.35:1.05);if(.2*eh+S.thick+.74*g.LS>g.LS*(+S.step||1)*.98)gapNext=true}
       head=null;CDEF=null;return}
     if(li){bullet(bx);words(parseInline(li[2]),1);return}
     if(ol){x=bx;wi++;const nw=buildWord(parseInline(ol[2]),hash(S.seed,wi,reroll[wi]||0),em0,fatOf());nw.miss.forEach(c=>missing.add(c));emit(nw,'',wi);x=Math.max(lineStart,x+.35*em0);words(parseInline(ol[3]),1);return}
