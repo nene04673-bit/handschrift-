@@ -149,6 +149,7 @@ textarea{width:100%;min-height:260px;font:16px/1.5 -apple-system,BlinkMacSystemF
 .set{display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:10px 12px;align-items:center;margin-top:16px;font-size:15px}
 .seg{display:flex;flex-wrap:wrap;gap:4px}
 .seg button{min-height:40px;padding:0 12px;border-radius:9px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:500 15px -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;cursor:pointer}
+.dim{opacity:.4;pointer-events:none}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .sw{width:40px;height:40px;border-radius:50%;border:3px solid var(--bg);box-shadow:0 0 0 1px var(--line);cursor:pointer}
 .sw[aria-pressed=true]{box-shadow:0 0 0 3px var(--acc)}
@@ -475,7 +476,10 @@ textarea:focus-visible{outline:0;border-color:var(--ink);box-shadow:0 0 0 1px va
   <p class="small" style="margin:0 0 4px">Änderungen siehst du sofort in der Vorschau.</p>
     <details class="card" open><summary>Schrift-Charakter</summary><div class="set">
       <span>Schreibweise</span><div class="seg" data-k="tempo"><button data-v="0">Schönschrift</button><button data-v="0.35">Normal</button><button data-v="0.65">Zügig</button><button data-v="1">Hektisch</button></div>
-      <span>Buchstaben verbinden (wie Schreibschrift)</span><div class="seg" data-k="conn"><button data-v="aus">Aus</button><button data-v="manche">Manche</button><button data-v="alle">Alle</button></div>
+      <span>Buchstaben verbinden (wie Schreibschrift)</span><div class="seg" data-k="conn"><button data-v="aus">Aus</button><button data-v="an">An</button></div>
+      <label for="r-connp" class="connx">Wie oft verbinden</label><input class="connx" type="range" id="r-connp" data-k="connp" min="0.1" max="1" step="0.05">
+      <span class="connx">Form der Verbindung</span><div class="seg connx" data-k="conns"><button data-v="bogen">Bogen (Schreibschrift)</button><button data-v="flach">Flach</button><button data-v="gerade">Gerade</button></div>
+      <label for="r-connw" class="connx">Dicke der Verbindung</label><input class="connx" type="range" id="r-connw" data-k="connw" min="0.4" max="1.3" step="0.05">
       <span>Stift</span><div class="seg" data-k="pen"><button data-v="druck">Füller (mit Druck)</button><button data-v="gleich">Fineliner</button><button data-v="bleistift">Bleistift</button></div>
       <label for="r-slant">Neigung</label><input type="range" id="r-slant" data-k="slant" min="-0.35" max="0.35" step="0.01">
       <label for="r-wide">Breite</label><input type="range" id="r-wide" data-k="wide" min="0.8" max="1.25" step="0.01">
@@ -569,7 +573,7 @@ const ORDER=[...SETS.flatMap(s=>Array.from(s[1])),...LIGS];
 const CORE=Array.from('abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.,!?-');
 const MAXV=12,PH=1.4,PT=1.0;
 const FORMATS={a4:{w:593,h:842},a4q:{w:842,h:593},a5:{w:420,h:595},a6q:{w:420,h:298}},LSS={eng:17.5,mittel:24,weit:31};
-const DEF={paper:'liniert',bg:'creme',size:1.1,messy:.5,vary:.6,gap:.09,thick:.9,ink:'#1f3a93',step:1,seed:1,format:'a4',ls:'eng',rand:'aus',hyph:'an',fatigue:.4,font:'main',norm:'an',punct:'an',slant:0,wide:1,wsp:.34,lift:.8,morph:'an',pen:'druck',oops:'aus',tempo:.35,shapev:.5,conn:'aus',calm:.6,hcol:'',lines:'gerade'};
+const DEF={paper:'liniert',bg:'creme',size:1.1,messy:.5,vary:.6,gap:.09,thick:.9,ink:'#1f3a93',step:1,seed:1,format:'a4',ls:'eng',rand:'aus',hyph:'an',fatigue:.4,font:'main',norm:'an',punct:'an',slant:0,wide:1,wsp:.34,lift:.8,morph:'an',pen:'druck',oops:'aus',tempo:.35,shapev:.5,conn:'aus',connp:.6,conns:'bogen',connw:.85,calm:.6,hcol:'',lines:'gerade'};
 const INKS=[['#1f3a93','Blau'],['#1b1b1f','Schwarz'],['#4a4f58','Graphit'],['#0d6b5f','Petrol'],['#a3242f','Rot']];
 const SAMPLE='# Mein Wochenende\n\nLiebe Lena,\n\ndanke für deinen Brief! Die letzten Wochen waren ziemlich voll:\n- Schule und **viele** Tests\n- Training am Dienstag\n- Omas 80. Geburtstag\n\nWir haben Kuchen gebacken und bis spät abends gefeiert. ==Wann kommst du uns besuchen?==\n\nViele Grüße';
 const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v);return true}catch(e){return false}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
@@ -587,7 +591,20 @@ const target=k=>clen(k)===1?3:isLig(k)?2:1;
 const padW=k=>clen(k)===1?1.6:isLig(k)?Math.min(2.8,1.1+.55*clen(k)):Math.min(9,.55*clen(k)+.8);
 
 const cleanC=new WeakMap();
+/* Ganze Wörter: zu große Lücken zwischen den Buchstaben zusammenschieben (Form der Buchstaben bleibt) */
+function tighten(v){
+  const bx=v.s.map((st,i)=>{let a=1e9,b=-1e9,c=1e9,d=-1e9;for(let j=0;j<st.length;j+=3){a=Math.min(a,st[j]);b=Math.max(b,st[j]);c=Math.min(c,st[j+1]);d=Math.max(d,st[j+1])}return{i,a,b,small:Math.max(b-a,d-c)<.07}});
+  const big=bx.filter(q=>!q.small).sort((p,q)=>p.a-q.a);if(big.length<2)return v;
+  const cl=[];for(const q of big){const l=cl[cl.length-1];if(l&&q.a<l.b+.012){l.b=Math.max(l.b,q.b);l.m.push(q.i)}else cl.push({a:q.a,b:q.b,m:[q.i]})}
+  if(cl.length<2)return v;
+  for(const q of bx.filter(q=>q.small)){const cx=(q.a+q.b)/2;let best=cl[0],bd=1e9;for(const l of cl){const dd=cx<l.a?l.a-cx:cx>l.b?cx-l.b:0;if(dd<bd){bd=dd;best=l}}best.m.push(q.i)}
+  const sh=new Array(v.s.length).fill(0);let acc=0,ch=false;
+  for(let j=0;j<cl.length;j++){if(j){const gap=cl[j].a-cl[j-1].b;if(gap>.11){acc+=gap-.08;ch=true}}for(const i of cl[j].m)sh[i]=acc}
+  if(!ch)return v;
+  const s=v.s.map((st,i)=>sh[i]?st.map((n,j)=>j%3===0?n-sh[i]:n):st);let mx=-1e9;for(const st of s)for(let j=0;j<st.length;j+=3)mx=Math.max(mx,st[j]);
+  return{w:Math.max(mx,.04),s}}
 function clean(v,c){
+  if(v&&c&&clen(c)>1&&!cleanC.has(v)){const t=tighten(v);if(t!==v){const o=clean(t);cleanC.set(v,o);return o}}
   if(!v||v.s.length<2)return v;if(cleanC.has(v))return cleanC.get(v);
   const bb=v.s.map(st=>{let a=1e9,b=-1e9,c=1e9,d=-1e9;for(let i=0;i<st.length;i+=3){a=Math.min(a,st[i]);b=Math.max(b,st[i]);c=Math.min(c,st[i+1]);d=Math.max(d,st[i+1])}return{a,b,small:Math.max(b-a,d-c)<.045}});
   const big=bb.filter(x=>!x.small);let out=v;
@@ -986,10 +1003,10 @@ function buildWord(chars,seed,em,fat){
     const g=pick(u,rng,prev);
     if(!g){miss.push(u);gx+=.45*em;if(items.length)items[items.length-1].gapAfter=1;continue}
     const s=(1-.06*hx+.05*Math.max(0,.35-T)/.35)*(1-.14*hx*items.length/Math.max(1,units.length-1))*(1+(rng()-.5)*.12*m),r=(rng()-.5)*.07*m,dy=wdy+(rng()-.5)*.08*m*em;
-    const wp={dd:(.01+.11*T)*rng(),dy2:(rng()-.5)*.05*fT,sx:(rng()-.5)*.16*q+(S.wide-1)+.12*hx,sy:(rng()-.5)*.14*q,sl:(rng()-.5)*.16*q+.07*fat+S.slant+.2*hx,A:.018*q*rng()*(1+2.5*hx),f:1+rng()*2,ph:rng()*6.283,pw:(1+(rng()-.5)*.3*q)*(bold?1.7:1),el:S.shapev>0?elast(rng,S.shapev*(.7+.6*T)):null};
+    const wp={dd:(.01+.11*T)*rng(),dy2:(rng()-.5)*.05*fT,sx:(rng()-.5)*.16*q+(S.wide-1)+.12*hx,sy:(rng()-.5)*.14*q,sl:(rng()-.5)*.16*q+.07*fat+S.slant+.2*hx,A:.018*q*rng()*(1+2.5*hx),f:1+rng()*2,ph:rng()*6.283,pw:(1+(rng()-.5)*.3*q)*(bold?BOLDK:1),el:S.shapev>0?elast(rng,S.shapev*(.7+.6*T)):null};
     if(PUN.has(u)&&items.length){const l=items[items.length-1];gx-=l.adv-(l.v.w*l.s*(1+l.wp.sx))*em-S.gap*.35*em}
     else if(items.length&&!items[items.length-1].gapAfter){const l=items[items.length-1];gx-=kern(l.v,l.s*(1+l.wp.sx),g.v,s*(1+wp.sx),l.s*l.wp.sl,s*wp.sl)*em}
-    items.push({ch:u,v:g.v,gx,s,r,dy,wp,adv:(g.v.w*s*(1+wp.sx)+S.gap+(S.conn==='alle'?.07:S.conn==='manche'?.035:0)+.02*fat+(rng()-.5)*.1*m)*em});gx+=items[items.length-1].adv;prev=g;
+    items.push({ch:u,v:g.v,gx,s,r,dy,wp,adv:(g.v.w*s*(1+wp.sx)+S.gap+(S.conn!=='aus'?.025+.045*(S.connp??.6):0)+.02*fat+(rng()-.5)*.1*m)*em});gx+=items[items.length-1].adv;prev=g;
   }
   return{items,width:gx,miss,whole,hl,em,fl:wflags(chars)};
 }
@@ -1033,7 +1050,7 @@ function buildMath(chars,seed,em,fat){
   const w=lay(mparse(mtok(chars)),1,0,0);
   return{items,width:w,miss,whole:false,hl:chars.some(c=>c.hl),em,math:true,fl:wflags(chars)};
 }
-let CUR=null;
+let CUR=null,BOLDK=1.7;
 /* Weiche Begrenzung von Ober- und Unterlängen (in pt), damit Zeilen nicht ineinanderlaufen. Nur im normalen Textfluss gesetzt. */
 let LIM=null;
 const softClip=(y,M)=>{const k=.7*M;return y<=k?y:k+(M-k)*Math.tanh((y-k)/(M-k))};
@@ -1127,7 +1144,7 @@ function layout(opt={}){
   const connect=(a,b)=>{
     if(!/^\p{Ll}/u.test(b.ch)||!/\p{L}$/u.test(a.ch))return;
     const rr=mulberry(hash(S.seed,wi,a.P.length,Math.round(b.base*7),77)),T=S.tempo??.35;
-    if(rr()>(S.conn==='alle'?.95:.4+.4*Math.max(0,T-.35)))return;
+    if(rr()>Math.min(.97,(S.connp??.6)+.25*Math.max(0,T-.35)))return;
     const e=a.e,len=P=>{let L=0;for(let i=3;i<P.length;i+=3)L+=Math.hypot(P[i]-P[i-3],P[i+1]-P[i-2]);return L},bx=q=>{let l=1e9,r=-1e9;for(const P of q.P)for(let i=0;i<P.length;i+=3){l=Math.min(l,P[i]);r=Math.max(r,P[i])}return[l,r]};
     /* Ausgang: Ende des letzten echten Strichs (kein Punkt), rechts im Buchstaben, nicht unter der Linie */
     const la=[...a.P].reverse().find(P=>P.length>=9&&len(P)>.25*e),fb=b.P.find(P=>P.length>=9&&len(P)>.2*e);if(!la||!fb)return;
@@ -1137,7 +1154,10 @@ function layout(opt={}){
     if(Bq.x>kb[0]+.6*(kb[1]-kb[0])||Bq.y>b.base+.12*e||Bq.y<b.base-1.05*e)return;
     const dx=Bq.x-A.x;if(dx<-.1*e||dx>.9*e)return;
     const tan=(q,out)=>{const P=q.P,ii=q.j===0?Math.min(P.length-3,9):Math.max(0,q.j-9);let tx=out?q.x-P[ii]:P[ii]-q.x,ty=out?q.y-P[ii+1]:P[ii+1]-q.y;const l=Math.hypot(tx,ty)||1;tx=tx/l*.55+.45;ty=ty/l*.55;const m=Math.hypot(tx,ty)||1;return[tx/m,ty/m]};
-    const ta=tan(A,1),d=Math.hypot(dx,Bq.y-A.y),bs=b.base,c1=[A.x+ta[0]*d*.25+dx*.25,Math.max(A.y+ta[1]*d*.25,bs+.02*e)],c2=[Bq.x-Math.max(dx,.15*e)*.45,Bq.y+(bs-Bq.y)*.75],P=[],n=10,wc=Math.min(A.w,Bq.w)*.85;
+    const ta=tan(A,1),d=Math.hypot(dx,Bq.y-A.y),bs=b.base,P=[],n=10,wc=Math.min(A.w,Bq.w)*(S.connw??.85),fm=S.conns||'bogen';let c1,c2;
+    if(fm==='gerade'){c1=[A.x+(Bq.x-A.x)*.33,A.y+(Bq.y-A.y)*.33+.015*e];c2=[A.x+(Bq.x-A.x)*.66,A.y+(Bq.y-A.y)*.66+.015*e]}
+    else if(fm==='flach'){c1=[A.x+ta[0]*d*.15+dx*.3,Math.max(A.y+ta[1]*d*.15,bs-.03*e)];c2=[Bq.x-Math.max(dx,.15*e)*.35,Bq.y+(bs-Bq.y)*.4]}
+    else{c1=[A.x+ta[0]*d*.25+dx*.25,Math.max(A.y+ta[1]*d*.25,bs+.02*e)];c2=[Bq.x-Math.max(dx,.15*e)*.45,Bq.y+(bs-Bq.y)*.75]}
     for(let i=0;i<=n;i++){const t=i/n,u=1-t;P.push(u*u*u*A.x+3*u*u*t*c1[0]+3*u*t*t*c2[0]+t*t*t*Bq.x,u*u*u*A.y+3*u*u*t*c1[1]+3*u*t*t*c2[1]+t*t*t*Bq.y,wc)}
     addStroke(pg.ink,P)};
   const emit=(w,core,wiN)=>{
@@ -1241,8 +1261,8 @@ function layout(opt={}){
     const rows=tl.map(l=>l.trim().replace(/^\||\|$/g,'').split('|').map(c=>c.trim())).filter(r=>!r.every(c=>/^:?-{2,}:?$/.test(c)));if(!rows.length)return;
     const n=Math.max(...rows.map(r=>r.length));rows.forEach(r=>{while(r.length<n)r.push('')});
     ensure();if(started){newLine();if(!prevEmpty)newLine()}else setLine();started=true;
-    const pad=.45*em0,sp=em0*S.wsp;
-    const meas=rows.map(r=>r.map(c=>{let tot=0,mx=0;splitWords(parseInline(c)).forEach((wd,j)=>{if(!wd.length)return;const w=buildWord(wd,hash(S.seed,7,j),em0,0);tot+=w.width+(tot?sp:0);mx=Math.max(mx,w.width)});return{tot,mx}}));
+    const TS=.86,pad=.42*em0*TS,sp=em0*TS*S.wsp;
+    const meas=rows.map(r=>r.map(c=>{let tot=0,mx=0;splitWords(parseInline(c)).forEach((wd,j)=>{if(!wd.length)return;const w=buildWord(wd,hash(S.seed,7,j),em0*TS,0);tot+=w.width+(tot?sp:0);mx=Math.max(mx,w.width)});return{tot,mx}}));
     const nat=[...Array(n)].map((_,j)=>Math.max(...meas.map(r=>r[j].tot))+2*pad),mn=[...Array(n)].map((_,j)=>Math.max(2.2*em0,Math.max(...meas.map(r=>r[j].mx))+2*pad));
     const avail=MR-ML;let cw=nat.map((v,j)=>Math.max(v,mn[j]));
     if(cw.reduce((a,b)=>a+b,0)>avail){cw=mn.slice();const rest=avail-cw.reduce((a,b)=>a+b,0);if(rest>0){const ex=nat.map((v,j)=>Math.max(0,v-cw[j])),es=ex.reduce((a,b)=>a+b,0)||1;cw=cw.map((v,j)=>v+rest*ex[j]/es)}}
@@ -1255,12 +1275,16 @@ function layout(opt={}){
       if(k+est-1>g.LAST&&k>1)newPage();
       if(!seg||seg.pg!==pg){seg={pg,k0:k,rows:[]};segs.push(seg)}
       const k0=k,p0=pg;let k1=k;
-      r.forEach((c,j)=>{if(pg!==p0)return;k=k0;lineStart=cx[j]+pad;MR=cx[j+1]-pad;setLine();words(parseInline(c),1);k1=Math.max(k1,k)});
+      const hdr=ri===0&&rows.length>1,oc=CDEF;if(hdr){CDEF=S.hcol||CDEF;BOLDK=1.3}
+      r.forEach((c,j)=>{if(pg!==p0)return;k=k0;lineStart=cx[j]+pad;MR=cx[j+1]-pad;setLine();x=lineStart;words(parseInline(c).map(ch=>hdr?{...ch,b:true}:ch),TS);k1=Math.max(k1,k)});
+      CDEF=oc;BOLDK=1.7;
       k=k1;seg.rows.push(k1)});
     lineStart=ML;MR=boxS?g.MR-.7*em0:g.MR;setLine();
-    for(const s of segs){const top=bl(s.k0)-g.LS*.98,bots=s.rows.map(kk=>bl(kk)+g.LS*.3),bot=bots[bots.length-1],sd=hash(S.seed,3001,s.k0);
-      line2(s.pg.ink,[cx[0],top],[cx[n],top],CDEF,sd);bots.forEach((y,j)=>line2(s.pg.ink,[cx[0],y],[cx[n],y],CDEF,hash(sd,j+1)));
-      cx.forEach((X,j)=>line2(s.pg.ink,[X,top],[X,bot],CDEF,hash(sd,j+50)))}
+    /* Rahmen: Zeilen liegen mit Luft zwischen den Linien, Kopfzeile mit kräftigerer Trennlinie, Außenrahmen in einem Zug */
+    for(const s of segs){const top=bl(s.k0)-g.LS*.76,bots=s.rows.map(kk=>bl(kk)+g.LS*.24),bot=bots[bots.length-1],sd=hash(S.seed,3001,s.k0),o=s.pg.ink;
+      rect(o,cx[0],top,cx[n],bot,CDEF,sd);
+      bots.slice(0,-1).forEach((y,j)=>{const P=line2(o,[cx[0],y],[cx[n],y],false,hash(sd,j+1));if(j===0&&s===segs[0]&&rows.length>1)for(let i=2;i<P.length;i+=3)P[i]*=1.8;addStroke(o,P,CDEF)});
+      cx.slice(1,-1).forEach((X,j)=>line2(o,[X,top],[X,bot],CDEF,hash(sd,j+50)))}
     gapNext=true};
   const endBox=()=>{if(!boxS)return;if(boxS.pg)boxSegs.push({pg:boxS.pg,k0:boxS.k,k1:k});boxS=null;ML=g.ML;MR=g.MR;lineStart=ML;
     for(const s of boxSegs.splice(0))rect(s.pg.ink,g.ML+.1*em0,bl(s.k0)-g.LS*.98,g.MR-.05*em0,bl(s.k1)+g.LS*.42,CDEF,hash(S.seed,4001,s.k0,pages.indexOf(s.pg)));
@@ -2299,7 +2323,7 @@ $('#aiopen').onclick=()=>{aiRefresh();overlay('aisheet',true)};
 $('#aiclose').onclick=()=>overlay('aisheet',false);
 $('#scrim').onclick=()=>OVL.forEach(k=>overlay(k,false));
 addEventListener('keydown',e=>{if(e.key==='Escape'){OVL.forEach(k=>overlay(k,false));$('#moremenu').hidden=true}});
-$('#sreset').onclick=()=>{for(const k of ['slant','wide','wsp','lift','morph','pen','size','thick','gap','vary','messy','fatigue','tempo','oops','shapev','conn','calm'])S[k]=DEF[k];setS('seed',S.seed);toast('Auf Standard zurückgesetzt.')};
+$('#sreset').onclick=()=>{for(const k of ['slant','wide','wsp','lift','morph','pen','size','thick','gap','vary','messy','fatigue','tempo','oops','shapev','conn','connp','conns','connw','calm'])S[k]=DEF[k];setS('seed',S.seed);toast('Auf Standard zurückgesetzt.')};
 
 /* ---------- text + settings ---------- */
 const ta=$('#ta');
@@ -2307,7 +2331,8 @@ ta.addEventListener('input',()=>{text=ta.value;ls.set(KT,text);reroll={};tnote()
 function tnote(){$('#tnote').textContent=text===SAMPLE?'Beispieltext. Ersetze ihn durch deinen eigenen.':text.length+' Zeichen'}
 function syncSet(){
   document.querySelectorAll('.seg[data-k]').forEach(g=>g.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(S[g.dataset.k])===b.dataset.v?'true':'false')));
-  document.querySelectorAll('input[type=range]').forEach(r=>r.value=S[r.dataset.k]);
+  document.querySelectorAll('input[type=range][data-k]').forEach(r=>r.value=S[r.dataset.k]);
+  document.querySelectorAll('.connx').forEach(e=>e.classList.toggle('dim',S.conn==='aus'));
   $('#inks').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===S.ink?'true':'false'));
 }
 const STK=['size','gap','wsp','wide','slant','thick','messy','lift'];
@@ -2342,6 +2367,7 @@ const tabRO=new ResizeObserver(moveInd);tabRO.observe($('#tabw'));
 try{const fo=JSON.parse(ls.get(KF)||'null');if(fo&&Array.isArray(fo.list)&&fo.list.every(x=>x&&typeof x.id==='string'&&typeof x.name==='string')){FONTS=fo;if(!FONTS.list.some(x=>x.id==='main'))FONTS.list.unshift({id:'main',name:'Meine Schrift'})}}catch(e){}
 for(const ft of FONTS.list){GS[ft.id]={};try{const g=JSON.parse(ls.get(lkey(ft.id))||'{}');for(const c in g)if(g[c]&&valid(g[c].v))GS[ft.id][c]=g[c]}catch(e){}}
 try{const s=JSON.parse(ls.get(KS)||'{}');for(const k in DEF)if(typeof s[k]===typeof DEF[k])S[k]=s[k]}catch(e){}
+if(S.conn==='manche'){S.conn='an';S.connp=.5}else if(S.conn==='alle'){S.conn='an';S.connp=.95}
 $('#ptext').value=ls.get('hw.probe.v1')||PROBE;
 $('#finger').checked=ls.get('hw.finger')==='1';$('#finger').onchange=e=>ls.set('hw.finger',e.target.checked?'1':'0');
 text=ls.get(KT);if(text===null)text=SAMPLE;ta.value=text;tnote();
