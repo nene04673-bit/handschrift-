@@ -328,6 +328,9 @@ textarea:focus-visible{outline:0;border-color:var(--ink);box-shadow:0 0 0 1px va
 .wsed{position:absolute;z-index:4;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px;width:min(360px,92%);box-shadow:0 14px 30px -14px rgba(30,20,10,.45)}
 .wsed textarea{min-height:76px;font-size:16px}
 .excard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px 12px;margin:0 0 10px}
+.gncrow{align-items:center;gap:8px;margin:10px 0 8px}.gncrow select{min-height:40px;border-radius:9px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 8px;font-size:15px}
+.gncwrap{max-height:52vh;overflow:auto;border:1px solid var(--line);border-radius:10px;background:#fff}
+#gnccv{display:block;width:100%;cursor:crosshair}
 .exhead{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:10px 0 4px}
 .exhead>span{font:600 13px -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;color:var(--mute)}
 .exhead .seg{display:flex;flex-wrap:wrap;gap:4px}.exhead .seg button{min-height:34px;font-size:14px;padding:0 10px}
@@ -568,9 +571,16 @@ body.editing[data-tool=pen] #pages canvas{cursor:crosshair}body.editing[data-too
 </div>
 <div id="gncsheet" class="modal" hidden role="dialog" aria-label="In GoodNotes weiterschreiben">
   <h2>In GoodNotes weiterschreiben</h2>
-  <ol class="steps"><li>In GoodNotes das Notizbuch öffnen: Teilen → Exportieren → Format „GoodNotes“.</li><li>Die Datei hier wählen. Dein Text aus dem Editor wird unter die letzte beschriebene Zeile der letzten Seite geschrieben, mit deiner Schrift und deinen Einstellungen. Reicht der Platz nicht, kommen neue Seiten dazu.</li><li>Die neue Datei in GoodNotes importieren. Sie erscheint als eigenes Notizbuch, alles bleibt bearbeitbar.</li></ol>
+  <ol class="steps"><li>In GoodNotes das Notizbuch öffnen: Teilen → Exportieren → Format „GoodNotes“.</li><li>Die Datei hier wählen und die Seite aussuchen. Automatisch geht es unter der letzten beschriebenen Zeile weiter – oder du tippst in der Vorschau auf die Zeile, wo dein Text anfangen soll. Reicht der Platz nicht, kommen neue Seiten dazu.</li><li>Die neue Datei in GoodNotes importieren. Sie erscheint als eigenes Notizbuch, alles bleibt bearbeitbar.</li></ol>
   <div class="row"><button class="b p" id="gncpick">GoodNotes-Datei wählen</button><span class="grow"></span><button class="b" id="gncclose">Schließen</button></div>
   <input type="file" id="gncfile" hidden>
+  <div id="gncopt" hidden>
+    <div class="row gncrow"><label for="gncpg" class="small">Schreiben auf</label><select id="gncpg"></select>
+      <span class="small" id="gncline"></span><button class="b" id="gncauto" hidden>Automatisch</button></div>
+    <div class="gncwrap"><canvas id="gnccv" aria-label="Vorschau der Seite: antippen, um die Startzeile zu wählen"></canvas></div>
+    <p class="small" style="margin:6px 0 0">Grau: was schon auf der Seite steht. Tipp auf eine Zeile, um dort anzufangen.</p>
+    <div class="row"><button class="b p" id="gncgo">Datei erstellen</button></div>
+  </div>
   <p class="hint" id="gncres" aria-live="polite"></p>
 </div>
 <div id="gnrsheet" class="modal" hidden role="dialog" aria-label="Handschrift in Text umwandeln">
@@ -1766,8 +1776,8 @@ function inkBottom(raw){const d=new DataView(raw.buffer,raw.byteOffset,raw.byteL
   else if(sig.startsWith('vuA(v)A(S(uu))A(S(uuuu))')){o+=6;o+=4+d.getUint32(o,true)*2;let n=d.getUint32(o,true);o+=4;fy(o,2*n,2,[1]);o+=8*n;n=d.getUint32(o,true);o+=4;fy(o,4*n,2,[1])}
   return m}
 /* Striche an das Dokument anhängen: pages[0] auf die letzte Seite (außer startNew), Rest als neue Seiten */
-async function append(F,D,pages,startNew,alz){
-  let hlc=D.hlc||BigInt(Date.now());const tick=()=>++hlc,last=D.pages[D.pages.length-1],ev=D.ev,idx=recs(F.get('index.notes.pb')||new Uint8Array(0)).map(r=>r.slice()),targets=[];
+async function append(F,D,pages,startNew,alz,ti){
+  let hlc=D.hlc||BigInt(Date.now());const tick=()=>++hlc,last=D.pages[ti!=null&&D.pages[ti]?ti:D.pages.length-1],ev=D.ev,idx=recs(F.get('index.notes.pb')||new Uint8Array(0)).map(r=>r.slice()),targets=[];
   const known=new Set(idx.map(r=>str(get(parse(r),1))));
   if(!startNew)targets.push(last.nid);
   const li=parse(get(parse(last.layRec),2)),pi=parse(get(parse(last.rec),54));let j=0;
@@ -2179,25 +2189,50 @@ $('#ttfb').onclick=async()=>{
 
 /* ---------- vorhandene GoodNotes-Dateien: weiterschreiben, Handschrift lesen ---------- */
 async function readZip(buf){const z=await EX.unzip(buf),F=new Map();for(const n of z.names)if(!n.endsWith('/'))F.set(n,(await z.get(n)).slice());return F}
-$('#gncont').onclick=()=>{$('#gncres').textContent='';overlay('gncsheet',true)};
+$('#gncont').onclick=()=>{$('#gncres').textContent='';$('#gncopt').hidden=true;GNC=null;overlay('gncsheet',true)};
 $('#gncclose').onclick=()=>overlay('gncsheet',false);
 $('#gncpick').onclick=()=>$('#gncfile').click();
+/* Ablauf: Datei lesen → Seite und Startzeile wählen (mit Vorschau) → neue Datei erstellen */
+let GNC=null;
+const GNK=1059.96/578.16;
+function gncGeo(P){const cw=P.cv[0],ch=P.cv[1],LS=P.ls&&P.ls>8&&P.ls<120?P.ls/GNK:17.5,g0=geo(),W=cw/GNK,Hh=ch/GNK;
+  return{cw,ch,g:{...g0,W,H:Hh,LS,L0:50.25,LAST:Math.floor((Hh-21.75-50.25)/LS),ML:36,MR:W-32,mL:null,mR:null}}}
+function gncState(){const{F,D}=GNC,nw=GNC.pi<0,P=D.pages[nw?D.pages.length-1:GNC.pi],{cw,ch,g}=gncGeo(P);
+  let auto=1;if(!nw){const ns=GN.noteState(F.get('notes/'+P.nid),EX.alz4);if(ns.maxY>0)auto=Math.max(1,Math.ceil((ns.maxY/GNK-g.L0+S.lift*g.LS/17.5)/g.LS)+2)}
+  const k0=GNC.k0??auto,startNew=nw||k0>g.LAST;return{P,cw,ch,g,k0:startNew?1:k0,auto,startNew,nw}}
+function gncPreview(){
+  const st=gncState(),{P,cw,ch,g}=st,cv=$('#gnccv');cv.style.aspectRatio=cw+'/'+ch;
+  const L=layout({g,k0:st.k0});GNC.L=L;GNC.st=st;
+  const [x,w]=fitCanvas(cv);const k=w/g.W;x.scale(k,k);x.fillStyle='#fff';x.fillRect(0,0,g.W,g.H);
+  x.fillStyle='#dfe3e6';for(let i=0;i<=g.LAST;i++)x.fillRect(0,g.L0-.25+g.LS*i,g.W,.6);
+  if(!st.nw){const b=GNC.F.get('search/'+P.nid);let W=[];try{if(b)W=EX.words(b)}catch(e){}
+    x.strokeStyle='#9aa0a6';x.lineWidth=1.1;x.lineCap='round';x.lineJoin='round';
+    for(const wd of W)for(const q of wd.s){x.beginPath();x.moveTo(q[0]/GNK,q[1]/GNK);for(let i=2;i<q.length;i+=2)x.lineTo(q[i]/GNK,q[i+1]/GNK);x.stroke()}}
+  x.fillStyle='rgba(255,214,64,.35)';const y0=g.L0+g.LS*(st.k0-1)-S.lift*g.LS/17.5;x.fillRect(0,y0+g.LS*.15,g.W,g.LS*.85);
+  if(L.pages[0]){x.lineCap='round';x.lineJoin='round';inkRuns(x,L.pages[0].ink)}
+  const more=L.pages.length-1;
+  $('#gncline').textContent=(st.startNew?'Neue Seite, ab Zeile 1':`ab Zeile ${st.k0}`)+(more>0?` · danach ${more} neue ${more===1?'Seite':'Seiten'}`:'');
+  $('#gncauto').hidden=GNC.k0==null}
 $('#gncfile').onchange=async e=>{
-  const fl=e.target.files[0];e.target.value='';if(!fl)return;const st=$('#gncres');st.textContent='Datei wird gelesen …';
-  try{const F=await readZip(await fl.arrayBuffer()),D=GN.readDoc(F);if(!D.pages.length)throw new Error('keine Seiten');
-    const P=D.pages[D.pages.length-1],K=1059.96/578.16,cw=P.cv[0],ch=P.cv[1],ns=GN.noteState(F.get('notes/'+P.nid),EX.alz4);
-    /* Seite in Punkt, Linien wie im Notizbuch (sonst GoodNotes-Standard) */
-    const LS=P.ls&&P.ls>8&&P.ls<120?P.ls/K:17.5,g0=geo(),W=cw/K,Hh=ch/K;
-    const g={...g0,W,H:Hh,LS,L0:50.25,LAST:Math.floor((Hh-21.75-50.25)/LS),ML:36,MR:W-32,mL:null,mR:null};
-    let k0=1;if(ns.maxY>0)k0=Math.max(1,Math.ceil((ns.maxY/K-g.L0+S.lift*LS/17.5)/LS)+2);
-    const startNew=k0>g.LAST;
-    const L=layout({g,k0:startNew?1:k0}),pages=gnPages(L,cw);
-    st.textContent='Neue Datei wird erstellt …';
-    const blob=await GN.append(F,D,pages,startNew,EX.alz4);
-    const name=fl.name.replace(/\.goodnotes$/i,'')+' (weitergeschrieben).goodnotes';st.textContent='';
-    await saveFile(name,blob,()=>{st.textContent=(startNew?'Die letzte Seite war voll, deshalb geht es auf einer neuen Seite weiter. ':`Dein Text steht ab Zeile ${k0} der letzten Seite. `)+(L.pages.length>(startNew?0:1)?`${L.pages.length-(startNew?0:1)} neue ${L.pages.length-(startNew?0:1)===1?'Seite wurde':'Seiten wurden'} angehängt. `:'')+'Importier die Datei in GoodNotes: sie erscheint als neues Notizbuch, dein Original bleibt unverändert.'});
+  const fl=e.target.files[0];e.target.value='';if(!fl)return;const st=$('#gncres');st.textContent='Datei wird gelesen …';$('#gncopt').hidden=true;
+  try{const buf=await fl.arrayBuffer(),F=await readZip(buf.slice(0)),D=GN.readDoc(F);if(!D.pages.length)throw new Error('keine Seiten');
+    GNC={buf,name:fl.name,F,D,pi:D.pages.length-1,k0:null};
+    const sel=$('#gncpg');sel.textContent='';D.pages.forEach((_,i)=>sel.add(new Option(`Seite ${i+1}`+(i===D.pages.length-1?' (letzte)':''),i)));sel.add(new Option('Neue Seite am Ende',-1));sel.value=String(GNC.pi);
+    st.textContent=`${D.pages.length} ${D.pages.length===1?'Seite':'Seiten'} gefunden.`;$('#gncopt').hidden=false;gncPreview();
   }catch(err){console.error(err);st.textContent='Das ist keine lesbare GoodNotes-Datei. In GoodNotes: Teilen → Exportieren → Format „GoodNotes“.'}
 };
+$('#gncpg').onchange=()=>{if(!GNC)return;GNC.pi=+$('#gncpg').value;GNC.k0=null;gncPreview()};
+$('#gncauto').onclick=()=>{if(!GNC)return;GNC.k0=null;gncPreview()};
+$('#gnccv').addEventListener('click',e=>{if(!GNC||!GNC.st||GNC.st.nw)return;const r=e.currentTarget.getBoundingClientRect(),g=GNC.st.g,y=(e.clientY-r.top)/r.height*g.H;
+  GNC.k0=Math.max(1,Math.min(g.LAST,Math.ceil((y-g.L0-g.LS*.3)/g.LS)+1));gncPreview()});
+$('#gncgo').onclick=async()=>{if(!GNC)return;const st=$('#gncres'),b=$('#gncgo');b.disabled=true;st.textContent='Neue Datei wird erstellt …';
+  try{const F=await readZip(GNC.buf.slice(0)),D=GN.readDoc(F),S0=gncState(),L=layout({g:S0.g,k0:S0.k0}),pages=gnPages(L,S0.cw);
+    const ti=S0.nw?D.pages.length-1:GNC.pi,blob=await GN.append(F,D,pages,S0.startNew,EX.alz4,ti);
+    const name=GNC.name.replace(/\.goodnotes$/i,'')+' (weitergeschrieben).goodnotes';st.textContent='';
+    const np=L.pages.length-(S0.startNew?0:1);
+    await saveFile(name,blob,()=>{st.textContent=(S0.startNew?'Dein Text steht auf einer neuen Seite. ':`Dein Text steht ab Zeile ${S0.k0} auf Seite ${ti+1}. `)+(np>(S0.startNew?1:0)?`${np} neue Seiten wurden angehängt. `:'')+'Jetzt die Datei in GoodNotes importieren: Sie erscheint als eigenes Notizbuch, das Original bleibt unverändert.'});
+  }catch(err){console.error(err);st.textContent='Die Datei konnte nicht erstellt werden.'}
+  finally{b.disabled=false}};
 /* Handschrift → Text: GoodNotes' eigene Schrifterkennung (Suchindex) in Zeilen ordnen */
 function inkToText(W){
   const bx=W.map(w=>{let a=1e9,b=-1e9,c=1e9,d=-1e9;for(const s of w.s)for(let i=0;i<s.length;i+=2){a=Math.min(a,s[i]);b=Math.max(b,s[i]);c=Math.min(c,s[i+1]);d=Math.max(d,s[i+1])}return{t:w.lab.replace(/\s+/g,' ').trim(),x0:a,x1:b,y0:c,y1:d,h:d-c,cy:(c+d)/2}}).filter(b=>b.x1>b.x0&&b.t);
