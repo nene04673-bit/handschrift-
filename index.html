@@ -310,6 +310,7 @@ textarea:focus-visible{outline:0;border-color:var(--ink);box-shadow:0 0 0 1px va
   #gal,#ws{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding-bottom:40px}
 }
 @media(max-width:900px){.bar{top:0}.tabs{position:sticky;top:0;z-index:5}}
+@media(max-width:600px){#tabw{position:relative;display:flex;gap:16px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}#tabw::-webkit-scrollbar{display:none}.tabs button{flex:none;white-space:nowrap;position:relative;z-index:1}.appbar .fontbar{flex-wrap:wrap}}
 .exg{display:grid;grid-template-columns:repeat(auto-fill,minmax(62px,1fr));gap:6px;margin:6px 0 4px}
 .exg.w{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
 .exi{position:relative;height:64px;border:1px solid var(--line);border-radius:10px;background:var(--paper);padding:0;cursor:pointer;transition:opacity .15s}
@@ -326,6 +327,14 @@ textarea:focus-visible{outline:0;border-color:var(--ink);box-shadow:0 0 0 1px va
 .wspg canvas+canvas{touch-action:pinch-zoom;cursor:text}
 .wsed{position:absolute;z-index:4;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px;width:min(360px,92%);box-shadow:0 14px 30px -14px rgba(30,20,10,.45)}
 .wsed textarea{min-height:76px;font-size:16px}
+.excard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px 12px;margin:0 0 10px}
+.exhead{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:10px 0 4px}
+.exhead>span{font:600 13px -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;color:var(--mute)}
+.exhead .seg{display:flex;flex-wrap:wrap;gap:4px}.exhead .seg button{min-height:34px;font-size:14px;padding:0 10px}
+.exrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;padding:6px 0 10px}
+.exrow p{flex-basis:100%;margin:2px 2px 0}
+.exrow[hidden],.exrow .lockx[hidden]{display:none}
+.exrow .b{min-height:38px;font-size:14px;padding:0 12px}
 .menu{position:absolute;left:0;top:calc(100% + 6px);z-index:12;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px;display:flex;flex-direction:column;min-width:min(320px,86vw);box-shadow:0 18px 40px -18px rgba(30,20,10,.45);animation:rise .2s}
 .menu button{border:0;background:none;color:var(--ink);text-align:left;font:500 15px -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;min-height:44px;padding:0 12px;border-radius:8px;cursor:pointer}
 .menu button:hover{background:var(--panel)}.menu button:disabled{opacity:.4}
@@ -427,23 +436,8 @@ body.editing[data-tool=pen] #pages canvas{cursor:crosshair}body.editing[data-too
   </div>
   <div class="pv">
     <div class="bar">
-      <button class="b p" id="pdf">PDF für GoodNotes speichern</button>
-      <button class="b" id="gnb">Als GoodNotes-Datei</button>
-      <div class="mwrap"><button class="b" id="more" aria-expanded="false" aria-controls="moremenu">Mehr …</button>
-        <div id="moremenu" class="menu" hidden role="menu">
-          <button role="menuitem" id="onb">Für OneNote (durchsichtiges Bild)</button>
-          <button role="menuitem" id="svgb">Als SVG (Vektorgrafik)</button>
-          <button role="menuitem" id="plotb">SVG für Plotter und Cricut (eine Linie)</button>
-          <button role="menuitem" id="anib">Animiertes SVG (schreibt sich selbst)</button>
-          <button role="menuitem" id="ttfb">Meine Schrift als Schriftart (.ttf)</button>
-          <hr>
-          <button role="menuitem" id="gncont">In eine GoodNotes-Datei weiterschreiben …</button>
-          <button role="menuitem" id="gnread">GoodNotes-Handschrift in Text umwandeln …</button>
-          <hr class="lockx" hidden>
-          <button role="menuitem" id="relock" class="lockx" hidden>Dieses Gerät wieder sperren</button>
-          <button role="menuitem" id="lockdown" class="lockx" hidden>Lockdown (ohne Passwortfeld)</button>
-        </div></div>
-      <button class="b" id="edopen" aria-pressed="false">✎ Seite bearbeiten</button>
+      <button class="b p" data-do="pdf">PDF speichern</button>
+      <button class="b" id="edopen" aria-pressed="false">✎ Bearbeiten</button>
       <button class="b" id="mix">Neu mischen</button>
       <button class="b" id="setopen2">Anpassen</button>
       <span class="small" id="pinfo"></span>
@@ -457,10 +451,36 @@ body.editing[data-tool=pen] #pages canvas{cursor:crosshair}body.editing[data-too
         <div class="small edhint" id="edhint"></div>
     </div>
     </div>
-    <div class="small" id="pstat" aria-live="polite" style="margin:-4px 0 10px"></div>
+    <section class="excard" aria-label="Exportieren und teilen">
+      <div class="exhead"><span>Wohin damit?</span><div class="seg" id="exapp" role="tablist"><button data-a="gn" role="tab">GoodNotes</button><button data-a="on" role="tab">OneNote</button><button data-a="sn" role="tab">Samsung Notes &amp; Co.</button><button data-a="mehr" role="tab">Weitere Formate</button></div></div>
+      <div class="exrow" data-a="gn">
+        <button class="b" id="pdf">PDF (neues Dokument)</button>
+        <button class="b" id="gnb">GoodNotes-Datei · echte Tinte</button>
+        <button class="b" id="gncont">In vorhandene GoodNotes-Datei weiterschreiben …</button>
+        <button class="b" id="gnread">Handschrift → Text …</button>
+        <p class="small">„GoodNotes-Datei“ macht deine Schrift zu echter Tinte, die du radieren und verschieben kannst. Mit „weiterschreiben“ kommt der Text unter das, was schon auf einer Seite steht.</p></div>
+      <div class="exrow" data-a="on" hidden>
+        <button class="b" id="onclip">Bild kopieren → in Seite einfügen</button>
+        <button class="b" id="onb">Durchsichtiges Bild (PNG)</button>
+        <button class="b" data-do="pdf" data-hint="on">PDF als Ausdruck</button>
+        <p class="small">Am schnellsten: „Bild kopieren“, dann in OneNote auf die Seite tippen → Einfügen. Der Hintergrund ist durchsichtig, die Schrift liegt direkt auf deiner Seite – auch auf einer, die schon voll ist.</p></div>
+      <div class="exrow" data-a="sn" hidden>
+        <button class="b" data-do="pdf" data-hint="sn">PDF importieren</button>
+        <button class="b" id="pngs">Seiten als Bilder</button>
+        <button class="b" data-do="onclip">Bild kopieren → in vorhandene Seite</button>
+        <p class="small">Für Samsung Notes, Notability, Noteshelf, Flexcil, Xodo und andere: neue Seiten als PDF, oder „Bild kopieren“ und in eine vorhandene Notiz einfügen.</p></div>
+      <div class="exrow" data-a="mehr" hidden>
+        <button class="b" id="svgb">SVG (Vektor)</button>
+        <button class="b" id="plotb">Plotter &amp; Cricut</button>
+        <button class="b" id="anib">Animiertes SVG</button>
+        <button class="b" id="ttfb">Meine Schrift als .ttf</button>
+        <button class="b lockx" id="relock" hidden>Gerät wieder sperren</button>
+        <button class="b lockx" id="lockdown" hidden>Lockdown (ohne Passwortfeld)</button></div>
+    </section>
+    <div class="small" id="pstat" aria-live="polite" style="margin:0 0 10px"></div>
     <div id="missw" hidden><div class="small">Diese Zeichen fehlen noch (tippen zum Schreiben):</div><div class="miss" id="miss"></div></div>
     <div class="pages" id="pages"></div>
-    <p class="small">Tipp: Tippe auf ein Wort in der Vorschau, um es anders zu mischen oder von Hand neu zu schreiben. Das PDF teilst du an GoodNotes (Teilen → GoodNotes → Als neues Dokument importieren). Mit „Als GoodNotes-Datei“ wird deine Schrift in GoodNotes zu echter Tinte, die du radieren, verschieben und ergänzen kannst.</p>
+    <p class="small">Tipp: Tippe auf ein Wort in der Vorschau, um es anders zu mischen oder von Hand neu zu schreiben. Mit „✎ Bearbeiten“ verschiebst oder radierst du Wörter, schreibst mit dem Stift direkt auf die Seite oder setzt Text frei irgendwohin. Alles davon kommt mit in PDF, GoodNotes-Datei und Bilder.</p>
   </div>
 </section>
 
@@ -1402,17 +1422,17 @@ function drawPage(cv,pg,g){
   x.lineCap='round';x.lineJoin='round';inkRuns(x,pg.ink);
 }
 function inkRuns(x,ink){const ic=inkC();for(const r of ink){x.strokeStyle=r.c||ic;x.lineWidth=r.w;x.beginPath();x.moveTo(r.p[0],r.p[1]);for(let i=2;i<r.p.length;i+=2)x.lineTo(r.p[i],r.p[i+1]);x.stroke()}}
-const NEEDT=['#pdf','#gnb','#onb','#svgb','#plotb','#anib','#gncont'];
+const NEEDT=['#pdf','#gnb','#onb','#onclip','#pngs','#svgb','#plotb','#anib','#gncont'];
 function renderPreview(){
   const L=layout();lastL=L;const box=$('#pages');
   const anyG=Object.values(G()).some(e=>e.v&&e.v.length);
-  if(!anyG){box.innerHTML='<div class="empty">In dieser Schrift sind noch keine Buchstaben gespeichert. Fang bei Schritt 1 an und schreib zuerst die Kleinbuchstaben.</div>';$('#pinfo').textContent='';$('#missw').hidden=true;for(const id of NEEDT)$(id).disabled=true;return}
+  if(!anyG){box.innerHTML='<div class="empty">In dieser Schrift sind noch keine Buchstaben gespeichert. Fang bei Schritt 1 an und schreib zuerst die Kleinbuchstaben.</div>';$('#pinfo').textContent='';$('#missw').hidden=true;for(const id of NEEDT)$(id).disabled=true;syncDo();return}
   if(box.querySelector('.empty'))box.textContent='';
   while(box.children.length>L.pages.length){const w=box.lastChild;pgIO.unobserve(w.querySelector('canvas'));w.remove()}
   while(box.children.length<L.pages.length){const i=box.children.length,w=document.createElement('div');w.className='pgw';const lb=document.createElement('div');lb.className='pgl';const cv=document.createElement('canvas');cv.dataset.i=i;cv.setAttribute('aria-label','Seite '+(i+1));cv.addEventListener('click',hit);w.append(lb,cv);box.append(w);pgIO.observe(cv)}
   [...box.children].forEach((w,i)=>{w.querySelector('.pgl').textContent=`Seite ${i+1} von ${L.pages.length}`;const cv=w.querySelector('canvas');cv.style.aspectRatio=L.g.W+'/'+L.g.H;cv._dirty=true;if(cv._vis||i<2)paintPage(cv)});
   $('#pinfo').textContent=L.pages.length===1?'1 Seite':L.pages.length+' Seiten';
-  for(const id of NEEDT)$(id).disabled=!text.trim();
+  for(const id of NEEDT)$(id).disabled=!text.trim();syncDo();
   const mw=$('#missw'),mb=$('#miss');mw.hidden=!L.missing.length;mb.textContent='';
   for(const c of L.missing){if(/\s/.test(c))continue;const b=document.createElement('button');b.textContent=c;b.setAttribute('aria-label','Zeichen '+c+' schreiben');b.onclick=()=>{if(!ORDER.includes(c)){toast('Dieses Sonderzeichen kann hier nicht angelernt werden.');return}wordMode=false;tab('learn');select(c)};mb.append(b)}
 }
@@ -1445,7 +1465,7 @@ let EDM=false,ETOOL='move',ECOL=null,EUNDO=[];
 const edSave=()=>{ls.set(KE,JSON.stringify(ED));edBadge()};
 const edCount=()=>Object.keys(ED.w).length+ED.ink.length+ED.tx.length;
 const edSnap=()=>{EUNDO.push(JSON.stringify(ED));if(EUNDO.length>60)EUNDO.shift();$('#edundo').disabled=false};
-function edBadge(){const n=edCount(),b=$('#edopen');if(b)b.textContent=EDM?'✎ Bearbeiten an':n?`✎ Seite bearbeiten (${n})`:'✎ Seite bearbeiten'}
+function edBadge(){const n=edCount(),b=$('#edopen');if(b)b.textContent=EDM?'✎ Bearbeiten an':n?`✎ Bearbeiten (${n})`:'✎ Bearbeiten'}
 function shiftWord(pg,w,dx,dy){
   for(let i=w.f0;i<w.f1;i++){const P=pg.ink.full[i];if(P)for(let j=0;j<P.length;j+=3){P[j]+=dx;P[j+1]+=dy}}
   for(let i=w.r0;i<w.r1;i++){const r=pg.ink[i];if(r)for(let j=0;j<r.p.length;j+=2){r.p[j]+=dx;r.p[j+1]+=dy}}
@@ -1579,8 +1599,9 @@ async function saveFile(name,data,ok){
 $('#pdf').onclick=async()=>{
   const b=$('#pdf');b.disabled=true;$('#pstat').textContent='PDF wird erstellt …';
   try{const L=lastL||layout();const blob=await buildPdf(L.pages,L.g);$('#pstat').textContent='';
-    await saveFile('Handschrift.pdf',blob,()=>{$('#pstat').textContent='PDF gespeichert. Im Teilen-Menü GoodNotes wählen oder die Datei aus „Dateien“ in GoodNotes importieren.'});
-  }finally{b.disabled=false}
+    const h=EXHINT;EXHINT=null;
+    await saveFile(fnBase()+'.pdf',blob,()=>{$('#pstat').textContent=EXH[h]||'PDF gespeichert. Im Teilen-Menü GoodNotes wählen oder die Datei aus „Dateien“ in GoodNotes importieren.'});
+  }finally{b.disabled=false;syncDo()}
 };
 $('#bak').onclick=()=>saveFile('meine-handschrift.json',JSON.stringify({fonts:FONTS.list,glyphs:GS}),()=>toast('Sicherung gespeichert.'));
 $('#load').onclick=()=>$('#file').click();
@@ -1982,31 +2003,63 @@ function exApply(){
 /* ---------- OneNote: Tinte als durchsichtiges Bild, alle Seiten untereinander ---------- */
 const plain=t=>t.replace(/^\s*(#+|[-*>]|\d+\.)\s*/,'').replace(/\*\*|==|__|~~|\(\(|\)\)|\$|\[\/\]|\[(rot|blau|gr(ue|ü)n|schwarz|orange|lila|grau|pink|petrol)\]|^\s*\[\/?mindmap\]\s*$/gi,'').replace(/\s+::\s+.*/,'').replace(/\|/g,' ').trim();
 function docTitle(){return(text.split('\n').map(plain).find(Boolean)||'Handschrift').slice(0,60)}
+/* Nur die Schrift, durchsichtig, auf den beschriebenen Bereich zugeschnitten: zum Einfügen in jede vorhandene Seite */
+async function inkPng(){
+  const L=lastL||layout(),g=L.g;
+  const parts=L.pages.map(pg=>{let t=1e9,u=-1e9;for(const r of pg.ink)for(let i=1;i<r.p.length;i+=2){t=Math.min(t,r.p[i]);u=Math.max(u,r.p[i])}for(const q of pg.hl)for(let i=1;i<8;i+=2){t=Math.min(t,q[i]);u=Math.max(u,q[i])}return t>u?null:{pg,t:Math.max(0,t-12),u:Math.min(g.H,u+12)}}).filter(Boolean);
+  if(!parts.length)throw new Error('leer');
+  const gap=g.LS*2,H=parts.reduce((a,p)=>a+p.u-p.t,0)+gap*Math.max(0,parts.length-1);
+  const k=Math.max(1,Math.min(2.5,Math.sqrt(15e6/(g.W*H)),15000/H));
+  const cv=document.createElement('canvas');cv.width=Math.round(g.W*k);cv.height=Math.max(1,Math.round(H*k));const x=cv.getContext('2d');
+  x.scale(k,k);x.lineCap='round';x.lineJoin='round';let y0=0;
+  for(const{pg,t,u}of parts){x.save();x.translate(0,y0-t);
+    x.fillStyle='rgba(255,214,64,.45)';for(const q of pg.hl){x.beginPath();x.moveTo(q[0],q[1]);for(let i=2;i<8;i+=2)x.lineTo(q[i],q[i+1]);x.fill()}
+    inkRuns(x,pg.ink);x.restore();y0+=u-t+gap}
+  const blob=await new Promise(r=>cv.toBlob(r,'image/png'));if(!blob)throw new Error('png');return blob}
+const fnBase=()=>docTitle().replace(/[\\/:*?"<>|]+/g,'').replace(/\s+/g,' ').trim()||'Handschrift';
 $('#onb').onclick=async()=>{
   const b=$('#onb');b.disabled=true;$('#pstat').textContent='Bild wird erstellt …';
-  try{
-    const L=lastL||layout(),g=L.g;
-    /* nur den beschriebenen Bereich jeder Seite, damit keine großen Lücken entstehen */
-    const parts=L.pages.map(pg=>{let t=1e9,u=-1e9;for(const r of pg.ink)for(let i=1;i<r.p.length;i+=2){t=Math.min(t,r.p[i]);u=Math.max(u,r.p[i])}for(const q of pg.hl)for(let i=1;i<8;i+=2){t=Math.min(t,q[i]);u=Math.max(u,q[i])}return t>u?null:{pg,t:Math.max(0,t-12),u:Math.min(g.H,u+12)}}).filter(Boolean);
-    const gap=g.LS*2,H=parts.reduce((a,p)=>a+p.u-p.t,0)+gap*Math.max(0,parts.length-1);
-    const k=Math.max(1,Math.min(2.5,Math.sqrt(15e6/(g.W*H)),15000/H));
-    const cv=document.createElement('canvas');cv.width=Math.round(g.W*k);cv.height=Math.max(1,Math.round(H*k));const x=cv.getContext('2d');
-    x.scale(k,k);x.lineCap='round';x.lineJoin='round';let y0=0;
-    for(const{pg,t,u}of parts){x.save();x.translate(0,y0-t);
-      x.fillStyle='rgba(255,214,64,.45)';for(const q of pg.hl){x.beginPath();x.moveTo(q[0],q[1]);for(let i=2;i<8;i+=2)x.lineTo(q[i],q[i+1]);x.fill()}
-      inkRuns(x,pg.ink);
-      x.restore();y0+=u-t+gap}
-    const blob=await new Promise(r=>cv.toBlob(r,'image/png'));if(!blob)throw new Error('png');
-    const fn=docTitle().replace(/[\\/:*?"<>|]+/g,'').replace(/\s+/g,' ').trim()||'Handschrift';$('#pstat').textContent='';
-    await saveFile(fn+'.png',blob,()=>{$('#pstat').textContent='Bild gespeichert. Im Teilen-Menü OneNote wählen oder in OneNote über Einfügen → Bild einfügen. Der Hintergrund ist durchsichtig, die Schrift liegt also direkt auf deiner OneNote-Seite.'});
+  try{const blob=await inkPng();$('#pstat').textContent='';
+    await saveFile(fnBase()+'.png',blob,()=>{$('#pstat').textContent='Bild gespeichert. In OneNote, GoodNotes oder Samsung Notes als Bild einfügen: Der Hintergrund ist durchsichtig, die Schrift liegt direkt auf deiner Seite.'});
   }catch(e){console.error(e);$('#pstat').textContent='Das Bild konnte nicht erstellt werden.'}
   finally{b.disabled=false}
 };
+$('#onclip').onclick=async()=>{
+  const b=$('#onclip');$('#pstat').textContent='Bild wird kopiert …';
+  try{
+    if(!navigator.clipboard||!window.ClipboardItem)throw new Error('noclip');
+    await navigator.clipboard.write([new ClipboardItem({'image/png':inkPng()})]);
+    $('#pstat').textContent='Kopiert! Öffne jetzt deine Seite in OneNote, GoodNotes, Samsung Notes oder Notability, tipp auf eine freie Stelle und wähle „Einfügen“. Danach kannst du das Bild verschieben und größer ziehen.';
+    toast('Bild kopiert – jetzt in der Notiz-App einfügen.');
+  }catch(e){if(e&&e.message==='leer'){$('#pstat').textContent='Es gibt noch nichts zum Kopieren.';return}
+    $('#pstat').textContent='Kopieren klappt in dieser Ansicht nicht. Das Bild wird stattdessen gespeichert.';try{await saveFile(fnBase()+'.png',await inkPng())}catch(e2){}}
+};
+/* ganze Seiten mit Papier als PNG, für Apps, die Bilder als Seiten importieren */
+async function pagePng(pg,g,k){const cv=document.createElement('canvas');cv.width=Math.round(g.W*k);cv.height=Math.round(g.H*k);const x=cv.getContext('2d');x.scale(k,k);const P=paper(g);
+  x.fillStyle=rgb(P.bg);x.fillRect(0,0,g.W,g.H);x.fillStyle=rgb(P.hc);for(const q of pg.hl){x.beginPath();x.moveTo(q[0],q[1]);for(let i=2;i<8;i+=2)x.lineTo(q[i],q[i+1]);x.fill()}
+  x.fillStyle=rgb(P.col);for(const r of P.rects)x.fillRect(...r);x.fillStyle=rgb(P.mc);for(const r of P.marg)x.fillRect(...r);
+  x.lineCap='round';x.lineJoin='round';inkRuns(x,pg.ink);return await new Promise(r=>cv.toBlob(r,'image/png'))}
+$('#pngs').onclick=async()=>{
+  const b=$('#pngs');b.disabled=true;$('#pstat').textContent='Seiten werden als Bilder erstellt …';
+  try{const L=lastL||layout(),g=L.g,base=fnBase(),files=[];
+    for(let i=0;i<L.pages.length;i++){const bl=await pagePng(L.pages[i],g,2.5);files.push(new File([bl],L.pages.length>1?`${base} - Seite ${i+1}.png`:base+'.png',{type:'image/png'}))}
+    const dl=await dlP;$('#pstat').textContent='';
+    if(!dl&&!window.claude&&navigator.canShare&&navigator.canShare({files})){try{await navigator.share({files});$('#pstat').textContent='Fertig. Wähle im Teilen-Menü deine Notiz-App (z. B. Samsung Notes) oder „Bilder sichern“.'}catch(e){}return}
+    for(const f of files)await saveFile(f.name,f);
+    $('#pstat').textContent=files.length===1?'Bild gespeichert.':files.length+' Bilder gespeichert.';
+  }catch(e){console.error(e);$('#pstat').textContent='Die Bilder konnten nicht erstellt werden.'}
+  finally{b.disabled=false}
+};
 
-/* ---------- Mehr-Menü ---------- */
-$('#more').onclick=e=>{e.stopPropagation();const m=$('#moremenu'),on=m.hidden;m.hidden=!on;$('#more').setAttribute('aria-expanded',on);if(on){m.style.left='0';m.style.right='auto';const r=m.getBoundingClientRect();if(r.right>innerWidth-8){m.style.left='auto';m.style.right='0'}m.style.maxHeight=Math.max(160,innerHeight-r.top-10)+'px';m.style.overflowY='auto'}};
-addEventListener('click',e=>{if(!e.target.closest('.mwrap')){$('#moremenu').hidden=true;$('#more').setAttribute('aria-expanded','false')}});
-$('#moremenu').addEventListener('click',e=>{if(e.target.closest('button')){$('#moremenu').hidden=true;$('#more').setAttribute('aria-expanded','false')}});
+/* ---------- Export-Bereich: doppelte Knöpfe lösen den echten aus ---------- */
+const EXH={on:'PDF gespeichert. In OneNote: Einfügen → Datei → Als Ausdruck einfügen. So liegt jede Seite als Bild in deinem Notizbuch.',sn:'PDF gespeichert. In Samsung Notes: + → PDF importieren (oder die PDF im Teilen-Menü mit Samsung Notes öffnen). Notability, Noteshelf, Flexcil und Xodo öffnen sie genauso.'};
+document.querySelectorAll('[data-do]').forEach(b=>b.addEventListener('click',()=>{const t=$('#'+b.dataset.do);if(!t||t.disabled)return;EXHINT=b.dataset.hint||null;t.click()}));
+let EXHINT=null;
+const KEX='hw.exapp.v1';
+function exApp(a){$('#exapp').querySelectorAll('button').forEach(b=>{const on=b.dataset.a===a;b.setAttribute('aria-pressed',on?'true':'false');b.setAttribute('aria-selected',on?'true':'false')});document.querySelectorAll('.exrow[data-a]').forEach(r=>r.hidden=r.dataset.a!==a);ls.set(KEX,a)}
+$('#exapp').addEventListener('click',e=>{const b=e.target.closest('button');if(b)exApp(b.dataset.a)});
+exApp(ls.get(KEX)||'gn');
+const syncDo=()=>document.querySelectorAll('[data-do]').forEach(b=>{const t=$('#'+b.dataset.do);if(t)b.disabled=t.disabled});
 /* Passwortsperre auf diesem Gerät wieder einschalten (nur auf GitHub Pages, wo die Sperre gilt) */
 if(/github\.io$/.test(location.hostname))document.querySelectorAll('.lockx').forEach(e=>e.hidden=false);
 $('#relock').onclick=()=>{if(!confirm('Dieses Gerät wieder sperren? Danach erscheint hier nur noch die 404-Seite, bis jemand das Passwort eingibt. Deine Schriften und Texte bleiben gespeichert.'))return;
@@ -2447,7 +2500,7 @@ $('#dclose').onclick=()=>overlay('drawer',false);
 $('#aiopen').onclick=()=>{aiRefresh();overlay('aisheet',true)};
 $('#aiclose').onclick=()=>overlay('aisheet',false);
 $('#scrim').onclick=()=>OVL.forEach(k=>overlay(k,false));
-addEventListener('keydown',e=>{if(e.key==='Escape'){OVL.forEach(k=>overlay(k,false));$('#moremenu').hidden=true}});
+addEventListener('keydown',e=>{if(e.key==='Escape'){OVL.forEach(k=>overlay(k,false));$('#edtx').hidden=true}});
 $('#sreset').onclick=()=>{for(const k of ['slant','wide','wsp','lift','morph','pen','size','thick','gap','vary','messy','fatigue','tempo','oops','shapev','conn','connp','conns','connw','calm'])S[k]=DEF[k];setS('seed',S.seed);toast('Auf Standard zurückgesetzt.')};
 
 /* ---------- text + settings ---------- */
