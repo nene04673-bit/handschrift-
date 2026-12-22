@@ -363,6 +363,8 @@ textarea:focus-visible{outline:0;border-color:var(--ink);box-shadow:0 0 0 1px va
 .edhint{flex-basis:100%;margin:0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .edcols{display:flex;gap:6px}.edcols button{width:30px;height:30px;border-radius:50%;border:2px solid var(--card);box-shadow:0 0 0 1px var(--line);cursor:pointer;padding:0}
 .edcols button[aria-pressed=true]{box-shadow:0 0 0 2px var(--ink)}
+body.editing .excard,body.editing #missw{display:none}
+.bar .b{padding:0 14px}
 body.editing #pages canvas{outline:2px dashed color-mix(in srgb,var(--ink) 30%,transparent);outline-offset:3px}
 body.editing[data-tool=pen] #pages canvas{cursor:crosshair}body.editing[data-tool=move] #pages canvas{cursor:grab}body.editing[data-tool=text] #pages canvas{cursor:text}body.editing[data-tool=erase] #pages canvas{cursor:cell}
 #edopen[aria-pressed=true]{background:var(--ink);color:var(--bg)}
