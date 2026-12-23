@@ -168,7 +168,7 @@ input[type=range]{width:100%;height:32px;accent-color:var(--acc)}
 .vedit{width:320px;padding:12px}.vebig{width:100%;height:200px;border-radius:10px;background:var(--card);display:block;touch-action:none;cursor:crosshair;border:1px solid var(--line)}
 .verow{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.verow .b{min-width:44px;min-height:40px;padding:0 10px;font-size:17px}.verow.end{justify-content:flex-end}.verow.end .b{font-size:15px}
 .vedit .vehint{margin:8px 2px 0}.var canvas{cursor:pointer}
-.pchips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 0}.pchips button{font:500 13px var(--sf,system-ui);color:var(--mute);background:none;border:1px solid var(--line);border-radius:999px;padding:5px 11px;min-height:32px;cursor:pointer}.pchips button:hover{color:var(--ink);border-color:var(--mute)}
+.pchips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 0;margin-bottom:12px}.pchips button{font:500 13px var(--sf,system-ui);color:var(--mute);background:none;border:1px solid var(--line);border-radius:999px;padding:5px 11px;min-height:32px;cursor:pointer}.pchips button:hover{color:var(--ink);border-color:var(--mute)}
 #exmode{margin:4px 0 2px}.pgl .play[aria-pressed=true]{color:var(--rot,#c62828)}
 body.edm .pgl .play{display:none}
 .card{border:1px solid var(--line);border-radius:14px;margin-top:14px;background:var(--bg);overflow:hidden}
@@ -999,6 +999,29 @@ function clean(v,c){
 /* ---------- automatic size/baseline matching ---------- */
 let gen=0;const XC=new Set(Array.from('acemnorsuvwxzäöüi')),AC=new Set(Array.from('bdfhkl')),DC=new Set(Array.from('gpqyj')),isCap=c=>/^[A-ZÄÖÜ0-9]$/.test(c);
 const bndC=new WeakMap();
+/* ---------- Proben geraderücken: jeder Buchstabe steht auf der Grundlinie, g j p q y hängen mit dem Bauch an der x-Höhe ----------
+   Verschoben wird nur als Ganzes, die Form bleibt. Von Hand verschobene Varianten (al:1) bleiben, wie sie sind. */
+const sBox=q=>{let a=1e9,b=-1e9,lo=1e9,hi=-1e9;for(let i=0;i<q.length;i+=3){a=Math.min(a,q[i]);b=Math.max(b,q[i]);lo=Math.min(lo,q[i+1]);hi=Math.max(hi,q[i+1])}return{a,b,lo,hi,e:Math.max(b-a,hi-lo)}};
+/* wo steht der Buchstabe auf? Mittel aller Füße (h, k, n haben zwei), aber höchstens .05 über dem tiefsten */
+function footY(v,c){let B=v.s.map(sBox),S0=v.s;const mx=Math.max(...B.map(b=>b.e));let ix=B.map((b,i)=>i).filter(i=>B[i].e>=Math.min(.045,mx));if(c==='Q')ix=[B.findIndex(b=>b.e===mx)];
+  const lo=Math.min(...ix.map(i=>B[i].lo)),hi=Math.max(...ix.map(i=>B[i].hi)),lim=lo+.22*(hi-lo),F=[];
+  for(const i of ix){const q=S0[i],n=q.length/3;let last=null;for(let j=0;j<n;j++){const y=q[3*j+1];if(y>lim)continue;let a=j,b=j;while(a>0&&q[3*a-2]===y)a--;while(b<n-1&&q[3*b+4]===y)b++;
+      if((a===0||q[3*a-2]>y)&&(b===n-1||q[3*b+4]>y)){if(last!==null&&Math.abs(q[3*j]-q[3*last])<.06){if(y<q[3*last+1]){F[F.length-1]=y;last=j}}else{F.push(y);last=j}}j=b}}
+  return F.length?Math.min(F.reduce((a,b)=>a+b,0)/F.length,lo+.05):lo}
+const bodyTop=v=>{const B=v.s.map(sBox),mx=Math.max(...B.map(b=>b.e));return Math.max(...B.filter(b=>b.e>=Math.min(.12,mx)).map(b=>b.hi))};
+function alignV(v,c,X){if(!v||v.al||clen(c)!==1||!v.s||!v.s.length)return v;let s=v.s,w=v.w,d=0,ch=false;
+  if(/[A-Za-z0-9ßÄÖÜäöü]/.test(c)){
+    /* verirrte Tupfer (Handballen, Ansetzen) bei Buchstaben ohne Punkte weg */
+    if(/[A-Za-hk-z0-9ß]/.test(c)&&s.length>1){const B=s.map(sBox);if(B.some(b=>b.e>=.15)){const k=s.filter((_,i)=>B[i].e>=.045);if(k.length&&k.length<s.length){const Z=k.map(sBox),x0=Math.min(...Z.map(b=>b.a)),x1=Math.max(...Z.map(b=>b.b));s=k.map(q=>q.map((n,i)=>i%3===0?r3(n-x0):n));w=r3(Math.max(x1-x0,.04));ch=true}}}
+    const t={w,s};if(DC.has(c)){/* sehr kurze g, j … müssen trotzdem unter die Linie reichen */const lo=Math.min(...s.map(q=>sBox(q).lo));d=X-bodyTop(t);if(lo+d>-.1)d=-.12-lo}else d=-footY(t,c)}
+  else if('.:!?'.includes(c))d=.012-Math.min(...s.map(q=>sBox(q).lo));
+  else if(c===',')d=.09-Math.max(...s.map(q=>sBox(q).hi));
+  else return v;
+  d=Math.max(-.4,Math.min(.4,d));if(Math.abs(d)<(DC.has(c)?.035:.02))d=0;if(!d&&!ch)return v;
+  return{...v,w,s:d?s.map(q=>q.map((n,i)=>i%3===1?r3(n+d):n)):s}}
+/* ganze Schrift; gibt zurück, wie viele Proben verschoben wurden */
+function alignG(map,ref){const xh=[];for(const m of[map,ref])if(m)for(const c of'aceomnrsuvwxz')if(m[c]&&m[c].v)for(const v of m[c].v)xh.push(bodyTop(v)-footY(v,c));
+  const X=xh.length>4?Math.max(.24,Math.min(.5,med(xh))):.38;let n=0;for(const c in map){if(clen(c)!==1||!map[c]||!Array.isArray(map[c].v))continue;map[c].v=map[c].v.map(v=>{const o=alignV(v,c,X);if(o!==v)n++;return o})}return n}
 function bounds(v){if(bndC.has(v))return bndC.get(v);let t=-1e9,b=1e9,T=-1e9,B=1e9;for(const st of v.s){let lo=1e9,hi=-1e9,a=1e9,z=-1e9;for(let i=0;i<st.length;i+=3){lo=Math.min(lo,st[i+1]);hi=Math.max(hi,st[i+1]);a=Math.min(a,st[i]);z=Math.max(z,st[i])}T=Math.max(T,hi);B=Math.min(B,lo);if(Math.max(hi-lo,z-a)>=.045){t=Math.max(t,hi);b=Math.min(b,lo)}}const r=t>-1e8?{t,b}:{t:T,b:B};bndC.set(v,r);return r}
 const med=a=>{if(!a.length)return null;a=[...a].sort((x,y)=>x-y);return a[a.length>>1]};
 let stC=null;
@@ -1139,7 +1162,7 @@ async function connectDb(){
       if(!FONTS.list.some(x=>x.id===f)){FONTS.list.push({id:f,name:'Schrift '+FONTS.list.length});changed=true}
       const L=GS[f]||(GS[f]={});let ch=false;
       for(const c in remote[f]){if(!L[c]||(L[c].t||0)<remote[f][c].t){L[c]=remote[f][c];ch=true}}
-      if(ch){saveLocal(f);changed=true}
+      if(ch){alignG(L);saveLocal(f);changed=true}
     }
     if(!snap.metadata.fromCache){
       for(const f in GS)for(const c in GS[f]){const r=(remote[f]||{})[c];if(!r||r.t<(GS[f][c].t||0))queueDb(f,c)}
@@ -1221,7 +1244,7 @@ function saveVar(){
   const s=cur.map(st=>{const o=[];for(let i=0;i<st.length;i+=3){let x=st[i],y=st[i+1],p=st[i+2];if(i>0&&i<st.length-3){x=(st[i-3]+2*x+st[i+3])/4;y=(st[i-2]+2*y+st[i+4])/4;p=(st[i-1]+2*p+st[i+5])/4}o.push(r3(x-mn),r3(y),Math.round(p*100)/100)}return o});
   const c0=clean({w:Math.max(r3(mx-mn),.04),s},sel),meta={},ms=cur.reduce((a,st)=>a+(st.d||0),0);if(ms>0)meta.ms=ms;
   {let al=0,zx=0,zy=0,n=0;for(const st of cur)if(st.na){al+=st.al;zx+=st.zx;zy+=st.zy;n+=st.na}if(n)meta.a=[Math.round(al/n*100)/100,Math.round(Math.atan2(zy,zx)*100)/100]}
-  e.v.push({w:r3(c0.w),s:c0.s.map(st=>st.map(r3)),...meta});e.t=Date.now();persist(sel);
+  e.v.push({w:r3(c0.w),s:c0.s.map(st=>st.map(r3)),...meta});alignG({[sel]:e},G());e.t=Date.now();persist(sel);
   cur=[];
   if(wordMode){wordMode=false;buildGrid();progress();tab('text');toast(`„${sel}“ gespeichert. Es wird jetzt überall so geschrieben.`);return}
   updateCell(sel);progress();{const b=cellEl.get(sel);if(b){b.classList.remove('just');void b.offsetWidth;b.classList.add('just')}}
@@ -1242,14 +1265,14 @@ function renderHead(){
   $('#wordban').hidden=!wordMode;
 }
 function drawFixed(cv,v,c){
-  const [x,w,h]=fitCanvas(cv);v=clean(v,c);const em=h/1.45,by=h*.72,ox=(w-v.w*em)/2;
+  const [x,w,h]=fitCanvas(cv);v=clean(v,c);const tp=Math.max(...v.s.map(q=>sBox(q).hi)),lw=Math.min(...v.s.map(q=>sBox(q).lo)),by=h*.72,em=Math.min(h/1.45,by*.93/Math.max(.1,tp),h*.25/Math.max(.05,-lw),(w-6)/Math.max(.1,v.w)),ox=(w-v.w*em)/2;
   x.fillStyle='#c9c8ba';x.fillRect(0,by,w,1);x.fillStyle='#e2e1d4';x.fillRect(0,by-.4*em,w,1);
   x.strokeStyle='#1f3a93';for(const st of v.s)strokePath(x,st,a=>ox+a*em,b=>by-b*em,()=>1.5);
 }
 function oddOnes(c){
   const vs=vars(c).map(v=>clean(v,c)),out=new Set();if(vs.length<3)return out;
   const B=vs.map(bounds),mt=med(B.map(b=>b.t)),mb=med(B.map(b=>b.b)),mw=med(vs.map(v=>v.w));
-  vs.forEach((v,i)=>{if(Math.abs(B[i].t-mt)>.09||Math.abs(B[i].b-mb)>.09||Math.abs(v.w-mw)>mw*.4)out.add(i)});return out;
+  const th=Math.max(.09,.25*(mt-mb));vs.forEach((v,i)=>{if(Math.abs(B[i].t-mt)>th||Math.abs(B[i].b-mb)>Math.min(th,.13)||Math.abs(v.w-mw)>Math.max(.09,mw*.5))out.add(i)});return out;
 }
 function renderVars(){
   const box=$('#vars');box.textContent='';const odd=oddOnes(sel);
@@ -1284,7 +1307,7 @@ function vedDraw(){if(!VED)return;const v=G()[VED.c]&&G()[VED.c].v[VED.i];if(!v)
   const gl=(y,dash,c)=>{x.setLineDash(dash);x.strokeStyle=c;x.lineWidth=1;x.beginPath();x.moveTo(8,y0-y*u);x.lineTo(w-8,y0-y*u);x.stroke()};
   gl(st.C,[2,5],'#b9b8aa');gl(st.X,[9,7],'#c4c3b4');gl(0,[],'#8f9aa8');gl(-.3,[2,7],'#d3d2c4');x.setLineDash([]);
   x.strokeStyle=cssColor('--tinte')||'#2944b3';for(const s0 of v.s){x.lineWidth=2.4;x.beginPath();x.moveTo(x0+s0[0]*u,y0-s0[1]*u);for(let j=3;j<s0.length;j+=3)x.lineTo(x0+s0[j]*u,y0-s0[j+1]*u);if(s0.length===3)x.lineTo(x0+s0[0]*u+.5,y0-s0[1]*u);x.stroke()}}
-function vedSet(nv){const{c,i}=VED,e=G()[c];VED.undo.push(e.v[i]);e.v[i]=nv;e.t=Date.now();persist(c);updateCell(c);drawFixed(VED.anchor,nv,c);VED.el.querySelector('[data-a=undo]').disabled=false;vedDraw()}
+function vedSet(nv){nv.al=1;const{c,i}=VED,e=G()[c];VED.undo.push(e.v[i]);e.v[i]=nv;e.t=Date.now();persist(c);updateCell(c);drawFixed(VED.anchor,nv,c);VED.el.querySelector('[data-a=undo]').disabled=false;vedDraw()}
 function vedNorm(s){let mn=1e9,mx=-1e9;for(const st of s)for(let j=0;j<st.length;j+=3){mn=Math.min(mn,st[j]);mx=Math.max(mx,st[j])}return{w:r3(Math.max(mx-mn,.04)),s:s.map(st=>st.map((n,j)=>r3(j%3===0?n-mn:n)))}}
 function vedAct(a){if(!VED)return;const{c,i}=VED,e=G()[c],v=e&&e.v[i];if(!v)return;
   if(a==='done'){VED=null;popClose();renderVars();redrawPad();sp();return}
@@ -1390,7 +1413,7 @@ $('#fdel').onclick=()=>{
   delete GS[f];ls.del(lkey(f));FONTS.list=FONTS.list.filter(x=>x.id!==f);saveFonts();setFont('main');toast('Schrift gelöscht.');
 };
 $('#font').onchange=e=>setFont(e.target.value);
-function setFont(id){gen++;S.font=id;loadStyle(curF());ls.set(KS,JSON.stringify(S));fontUI();buildGrid();progress();wordMode=false;select(ORDER.find(c=>clen(c)===1&&vars(c).length<3)||'a');schedule()}
+function setFont(id){gen++;S.font=id;loadStyle(curF());ls.set(KS,JSON.stringify(S));fontUI();buildGrid();progress();wordMode=false;select(ORDER.find(c=>clen(c)===1&&vars(c).length<3)||'a');schedule();sp()}
 
 /* ---------- text parsing + layout ---------- */
 function mulberry(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
@@ -2226,7 +2249,7 @@ $('#load').onclick=()=>$('#file').click();
 $('#file').onchange=async e=>{
   const fl=e.target.files[0];e.target.value='';if(!fl)return;
   try{const o=JSON.parse(await fl.text());let n=0;const now=Date.now();
-    const imp=(fid,map)=>{const L=GS[fid]||(GS[fid]={});for(const c in map){if(clen(c)>=1&&clen(c)<=24&&map[c]&&valid(map[c].v)){L[c]={t:now,v:map[c].v.slice(0,MAXV),...(map[c].w?{w:1}:{})};queueDb(fid,c);n++}}saveLocal(fid)};
+    const imp=(fid,map)=>{const L=GS[fid]||(GS[fid]={});for(const c in map){if(clen(c)>=1&&clen(c)<=24&&map[c]&&valid(map[c].v)){L[c]={t:now,v:map[c].v.slice(0,MAXV),...(map[c].w?{w:1}:{})};queueDb(fid,c);n++}}alignG(L);saveLocal(fid)};
     let nd=0;if(o&&Array.isArray(o.docs))nd=docsImport(o.docs);
     if(o&&o.glyphs&&Array.isArray(o.fonts)){for(const ft of o.fonts){if(!ft||typeof ft.id!=='string'||!/^[a-z0-9]{1,20}$/.test(ft.id))continue;if(!FONTS.list.some(x=>x.id===ft.id))FONTS.list.push({id:ft.id,name:String(ft.name||'Schrift').slice(0,30),...(ft.st&&typeof ft.st==='object'?{st:ft.st}:{})});imp(ft.id,o.glyphs[ft.id]||{})}saveFonts()}
     else if(o&&o.format==='handschrift-add'&&o.glyphs){let k=0,w=0;const L=G();
@@ -2678,7 +2701,7 @@ function exCount(){const n=$('#exres').querySelectorAll('.exi[aria-pressed=true]
 function exApply(){
   const now=Date.now(),L=G(),fid=S.font,rep=!!$('#exres [data-m=rep][aria-pressed=true]'),done=new Set(),snap={};let k=0,w=0;
   for(const b of $('#exres').querySelectorAll('.exi[aria-pressed=true]')){const{c,v,word}=b._v;if(rep&&!done.has(c)){done.add(c);snap[c]=L[c]?{...L[c],v:L[c].v.slice()}:null;if(L[c])L[c].v=[]}const old=vars(c);if(old.length>=MAXV)continue;
-    const nv=word?v:clean(v,c);L[c]={t:now,v:[...old,{w:r3(nv.w),s:nv.s.map(st=>st.map(r3))}],...((word||(L[c]&&L[c].w))&&clen(c)>1&&!isLig(c)?{w:1}:{})};queueDb(S.font,c);if(word)w++;else k++}
+    const nv=word?v:clean(v,c);L[c]={t:now,v:[...old,{w:r3(nv.w),s:nv.s.map(st=>st.map(r3))}],...((word||(L[c]&&L[c].w))&&clen(c)>1&&!isLig(c)?{w:1}:{})};if(!word)alignG({[c]:L[c]},L);queueDb(S.font,c);if(word)w++;else k++}
   const doSt=$('#exst')&&$('#exst').checked;
   saveLocal(S.font);gen++;fontUI();buildGrid();select(sel);progress();const ns=doSt?applyStyle(exR.style):0;sp();overlay('exsheet',false);$('#exres').innerHTML='';exR=null;
   toast(`${k} Buchstaben-Varianten und ${w} Wörter übernommen`+(rep?', alte ersetzt':'')+(ns?', Stil angepasst.':'.'),rep?()=>{if(S.font!==fid)return;const L2=G();for(const c in snap){if(snap[c])L2[c]=snap[c];else delete L2[c];queueDb(fid,c)}saveLocal(fid);gen++;buildGrid();select(sel);progress();sp();toast('Alte Varianten zurückgeholt.')}:undefined)}
@@ -3036,7 +3059,7 @@ function importFont(o,src){
   let fid;
   if(!anyIn('main')){fid='main';const f=FONTS.list.find(x=>x.id==='main');if(f)f.name=name}
   else{fid=Date.now().toString(36);FONTS.list.push({id:fid,name})}
-  GS[fid]=map;saveLocal(fid);for(const c in map)queueDb(fid,c);{const ent=FONTS.list.find(x=>x.id===fid);if(ent&&o.style&&typeof o.style==='object')ent.st=o.style;if(ent&&okProf(o.prof)){ent.pf=o.prof;if(o.style&&typeof o.style==='object')ent.st0={...o.style}}if(ent&&typeof o.writing==='string')ent.ws=o.writing.slice(0,4000)}saveFonts();
+  alignG(map);GS[fid]=map;saveLocal(fid);for(const c in map)queueDb(fid,c);{const ent=FONTS.list.find(x=>x.id===fid);if(ent&&o.style&&typeof o.style==='object')ent.st=o.style;if(ent&&okProf(o.prof)){ent.pf=o.prof;if(o.style&&typeof o.style==='object')ent.st0={...o.style}}if(ent&&typeof o.writing==='string')ent.ws=o.writing.slice(0,4000)}saveFonts();
   if(src){const m=JSON.parse(ls.get('hw.took.v1')||'{}');m[src]=fid;ls.set('hw.took.v1',JSON.stringify(m))}
   setFont(fid);toast(`„${name}“ übernommen: ${n} Zeichen.`);$('#welcome').hidden=true;return fid;
 }
@@ -3056,6 +3079,7 @@ const shapeSig=v=>{const o=[];for(const a of v.s){const r=a.length>=6?resample(a
 const sameShape=(a,b)=>{if(a.length!==b.length)return false;let d=0;for(let i=0;i<a.length;i++)d+=(a[i]-b[i])**2;return Math.sqrt(d/a.length)<.012};
 function mergeFont(fid,glyphs){
   const L=GS[fid]||(GS[fid]={}),now=Date.now();let k=0,c0=0;
+  alignG(L);{const m={};for(const c in glyphs){const e=glyphs[c];m[c]=e&&valid(e.v)?{...e,v:e.v.slice()}:e}alignG(m,L);glyphs=m}
   for(const c in glyphs){const e=glyphs[c];if(!(clen(c)>=1&&clen(c)<=24&&e&&valid(e.v)))continue;
     const old=((L[c]&&L[c].v)||[]).map(slimV),sg=old.map(shapeSig);if(L[c])L[c].v=old;
     const add=e.v.filter(v=>{const q=shapeSig(v);if(sg.some(o=>sameShape(o,q)))return false;sg.push(q);return true}).slice(0,Math.max(0,MAXV-old.length)).map(slimV);
@@ -3554,7 +3578,7 @@ const tabRO=new ResizeObserver(moveInd);tabRO.observe($('#tabw'));
 
 /* ---------- init ---------- */
 try{const fo=JSON.parse(ls.get(KF)||'null');if(fo&&Array.isArray(fo.list)&&fo.list.every(x=>x&&typeof x.id==='string'&&typeof x.name==='string')){FONTS=fo;if(!FONTS.list.some(x=>x.id==='main'))FONTS.list.unshift({id:'main',name:'Meine Schrift'})}}catch(e){}
-for(const ft of FONTS.list){GS[ft.id]={};try{const g=JSON.parse(ls.get(lkey(ft.id))||'{}');for(const c in g)if(g[c]&&valid(g[c].v))GS[ft.id][c]=g[c]}catch(e){}}
+for(const ft of FONTS.list){GS[ft.id]={};try{const g=JSON.parse(ls.get(lkey(ft.id))||'{}');for(const c in g)if(g[c]&&valid(g[c].v))GS[ft.id][c]=g[c];if(alignG(GS[ft.id]))saveLocal(ft.id)}catch(e){}}
 try{const s=JSON.parse(ls.get(KS)||'{}');for(const k in DEF)if(typeof s[k]===typeof DEF[k])S[k]=s[k]}catch(e){}
 if(S.conn==='manche'){S.conn='an';S.connp=.5}else if(S.conn==='alle'){S.conn='an';S.connp=.95}
 $('#ptext').value=ls.get('hw.probe.v1')||PROBE;
