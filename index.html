@@ -235,6 +235,8 @@ textarea{min-height:340px;border-radius:14px;background:var(--bg2);border-color:
 .drawer .set input[type=range]{width:100%;margin:0}
 .drawer .seg{display:flex;flex-wrap:wrap;gap:4px}
 .presets{padding:12px 14px 14px}.presets h3{margin:0 0 2px;font-size:17px}.presets p{margin:0 0 10px}
+.lnopen{width:100%;margin-top:10px;min-height:44px}
+#lnres table{width:100%;border-collapse:collapse;margin:12px 0 6px;font-size:15px}#lnres td{padding:8px 6px;border-top:1px solid var(--line)}#lnres td:last-child{text-align:right;font-variant-numeric:tabular-nums;color:var(--mute)}#lnres b{color:var(--ink)}
 .pgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .pgrid button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:10px 12px;border-radius:11px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;font:inherit}
 .pgrid button b{font-size:15px}.pgrid button span{font-size:12.5px;color:var(--mute);line-height:1.3}
@@ -560,7 +562,8 @@ body.editing[data-tool=pen] #pages canvas{cursor:crosshair}body.editing[data-too
         <button data-p="alltag"><b>Alltag</b><span>so, wie du normal schreibst</span></button>
         <button data-p="mit"><b>Mitschrift</b><span>schnell, verbunden, etwas unruhig</span></button>
         <button data-p="klausur"><b>Klausur</b><span>unter Zeitdruck, wird zum Ende müder</span></button>
-      </div></section>
+      </div>
+      <button class="b lnopen" id="lnopen">✦ Aus meinen echten Notizen lernen …</button></section>
     <details class="card" open><summary>Schrift<small>Größe, Stift und Tinte</small></summary><div class="set">
       <label for="r-size">Größe</label><input type="range" id="r-size" data-k="size" min="0.7" max="1.4" step="0.05">
       <label for="r-thick">Strichstärke</label><input type="range" id="r-thick" data-k="thick" min="0.4" max="2.5" step="0.05">
@@ -614,6 +617,13 @@ body.editing[data-tool=pen] #pages canvas{cursor:crosshair}body.editing[data-too
   <div class="row"><button class="b p" id="expick">GoodNotes-Datei wählen</button><button class="b" id="excopy">Text kopieren</button><span class="grow"></span><button class="b" id="exclose">Schließen</button></div>
   <input type="file" id="exfile" hidden>
   <div id="exres" aria-live="polite"></div>
+</div>
+<div id="lnsheet" class="modal" hidden role="dialog" aria-label="Aus deinen Notizen lernen">
+  <h2>Aus deinen Notizen lernen</h2>
+  <p class="small" style="font-size:15px;margin:6px 0 10px">Wähl ein GoodNotes-Notizbuch mit ganz normal geschriebenen Notizen (in GoodNotes: Teilen → Exportieren → Format „GoodNotes“). Die App misst, wie groß und wie schräg du schreibst, wie weit Buchstaben und Wörter auseinander stehen und wie oft du Buchstaben verbindest. Deine Buchstaben bleiben, wie sie sind – nur die Regler werden angepasst.</p>
+  <div class="row"><button class="b p" id="lnpick">GoodNotes-Datei wählen</button><span class="grow"></span><button class="b" id="lnclose">Schließen</button></div>
+  <input type="file" id="lnfile" hidden>
+  <div id="lnres" aria-live="polite"></div>
 </div>
 <div id="gncsheet" class="modal" hidden role="dialog" aria-label="In GoodNotes weiterschreiben">
   <h2>In GoodNotes weiterschreiben</h2>
@@ -1098,7 +1108,12 @@ function morph(A,B,t){
   let mn=1e9,mx=-1e9;for(const st of out)for(let k=0;k<st.length;k+=3){mn=Math.min(mn,st[k]);mx=Math.max(mx,st[k])}
   return{w:Math.max(mx-mn,.04),s:out.map(st=>st.map((v,k)=>k%3===0?v-mn:v))};
 }
-function pick(c,rng,prev){
+/* Ausstrich/Anstrich einer Variante: am Wortende passen Varianten mit Schwung nach rechts, am Anfang ohne Anstrich */
+const PFC=new WeakMap();
+function pfeat(v){if(PFC.has(v))return PFC.get(v);let o={t:0,l:0};try{const S2=v.s.filter(st=>st.length>=12);if(S2.length&&v.w>.08){const a=S2[0],z=S2[S2.length-1],n=z.length;
+  const ex=z[n-3],ey=z[n-2],px=z[Math.max(0,n-15)],py=z[Math.max(1,n-14)];if(ex>v.w*.78&&ey<.2&&ex-px>.03&&ey-py>-.03)o.t=1;
+  const sx=a[0],sy=a[1],qx=a[Math.min(a.length-3,12)],qy=a[Math.min(a.length-2,13)];if(sx<v.w*.22&&sy<.12&&qx-sx>.02&&qy-sy>.04)o.l=1}}catch(e){}PFC.set(v,o);return o}
+function pick(c,rng,prev,pos){
   let list=vars(c);
   if(!list.length&&clen(c)===1){
     const um={'ä':'a','ö':'o','ü':'u','Ä':'A','Ö':'O','Ü':'U'}[c];
@@ -1108,7 +1123,9 @@ function pick(c,rng,prev){
   if(!list.length&&SUPC[c]){const b0=pick(SUPC[c],rng,null);if(b0)return{v:{w:b0.v.w*.6,s:b0.v.s.map(st=>st.map((n,i)=>i%3===2?n:i%3===0?n*.6:n*.6+.42))},i:-1,c}}
   if(!list.length&&SYN[c])return{v:SYN[c],i:0,c};
   if(!list.length)return null;
-  let i=Math.floor(rng()*list.length);if(prev&&prev.c===c&&prev.i===i&&list.length>1)i=(i+1)%list.length;
+  let i;if(pos&&list.length>2){const wt=list.map(v=>{const f=pfeat(v);return pos==='e'?1+1.2*f.t:pos==='s'?1-.55*f.l:1});const tot=wt.reduce((a,b)=>a+b,0);let r=rng()*tot;i=0;while(i<list.length-1&&(r-=wt[i])>0)i++}
+  else i=Math.floor(rng()*list.length);
+  if(prev&&prev.c===c&&prev.i===i&&list.length>1)i=(i+1)%list.length;
   let v=norm(clean(list[i],c),c);
   if(S.morph==='an'&&list.length>1&&rng()<.85){let j=Math.floor(rng()*(list.length-1));if(j>=i)j++;v=morph(v,norm(clean(list[j],c),c),rng()*(.25+.5*S.vary))}
   return{v,i,c};
@@ -1157,8 +1174,9 @@ function buildWord(chars,seed,em,fat){
   const mt=txt.match(/^([^\p{L}\p{N}]*)([\p{L}\p{N}](?:[\p{L}\p{N}-]*[\p{L}\p{N}])?)([^\p{L}\p{N}]*)$/u);
   if(mt&&G()[mt[2]]&&G()[mt[2]].w&&vars(mt[2]).length){units=[...Array.from(mt[1]).flatMap(expand),mt[2],...Array.from(mt[3]).flatMap(expand)];whole=true}
   else{const a=Array.from(txt),LL=ligLens();for(let i=0;i<a.length;){let used=false;for(const L of LL){if(i+L>a.length)continue;const s=a.slice(i,i+L).join('');if(isLig(s)&&vars(s).length&&rng()<.85){units.push(s);i+=L;used=true;break}}if(!used){units.push(...expand(a[i]));i++}}}
-  for(const u of units){
-    const g=pick(u,rng,prev);
+  for(let ui=0;ui<units.length;ui++){const u=units[ui];
+    const ps=units.length>2&&clen(u)===1&&/\p{Ll}/u.test(u)?(ui===0?'s':ui===units.length-1||!/\p{L}/u.test(units[ui+1]||'')?'e':0):0;
+    const g=pick(u,rng,prev,ps);
     if(!g){miss.push(u);gx+=.45*em;if(items.length)items[items.length-1].gapAfter=1;continue}
     const s=(1-.06*hx+.05*Math.max(0,.35-T)/.35)*(1-.14*hx*items.length/Math.max(1,units.length-1))*(1+(rng()-.5)*.12*m),r=(rng()-.5)*.07*m,dy=wdy+(rng()-.5)*.08*m*em;
     const wp={dd:(.01+.11*T)*rng(),dy2:(rng()-.5)*.05*fT,sx:(rng()-.5)*.16*q+(S.wide-1)+.12*hx,sy:(rng()-.5)*.14*q,sl:(rng()-.5)*.16*q+.07*fat+S.slant+.2*hx,A:.018*q*rng()*(1+2.5*hx),f:1+rng()*2,ph:rng()*6.283,pw:(1+(rng()-.5)*.3*q)*(bold?BOLDK:1),el:S.shapev>0?elast(rng,S.shapev*(.7+.6*T)):null};
@@ -2079,6 +2097,29 @@ function styleFor(st){
   if(st.wob!=null)out.messy=cl(st.wob/.37*X/.087,.1,1);
   if(st.stroke&&pf.length)out.thick=cl(st.stroke/(pf.reduce((a,b)=>a+b,0)/pf.length),.4,2.5);
   return out}
+/* Verbindungen schätzen: weniger Striche als die Buchstaben einzeln bräuchten = verbunden geschrieben */
+function connFrom(W){const per={};const sc=c=>{if(per[c]!==undefined)return per[c];const v=vars(c);if(!v.length)return per[c]=null;const n=v.map(x=>x.s.filter(st=>st.length>=6).length).sort((a,b)=>a-b);return per[c]=Math.max(1,n[n.length>>1])};
+  const r=[];for(const w of W){const a=Array.from(w.lab||'');if(a.length<3||a.length>14||!a.every(c=>/\p{L}/u.test(c)))continue;let ex=0,ok=true;for(const c of a){const k=sc(c);if(k==null){ok=false;break}ex+=k}if(!ok)continue;
+    const real=w.s.filter(q=>q.length>=4).length;r.push(Math.max(0,Math.min(1,(ex-real)/(a.length-1))))}
+  if(r.length<8)return null;r.sort((a,b)=>a-b);return{p:r[r.length>>1],mean:r.reduce((a,b)=>a+b,0)/r.length,n:r.length}}
+let LN=null;
+const LNF={size:v=>Math.round(v*100)+' %',wide:v=>Math.round(v*100)+' %',slant:v=>Math.round(v*57)+'°',thick:v=>v.toFixed(2).replace('.',','),gap:v=>v.toFixed(2).replace('.',','),wsp:v=>v.toFixed(2).replace('.',','),messy:v=>Math.round(v*100)+' %',conn:v=>v==='aus'?'aus':'an',connp:v=>Math.round(v*100)+' %'};
+$('#lnopen').onclick=()=>{$('#lnres').textContent='';overlay('lnsheet',true)};
+$('#lnclose').onclick=()=>overlay('lnsheet',false);
+$('#lnpick').onclick=()=>$('#lnfile').click();
+$('#lnfile').onchange=async e=>{const fl=e.target.files[0];e.target.value='';if(!fl)return;const box=$('#lnres');box.textContent='Notizen werden gelesen …';
+  try{const W=await EX.fromGoodnotes(await fl.arrayBuffer());
+    if(W.length<15){box.innerHTML='<p class="hint">Hier hat GoodNotes zu wenig Handschrift erkannt (mindestens ein paar Zeilen nötig). Öffne das Notizbuch in GoodNotes, warte, bis die Schrift durchsuchbar ist, und exportiere noch einmal.</p>';return}
+    const R0=EX.extract(W),o=styleFor(R0.style),cn=connFrom(W);
+    if(cn){if(cn.mean>.12){o.conn='an';o.connp=Math.round(Math.max(.1,Math.min(1,cn.mean*1.15))*20)/20}else o.conn='aus'}
+    LN=o;const ks=Object.keys(o);if(!ks.length){box.innerHTML='<p class="hint">Aus diesen Notizen ließ sich nichts Sicheres messen. Probier ein Notizbuch mit mehr Text.</p>';return}
+    const NM={...STN,conn:'Buchstaben verbinden',connp:'Wie oft verbinden'};
+    const jump=k=>typeof o[k]==='number'&&k!=='slant'&&S[k]>0&&(o[k]/S[k]>1.8||o[k]/S[k]<.55);
+    box.innerHTML=`<p class="small">Gemessen aus ${W.length} erkannten Wörtern. Haken weg bei allem, was du nicht übernehmen willst.</p><table>${ks.map(k=>`<tr><td><label class="chk"><input type="checkbox" data-k="${k}" ${jump(k)?'':'checked'}> ${NM[k]||k}${jump(k)?' <span class="small">(großer Sprung – erst ansehen)</span>':''}</label></td><td>${(LNF[k]||String)(S[k])} → <b>${(LNF[k]||String)(o[k])}</b></td></tr>`).join('')}</table><div class="row"><button class="b p" id="lnok">Übernehmen</button></div>`;
+    $('#lnok').onclick=()=>{const old={};for(const cb of box.querySelectorAll('input[data-k]'))if(cb.checked){const k=cb.dataset.k;old[k]=S[k];S[k]=LN[k]}
+      if(!Object.keys(old).length){toast('Nichts ausgewählt.');return}ls.set(KS,JSON.stringify(S));keepStyle();syncSet();schedule();overlay('lnsheet',false);
+      toast('Aus deinen Notizen übernommen.',()=>{Object.assign(S,old);ls.set(KS,JSON.stringify(S));keepStyle();syncSet();schedule()})};
+  }catch(err){console.error(err);box.innerHTML='<p class="hint">Das ist keine lesbare GoodNotes-Datei. In GoodNotes: Teilen → Exportieren → Format „GoodNotes“.</p>'}};
 const STN={messy:'Zeilen-Unruhe',size:'Größe',gap:'Buchstabenabstand',wsp:'Wortabstand',wide:'Breite',slant:'Neigung',thick:'Strichstärke'};
 function applyStyle(st){const o=styleFor(st);for(const k in o)S[k]=o[k];ls.set(KS,JSON.stringify(S));keepStyle();syncSet();schedule();sp();return Object.keys(o).length}
 let exR=null;
@@ -2644,7 +2685,7 @@ function mdApply(k){
 }
 $('#tools').addEventListener('pointerdown',e=>{if(e.target.closest('button'))e.preventDefault()});
 $('#tools').addEventListener('click',e=>{const b=e.target.closest('button');if(b)mdApply(b.dataset.md)});
-const OVL=['drawer','aisheet','exsheet','gncsheet','gnrsheet'];
+const OVL=['drawer','aisheet','exsheet','gncsheet','gnrsheet','lnsheet'];
 function overlay(id,on){$('#'+id).hidden=!on;$('#scrim').hidden=!OVL.some(k=>$('#'+k).hidden===false);document.body.classList.toggle('drawer-only',!$('#drawer').hidden&&OVL.every(k=>k==='drawer'||$('#'+k).hidden))}
 $('#setopen').onclick=$('#setopen2').onclick=()=>overlay('drawer',true);
 $('#dclose').onclick=()=>overlay('drawer',false);
