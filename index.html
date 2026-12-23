@@ -210,6 +210,11 @@ body{background:var(--bg2)}
 .cell{background:var(--card)}
 .welcome{background:var(--card);box-shadow:var(--sh);border-radius:18px}
 .editor{position:sticky;top:70px}
+.docbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 12px;padding:0 0 12px;border-bottom:1px solid var(--line)}
+.docbar[hidden]{display:none}
+.docbar select,.docbar input{flex:1 1 180px;min-width:0;min-height:40px;border-radius:9px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 10px;font:500 15px -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif}
+.docbar .b{min-height:40px;padding:0 12px;font-size:14px}
+.docbar label{flex-basis:100%;margin:0 0 -2px}
 .edhead{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:10px}
 .tools{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 10px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .tools::-webkit-scrollbar{display:none}
@@ -436,11 +441,14 @@ body.editing[data-tool=pen] #pages canvas{cursor:crosshair}body.editing[data-too
 
 <section id="text" class="compose" hidden>
   <div class="editor">
+    <div class="docbar"><label for="doc" class="small">Dokument</label><select id="doc"></select>
+      <button class="b" id="docnew">＋ Neu</button><button class="b" id="docren">Umbenennen</button><button class="b warn" id="docdel">Löschen</button></div>
+    <form id="docform" class="docbar" hidden><input id="docname" maxlength="40" aria-label="Name des Dokuments" placeholder="z. B. Deutsch: Macbeth"><button class="b p">OK</button><button class="b" type="button" id="doccancel">Abbrechen</button></form>
     <div class="edhead"><h2>Dein Text</h2><span class="small" id="tnote"></span></div>
     <div class="tools" id="tools" aria-label="Formatieren">
       <button data-md="h1">Überschrift</button><button data-md="h2">Unterüberschrift</button><button data-md="li">Aufzählung</button><button data-md="ol">Nummeriert</button><button data-md="b"><b>Fett</b></button><button data-md="hl"><mark>Markieren</mark></button><button data-md="u"><u>Unterstreichen</u></button><button data-md="s"><s>Durchstreichen</s></button><button data-md="ci">Einkreisen</button><button data-md="col" style="color:#c62828">Rot</button><button data-md="m">Formel</button><button data-md="box">Kasten</button><button data-md="tbl">Tabelle</button><button data-md="mm">Mindmap</button><button data-md="card">Lernkarte</button><button data-md="pb">Neue Seite</button>
     </div>
-    <textarea id="ta" aria-label="Text, der in Handschrift umgewandelt wird"></textarea>
+    <textarea id="ta" aria-label="Text, der in Handschrift umgewandelt wird" placeholder="Schreib oder füg hier deinen Text ein. Er erscheint rechts in deiner Handschrift."></textarea>
     <div class="row">
       <button class="b p" id="aiopen">Prompt für ChatGPT &amp; Co.</button>
       <button class="b" id="setopen">Schrift und Seite anpassen</button>
@@ -650,6 +658,14 @@ body.editing[data-tool=pen] #pages canvas{cursor:crosshair}body.editing[data-too
 {
 const $=s=>document.querySelector(s);
 const KG='hw.glyphs.v1',KS='hw.settings.v1',KT='hw.text.v1',KTAB='hw.tab.v1',KF='hw.fonts.v1';
+/* Mehrere Dokumente: jedes mit eigenem Text, eigenen Bearbeitungen und eigenen Seiteneinstellungen.
+   Das erste Dokument (d0) benutzt die alten Speicherplätze, damit nichts verloren geht. */
+const KD='hw.docs.v1',PGK=['format','paper','ls','rand','bg','step'];
+var DOCS=(()=>{try{const o=JSON.parse(localStorage.getItem(KD)||'null');if(o&&Array.isArray(o.list)&&o.list.length)return o}catch(e){}return{cur:'d0',list:[{id:'d0',name:'',t:Date.now()}]}})();
+if(!DOCS.list.some(d=>d.id===DOCS.cur))DOCS.cur=DOCS.list[0].id;
+function docKey(id=DOCS.cur){return id==='d0'?KT:'hw.doc.'+id}
+function edKey(id=DOCS.cur){return id==='d0'?'hw.edits.v1':'hw.edits.'+id}
+function curDoc(){return DOCS.list.find(d=>d.id===DOCS.cur)}
 const LIGS=['ch','sch','Sch','ck','st','ei','ie','en','er','ng','tz','mm','nn','ll','ss','tt','ff','ee','und','der','die','das','ich','ist'];
 const SETS=[['Kleinbuchstaben','abcdefghijklmnopqrstuvwxyz'],['Großbuchstaben','ABCDEFGHIJKLMNOPQRSTUVWXYZ'],['Ziffern','0123456789'],['Satzzeichen','.,!?:;-–()"„“\'/&+=%€@*#_'],['Optional (sonst automatisch erzeugt)','äöüßÄÖÜ']];
 const ORDER=[...SETS.flatMap(s=>Array.from(s[1])),...LIGS];
@@ -1495,10 +1511,10 @@ const pvRO=new ResizeObserver(()=>{if(lastL&&!$('#text').hidden)$('#pages').quer
 /* ---------- Seiten-Editor: Wörter verschieben, radieren, mit dem Stift ergänzen, Text frei platzieren ----------
    Gespeichert wird relativ: Verschiebungen in Zeilenabständen, Stift und Text in Seitenanteilen.
    So passen die Änderungen auch für GoodNotes (immer A4) und landen in jedem Export. */
-const KE='hw.edits.v1';
-let ED=(()=>{try{const o=JSON.parse(ls.get(KE)||'{}');return{w:o.w||{},ink:o.ink||[],tx:o.tx||[]}}catch(e){return{w:{},ink:[],tx:[]}}})();
+function edLoad(){try{const o=JSON.parse(ls.get(edKey())||'{}');return{w:o.w||{},ink:o.ink||[],tx:o.tx||[]}}catch(e){return{w:{},ink:[],tx:[]}}}
+let ED=edLoad();
 let EDM=false,ETOOL='move',ECOL=null,EUNDO=[];
-const edSave=()=>{ls.set(KE,JSON.stringify(ED));edBadge()};
+const edSave=()=>{ls.set(edKey(),JSON.stringify(ED));edBadge()};
 const edCount=()=>Object.keys(ED.w).length+ED.ink.length+ED.tx.length;
 const edSnap=()=>{EUNDO.push(JSON.stringify(ED));if(EUNDO.length>60)EUNDO.shift();$('#edundo').disabled=false};
 function edBadge(){const n=edCount(),b=$('#edopen');if(b)b.textContent=EDM?'✎ Bearbeiten an':n?`✎ Bearbeiten (${n})`:'✎ Bearbeiten'}
@@ -2588,8 +2604,32 @@ $('#sreset').onclick=()=>{for(const k of ['slant','wide','wsp','lift','morph','p
 
 /* ---------- text + settings ---------- */
 const ta=$('#ta');
-ta.addEventListener('input',()=>{text=ta.value;ls.set(KT,text);reroll={};tnote();schedule()});
+ta.addEventListener('input',()=>{text=ta.value;ls.set(docKey(),text);reroll={};tnote();schedule();docTouch()});
 function tnote(){$('#tnote').textContent=text===SAMPLE?'Beispieltext. Ersetze ihn durch deinen eigenen.':text.length+' Zeichen'}
+/* ---------- Dokumente ---------- */
+const docSave=()=>ls.set(KD,JSON.stringify(DOCS));
+const autoName=t=>((t||'').split('\n').map(plain).find(Boolean)||'').slice(0,40);
+const docName=d=>d.name||autoName(d.id===DOCS.cur?text:ls.get(docKey(d.id)))||'Leeres Dokument';
+function docUI(){const sel=$('#doc');sel.textContent='';const L=[...DOCS.list].sort((a,b)=>(b.t||0)-(a.t||0));
+  for(const d of L)sel.add(new Option(docName(d),d.id));sel.value=DOCS.cur;$('#docdel').disabled=false}
+let docT=0;function docTouch(){const d=curDoc();if(d)d.t=Date.now();clearTimeout(docT);docT=setTimeout(()=>{docSave();if(!curDoc().name){const o=$('#doc').selectedOptions[0];if(o)o.textContent=docName(curDoc())}},500)}
+function docStore(){const d=curDoc();if(!d)return;d.pg={};for(const k of PGK)d.pg[k]=S[k];ls.set(docKey(),text);ls.set(edKey(),JSON.stringify(ED))}
+function docOpen(id){if(id===DOCS.cur){docUI();return}docStore();DOCS.cur=id;docSave();const d=curDoc();
+  text=ls.get(docKey())??'';ta.value=text;ED=edLoad();EUNDO=[];$('#edundo').disabled=true;reroll={};edBadge();
+  if(d.pg)for(const k of PGK)if(d.pg[k]!==undefined)S[k]=d.pg[k];
+  ls.set(KS,JSON.stringify(S));syncSet();tnote();docUI();if(!$('#text').hidden)renderPreview()}
+function newDoc(t='',name=''){docStore();const id='d'+Date.now().toString(36)+Math.floor(Math.random()*1e4).toString(36);
+  DOCS.list.push({id,name,t:Date.now(),pg:Object.fromEntries(PGK.map(k=>[k,S[k]]))});ls.set(docKey(id),t);docSave();DOCS.cur='';docOpen(id);return id}
+$('#doc').onchange=()=>docOpen($('#doc').value);
+$('#docnew').onclick=()=>{newDoc();tab('text');ta.focus();toast('Neues Dokument angelegt.')};
+$('#docren').onclick=()=>{const d=curDoc();$('#docname').value=d.name||autoName(text);$('#docform').hidden=false;$('#docname').focus();$('#docname').select()};
+$('#doccancel').onclick=()=>{$('#docform').hidden=true};
+$('#docform').onsubmit=e=>{e.preventDefault();const d=curDoc();d.name=$('#docname').value.trim();docSave();$('#docform').hidden=true;docUI()};
+$('#docdel').onclick=()=>{const d=curDoc(),i=DOCS.list.indexOf(d),keep={d:{...d},t:text,e:ls.get(edKey())};
+  DOCS.list.splice(i,1);if(d.id!=='d0'){ls.del?ls.del(docKey(d.id)):localStorage.removeItem(docKey(d.id));ls.del?ls.del(edKey(d.id)):localStorage.removeItem(edKey(d.id))}else{ls.set(KT,'');ls.set(edKey('d0'),'{}')}
+  if(!DOCS.list.length){const id='d'+Date.now().toString(36);DOCS.list.push({id,name:'',t:Date.now()});ls.set(docKey(id),'')}
+  const nx=[...DOCS.list].sort((a,b)=>(b.t||0)-(a.t||0))[0];DOCS.cur='';docSave();docOpen(nx.id);
+  toast(`„${keep.d.name||autoName(keep.t)||'Dokument'}“ gelöscht.`,()=>{DOCS.list.push(keep.d);ls.set(docKey(keep.d.id),keep.t);if(keep.e)ls.set(edKey(keep.d.id),keep.e);docSave();DOCS.cur='';docOpen(keep.d.id)})};
 function syncSet(){
   document.querySelectorAll('.seg[data-k]').forEach(g=>g.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(S[g.dataset.k])===b.dataset.v?'true':'false')));
   document.querySelectorAll('input[type=range][data-k]').forEach(r=>{r.value=S[r.dataset.k];if(r._out)r._out()});if(typeof presetSync==='function')presetSync();
@@ -2631,7 +2671,7 @@ try{const s=JSON.parse(ls.get(KS)||'{}');for(const k in DEF)if(typeof s[k]===typ
 if(S.conn==='manche'){S.conn='an';S.connp=.5}else if(S.conn==='alle'){S.conn='an';S.connp=.95}
 $('#ptext').value=ls.get('hw.probe.v1')||PROBE;
 $('#finger').checked=ls.get('hw.finger')==='1';$('#finger').onchange=e=>ls.set('hw.finger',e.target.checked?'1':'0');
-text=ls.get(KT);if(text===null)text=SAMPLE;ta.value=text;tnote();
+text=ls.get(docKey());if(text===null)text=DOCS.cur==='d0'?SAMPLE:'';ta.value=text;tnote();docUI();
 fontUI();buildGrid();syncSet();progress();
 select(ORDER.find(c=>clen(c)===1&&vars(c).length<3)||'a');
 const anyG=Object.values(G()).some(e=>e.v&&e.v.length);
