@@ -240,6 +240,14 @@ textarea{min-height:340px;border-radius:14px;background:var(--bg2);border-color:
 .drawer .set input[type=range]{width:100%;margin:0}
 .drawer .seg{display:flex;flex-wrap:wrap;gap:4px}
 .presets{padding:12px 14px 14px}.presets h3{margin:0 0 2px;font-size:17px}.presets p{margin:0 0 10px}
+.tplg{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}
+.tplg button{all:unset;cursor:pointer;display:flex;flex-direction:column;gap:3px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);min-height:64px;box-sizing:border-box}
+.tplg button:hover,.tplg button:focus-visible{border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 20%,transparent)}
+.tplg b{font-size:16px;color:var(--ink)}.tplg span{font-size:13px;color:var(--mute);line-height:1.35}
+.intro{width:min(520px,calc(100vw - 24px))}
+.istep{display:none;text-align:center;padding:6px 4px 2px}.istep.on{display:block;animation:rise .35s cubic-bezier(.2,.8,.2,1)}
+.istep .ico{font-size:44px;line-height:1;margin:4px 0 10px}.istep h2{margin:0 0 8px}.istep p{font-size:16px;line-height:1.5;color:var(--ink);margin:0 auto 6px;max-width:42ch}
+.idots{display:flex;justify-content:center;gap:7px;margin:14px 0 12px}.idots i{width:7px;height:7px;border-radius:50%;background:var(--line)}.idots i.on{background:var(--acc);width:20px;border-radius:4px}
 .lnopen{width:100%;margin-top:10px;min-height:44px}
 #lnres table{width:100%;border-collapse:collapse;margin:12px 0 6px;font-size:15px}#lnres td{padding:8px 6px;border-top:1px solid var(--line)}#lnres td:last-child{text-align:right;font-variant-numeric:tabular-nums;color:var(--mute)}#lnres b{color:var(--ink)}
 .pgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
@@ -461,7 +469,7 @@ body.editing[data-tool=pen] #pages canvas{cursor:crosshair}body.editing[data-too
 <section id="text" class="compose" hidden>
   <div class="editor">
     <div class="docbar"><label for="doc" class="small">Dokument</label><select id="doc"></select>
-      <button class="b" id="docnew">＋ Neu</button><button class="b" id="docpaste" title="Text aus der Zwischenablage als neues Dokument">📋 Einfügen</button><button class="b" id="docren">Umbenennen</button><button class="b warn" id="docdel">Löschen</button></div>
+      <button class="b" id="docnew">＋ Neu</button><button class="b" id="doctpl">▤ Vorlage</button><button class="b" id="docpaste" title="Text aus der Zwischenablage als neues Dokument">📋 Einfügen</button><button class="b" id="docren">Umbenennen</button><button class="b warn" id="docdel">Löschen</button></div>
     <form id="docform" class="docbar" hidden><input id="docname" maxlength="40" aria-label="Name des Dokuments" placeholder="z. B. Deutsch: Macbeth"><button class="b p">OK</button><button class="b" type="button" id="doccancel">Abbrechen</button></form>
     <div class="edhead"><h2>Dein Text</h2><span class="small" id="tnote"></span></div>
     <div class="tools" id="tools" aria-label="Formatieren">
@@ -570,7 +578,8 @@ body.editing[data-tool=pen] #pages canvas{cursor:crosshair}body.editing[data-too
         <button data-p="mit"><b>Mitschrift</b><span>schnell, verbunden, etwas unruhig</span></button>
         <button data-p="klausur"><b>Klausur</b><span>unter Zeitdruck, wird zum Ende müder</span></button>
       </div>
-      <button class="b lnopen" id="lnopen">✦ Aus meinen echten Notizen lernen …</button></section>
+      <button class="b lnopen" id="lnopen">✦ Aus meinen echten Notizen lernen …</button>
+      <button class="b lnopen" id="introopen">? So funktioniert die App</button></section>
     <details class="card" open><summary>Schrift<small>Größe, Stift und Tinte</small></summary><div class="set">
       <label for="r-size">Größe</label><input type="range" id="r-size" data-k="size" min="0.7" max="1.4" step="0.05">
       <label for="r-thick">Strichstärke</label><input type="range" id="r-thick" data-k="thick" min="0.4" max="2.5" step="0.05">
@@ -624,6 +633,17 @@ body.editing[data-tool=pen] #pages canvas{cursor:crosshair}body.editing[data-too
   <div class="row"><button class="b p" id="expick">GoodNotes-Datei wählen</button><button class="b" id="excopy">Text kopieren</button><span class="grow"></span><button class="b" id="exclose">Schließen</button></div>
   <input type="file" id="exfile" hidden>
   <div id="exres" aria-live="polite"></div>
+</div>
+<div id="tplsheet" class="modal" hidden role="dialog" aria-label="Vorlage wählen">
+  <h2>Mit einer Vorlage anfangen</h2>
+  <p class="small" style="font-size:15px;margin:6px 0 12px">Legt ein neues Dokument mit fertigem Aufbau an. Die Platzhalter ersetzt du einfach durch deinen Text.</p>
+  <div class="tplg" id="tplg"></div>
+  <div class="row" style="margin-top:12px"><span class="grow"></span><button class="b" id="tplclose">Abbrechen</button></div>
+</div>
+<div id="intro" class="modal intro" hidden role="dialog" aria-label="So funktioniert die App">
+  <div class="isteps" id="isteps"></div>
+  <div class="idots" id="idots" aria-hidden="true"></div>
+  <div class="row"><button class="b" id="iskip">Überspringen</button><span class="grow"></span><button class="b" id="iback">Zurück</button><button class="b p" id="inext">Weiter</button></div>
 </div>
 <div id="lnsheet" class="modal" hidden role="dialog" aria-label="Aus deinen Notizen lernen">
   <h2>Aus deinen Notizen lernen</h2>
@@ -703,6 +723,7 @@ const $=s=>document.querySelector(s);
 const KG='hw.glyphs.v1',KS='hw.settings.v1',KT='hw.text.v1',KTAB='hw.tab.v1',KF='hw.fonts.v1';
 /* Mehrere Dokumente: jedes mit eigenem Text, eigenen Bearbeitungen und eigenen Seiteneinstellungen.
    Das erste Dokument (d0) benutzt die alten Speicherplätze, damit nichts verloren geht. */
+const FIRST=(()=>{try{return localStorage.getItem('hw.settings.v1')===null&&localStorage.getItem('hw.text.v1')===null&&localStorage.getItem('hw.docs.v1')===null}catch(e){return false}})();
 const KD='hw.docs.v1',PGK=['format','paper','ls','rand','bg','step'];
 var DOCS=(()=>{try{const o=JSON.parse(localStorage.getItem(KD)||'null');if(o&&Array.isArray(o.list)&&o.list.length)return o}catch(e){}return{cur:'d0',list:[{id:'d0',name:'',t:Date.now()}]}})();
 if(!DOCS.list.some(d=>d.id===DOCS.cur))DOCS.cur=DOCS.list[0].id;
@@ -1251,9 +1272,9 @@ function shapeVar(st,el,si){
         if(e<0){let cut=0,i=3;while(i<a.length-6&&cut<-e){cut+=Math.hypot(a[i]-a[i-3],a[i+1]-a[i-2]);i+=3}a=a.slice(i-3)}
         else{const j=Math.min(9,a.length-3),dx=a[0]-a[j],dy=a[1]-a[j+1],d=Math.hypot(dx,dy);if(d>1e-4)a=[a[0]+dx/d*e,a[1]+dy/d*e,a[2]*.8,...a]}
         if(end)a=rev3(a)}}}
-  const k=el.k,E=el.E,o=new Array(a.length),F=(x,y)=>{let dx=0,dy=0;for(let j=0;j<3;j++){const q=k.slice(j*6,j*6+6);dx+=Math.sin(q[0]*x+q[1]*y+q[2])/(j+1);dy+=Math.sin(q[3]*x+q[4]*y+q[5])/(j+1)}return[dx,dy]};
+  const k=el.k,E=el.E,o=new Array(a.length),FD=[0,0],F=(x,y)=>{let dx=0,dy=0;for(let j=0,b=0;j<3;j++,b+=6){dx+=Math.sin(k[b]*x+k[b+1]*y+k[b+2])/(j+1);dy+=Math.sin(k[b+3]*x+k[b+4]*y+k[b+5])/(j+1)}FD[0]=dx;FD[1]=dy;return FD};
   let L=0,mx=0,my=0;for(let i=0;i<a.length;i+=3){mx+=a[i];my+=a[i+1];if(i)L+=Math.hypot(a[i]-a[i-3],a[i+1]-a[i-2])}
-  const w=Math.min(1,L/.45),c=F(mx/(a.length/3),my/(a.length/3));
+  const w=Math.min(1,L/.45),c=[...F(mx/(a.length/3),my/(a.length/3))];
   for(let i=0;i<a.length;i+=3){const x=a[i],y=a[i+1],d=F(x,y);
     o[i]=x+E*(w*d[0]+(1-w)*c[0]);o[i+1]=y+E*(w*d[1]+(1-w)*c[1]);o[i+2]=a[i+2]}
   return o}
@@ -1266,7 +1287,7 @@ function calmStroke(a,c,only){
   let o=a;
   if(L>.02){
     const pin=new Array(n).fill(false),h=Math.max(.025,L*.08);pin[0]=pin[n-1]=true;
-    for(let i=1;i<n-1;i++){let j=i,k=i;while(j>0&&cum[i]-cum[j]<h)j--;while(k<n-1&&cum[k]-cum[i]<h)k++;
+    if(!only)for(let i=1;i<n-1;i++){let j=i,k=i;while(j>0&&cum[i]-cum[j]<h)j--;while(k<n-1&&cum[k]-cum[i]<h)k++;
       const ax=x[i]-x[j],ay=y[i]-y[j],bx=x[k]-x[i],by=y[k]-y[i],la=Math.hypot(ax,ay),lb=Math.hypot(bx,by);
       if(la>1e-4&&lb>1e-4&&(ax*bx+ay*by)/(la*lb)<.55)pin[i]=true}
     let X=x.slice(),Y=y.slice();const it=only?0:Math.round(1+5*c);
@@ -1281,7 +1302,7 @@ const rev3=a=>{const o=[];for(let i=a.length-3;i>=0;i-=3)o.push(a[i],a[i+1],a[i+
 /* Gleichmäßige Strichstärke: Varianten aus verschiedenen Quellen (geübt, GoodNotes) haben unterschiedlich viel Druck.
    Jede Variante wird auf den typischen Druck ihrer Schrift gebracht; der Druckverlauf innerhalb der Variante bleibt. */
 const PMED=new WeakMap(),FMED=new WeakMap();
-const medP=v=>{let m=PMED.get(v);if(m==null){const a=[];for(const st of v.s)for(let i=2;i<st.length;i+=3)a.push(st[i]);a.sort((x,y)=>x-y);m=a.length?a[a.length>>1]:.5;PMED.set(v,m)}return m};
+const medP=v=>{let m=PMED.get(v);if(m==null){const a=[];let N=0;for(const st of v.s)N+=st.length/3;const sk=3*Math.max(1,Math.floor(N/64));for(const st of v.s)for(let i=2;i<st.length;i+=sk)a.push(st[i]);a.sort((x,y)=>x-y);m=a.length?a[a.length>>1]:.5;PMED.set(v,m)}return m};
 function fontMedP(){const g=G();let f=FMED.get(g);if(f&&f.gen===gen)return f.m;const a=[];for(const c in g){const e=g[c];if(e&&e.v)for(const v of e.v)a.push(medP(v))}a.sort((x,y)=>x-y);const m=a.length?a[a.length>>1]:.5;FMED.set(g,{gen,m});return m}
 function inkGlyph(out,v,X,B,em,s,r,wp){
   const dP=(S.evenp??1)*(fontMedP()-medP(v));
@@ -1447,7 +1468,7 @@ function layout(opt={}){
     ensure();if(started){newLine();if(!prevEmpty)newLine()}else setLine();started=true;
     const TS=.86,pad=.42*em0*TS,sp=em0*TS*S.wsp;
     const meas=rows.map(r=>r.map(c=>{let tot=0,mx=0;splitWords(parseInline(c)).forEach((wd,j)=>{if(!wd.length)return;const w=buildWord(wd,hash(S.seed,7,j),em0*TS,0);tot+=w.width+(tot?sp:0);mx=Math.max(mx,w.width)});return{tot,mx}}));
-    const nat=[...Array(n)].map((_,j)=>Math.max(...meas.map(r=>r[j].tot))+2*pad),mn=[...Array(n)].map((_,j)=>Math.max(2.2*em0,Math.max(...meas.map(r=>r[j].mx))+2*pad));
+    const nat=[...Array(n)].map((_,j)=>Math.max(...meas.map(r=>r[j].tot))*1.12+.3*em0+2*pad),mn=[...Array(n)].map((_,j)=>Math.max(2.2*em0,Math.max(...meas.map(r=>r[j].mx))*1.1+2*pad));
     const avail=MR-ML;let cw=nat.map((v,j)=>Math.max(v,mn[j]));
     if(cw.reduce((a,b)=>a+b,0)>avail){cw=mn.slice();const rest=avail-cw.reduce((a,b)=>a+b,0);if(rest>0){const ex=nat.map((v,j)=>Math.max(0,v-cw[j])),es=ex.reduce((a,b)=>a+b,0)||1;cw=cw.map((v,j)=>v+rest*ex[j]/es)}}
     const tw=cw.reduce((a,b)=>a+b,0);if(tw>avail)cw=cw.map(v=>v*avail/tw);
@@ -1588,7 +1609,7 @@ $('#s-mix').onclick=()=>{if(hitW){reroll[hitW.wi]=(reroll[hitW.wi]||0)+1;renderP
 $('#s-hand').onclick=()=>{if(!hitW||!hitW.core)return;$('#sheet').hidden=true;wordMode=true;tab('learn');select(hitW.core);scrollTo({top:0});const w=$('.write');if(w)w.scrollTop=0};
 $('#s-del').onclick=()=>{const c=hitW&&hitW.core;if(!c||!G()[c])return;const old=G()[c].v;G()[c].v=[];G()[c].t=Date.now();persist(c);$('#sheet').hidden=true;buildGrid();renderPreview();
   toast(`„${c}“ wird wieder aus Buchstaben zusammengesetzt.`,()=>{G()[c].v=old;G()[c].t=Date.now();persist(c);buildGrid();renderPreview()})};
-let schT;function schedule(){clearTimeout(schT);schT=setTimeout(()=>{if(!$('#text').hidden)renderPreview()},220)}
+let schT,rpMs=0;function schedule(){clearTimeout(schT);const d=Math.round(Math.min(900,180+1.6*rpMs));schT=setTimeout(()=>{if($('#text').hidden)return;const go=()=>{const t0=performance.now();renderPreview();rpMs=.6*rpMs+.4*(performance.now()-t0)};rpMs>120&&window.requestIdleCallback?requestIdleCallback(go,{timeout:400}):go()},d)}
 function paintPage(cv){const p=lastL&&lastL.pages[+cv.dataset.i];if(!p)return;cv._dirty=false;drawPage(cv,p,lastL.g);if(EDM)edOverlay(cv,p)}
 const pgIO=new IntersectionObserver(es=>{for(const e of es){e.target._vis=e.isIntersecting;if(e.isIntersecting&&e.target._dirty)paintPage(e.target)}},{rootMargin:'600px 0px'});
 const pvRO=new ResizeObserver(()=>{if(lastL&&!$('#text').hidden)$('#pages').querySelectorAll('canvas').forEach(c=>{c._dirty=true;if(c._vis)paintPage(c)})});pvRO.observe($('#pages'));
@@ -2651,6 +2672,114 @@ $('#smake').onclick=()=>{
   const wsx=wsOf(curF()).trim();saveFile(file+'.json',JSON.stringify({format:'handschrift-font',version:1,name,glyphs,style:Object.fromEntries(STK.map(k=>[k,S[k]])),...(wsx?{writing:wsx}:{})}),()=>toast('Datei erstellt. Jetzt auf „Auf GitHub hochladen“ tippen.'));
 };
 
+/* ---------- Vorlagen ---------- */
+const TPL=[
+ ['Lernzettel','Das Wichtigste, Merksatz, Begriffe','Lernzettel: Thema',`# Lernzettel: Thema
+
+## Das Wichtigste
+- erster Punkt
+- zweiter Punkt
+- dritter Punkt
+
+> Merksatz: Hier steht der eine Satz, den du dir merken musst.
+
+## Begriffe
+| Begriff | Erklärung |
+| erster Begriff | was er bedeutet |
+| zweiter Begriff | was er bedeutet |`],
+ ['Vokabelliste','Tabelle mit zwei Spalten','Vokabeln',`# Vokabeln: Unit 1
+
+| Englisch | Deutsch |
+| the weather | das Wetter |
+| to borrow | (sich) ausleihen |
+| although | obwohl |
+| | |`],
+ ['Protokoll','Stunde oder Versuch mitschreiben','Protokoll',`# Protokoll
+
+Fach: Chemie
+Datum: 12.03.
+Thema: Thema der Stunde
+
+## Ablauf
+1. erster Schritt
+2. zweiter Schritt
+3. dritter Schritt
+
+## Beobachtung
+Was ist passiert?
+
+## Ergebnis
+> Das Wichtigste in einem Satz.`],
+ ['Deckblatt','Titel, Name, Klasse, Datum','Deckblatt',`# Titel der Arbeit
+
+
+
+Name: Dein Name
+Klasse: 8b
+Fach: Deutsch
+Lehrkraft: Name
+Abgabe: 01.04.
+
+---`],
+ ['Inhaltsverzeichnis','Kapitel mit Seitenzahlen','Inhalt',`# Inhalt
+
+| Nr. | Kapitel | Seite |
+| 1 | Einleitung | 2 |
+| 2 | Hauptteil | 3 |
+| 3 | Fazit | 5 |
+| 4 | Quellen | 6 |`],
+ ['Steckbrief','Person, Tier oder Land','Steckbrief',`# Steckbrief: Name
+
+| Merkmal | Info |
+| Geboren | wann und wo |
+| Bekannt für | wofür |
+| Wichtig | was noch |
+
+## Drei spannende Fakten
+- erster Fakt
+- zweiter Fakt
+- dritter Fakt`],
+ ['Mindmap','Thema mit Ästen auf eigener Seite','Mindmap',`[mindmap]
+Thema
+- erster Ast
+  - Unterpunkt
+  - Unterpunkt
+- zweiter Ast
+  - Unterpunkt
+- dritter Ast
+[/mindmap]`],
+ ['Brief','Ort, Datum, Anrede, Gruß','Brief',`Berlin, 12. März
+
+Liebe Lena,
+
+hier schreibst du deinen Brief.
+
+Viele Grüße
+Dein Name`]];
+$('#tplg').innerHTML=TPL.map((t,i)=>`<button data-i="${i}"><b>${t[0]}</b><span>${t[1]}</span></button>`).join('');
+$('#doctpl').onclick=()=>overlay('tplsheet',true);
+$('#tplclose').onclick=()=>overlay('tplsheet',false);
+$('#tplg').onclick=e=>{const b=e.target.closest('button');if(!b)return;const t=TPL[+b.dataset.i];overlay('tplsheet',false);
+  const cur=ls.get(docKey());if(!cur||!cur.trim()||cur===SAMPLE){text=t[3];$('#ta').value=text;ls.set(docKey(),text);if(curDoc())curDoc().name=t[2];docSave();docUI();schedule()}else newDoc(t[3],t[2]);
+  tab('text');const ta2=$('#ta');ta2.focus({preventScroll:true});toast(`Vorlage „${t[0]}“ angelegt.`)};
+
+/* ---------- Einführung beim ersten Start ---------- */
+const INTRO=[
+ ['✍️','Deine Schrift','Schreib jedes Zeichen ein paar Mal mit dem Apple Pencil – oder übernimm eine Schrift, die jemand geteilt hat. Je mehr Varianten, desto echter wirkt es.'],
+ ['📄','Dein Text','Tipp oder füg Text ein. Er kommt auch direkt aus ChatGPT: dort auf Teilen tippen und diese App wählen. Für den Anfang helfen die Vorlagen.'],
+ ['🪄','Anpassen','Unter „Anpassen“ stellst du Größe, Neigung und Verbindungen ein. In der Vorschau kannst du mit „Bearbeiten“ Wörter verschieben, löschen und dazuzeichnen.'],
+ ['📤','Weitergeben','Unten wählst du GoodNotes, OneNote, Notability, Samsung Notes oder PDF. Bei GoodNotes kannst du auch auf einer Seite weiterschreiben, die du schon hast.']];
+let IST=0;
+function introShow(i){IST=Math.max(0,Math.min(INTRO.length-1,i));$('#isteps').querySelectorAll('.istep').forEach((d,j)=>d.classList.toggle('on',j===IST));$('#idots').querySelectorAll('i').forEach((d,j)=>d.classList.toggle('on',j===IST));
+  $('#iback').hidden=!IST;$('#inext').textContent=IST===INTRO.length-1?'Los geht’s':'Weiter'}
+$('#isteps').innerHTML=INTRO.map(([ic,h,t])=>`<div class="istep"><div class="ico" aria-hidden="true">${ic}</div><h2>${h}</h2><p>${t}</p></div>`).join('');
+$('#idots').innerHTML=INTRO.map(()=>'<i></i>').join('');
+function introOpen(){introShow(0);overlay('intro',true)}
+function introDone(){ls.set('hw.intro.v1','1');overlay('intro',false)}
+$('#inext').onclick=()=>IST===INTRO.length-1?introDone():introShow(IST+1);
+$('#iback').onclick=()=>introShow(IST-1);$('#iskip').onclick=introDone;
+$('#introopen').onclick=()=>{overlay('drawer',false);introOpen()};
+
 /* ---------- prompt for other AIs ---------- */
 const AIP=`Du schreibst Text für meine Handschrift-App. Ich kopiere deine Antwort dort hinein, und die App schreibt sie in meiner Handschrift auf Notizbuchpapier. Halte dich genau an diese Regeln:
 
@@ -2731,7 +2860,7 @@ function mdApply(k){
 }
 $('#tools').addEventListener('pointerdown',e=>{if(e.target.closest('button'))e.preventDefault()});
 $('#tools').addEventListener('click',e=>{const b=e.target.closest('button');if(b)mdApply(b.dataset.md)});
-const OVL=['drawer','aisheet','exsheet','gncsheet','gnrsheet','lnsheet'];
+const OVL=['drawer','aisheet','exsheet','gncsheet','gnrsheet','lnsheet','tplsheet','intro'];
 function overlay(id,on){$('#'+id).hidden=!on;$('#scrim').hidden=!OVL.some(k=>$('#'+k).hidden===false);document.body.classList.toggle('drawer-only',!$('#drawer').hidden&&OVL.every(k=>k==='drawer'||$('#'+k).hidden))}
 $('#setopen').onclick=$('#setopen2').onclick=()=>overlay('drawer',true);
 $('#dclose').onclick=()=>overlay('drawer',false);
@@ -2841,6 +2970,7 @@ const anyG=Object.values(G()).some(e=>e.v&&e.v.length);
 if(URLIN)setTimeout(()=>takeText(URLIN,'Geteilter Text'),50);
 const lt=ls.get(KTAB);tab(lt==='gal'?'gal':lt==='ws'&&anyG?'ws':lt==='text'&&anyG?'text':'learn');
 if(GAL&&!FONTS.list.some(f=>anyIn(f.id)))$('#welcome').hidden=false;
+if(FIRST&&!ls.get('hw.intro.v1')&&!URLIN)setTimeout(introOpen,400);
 connectDb();
 if(!window.claude&&'serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
