@@ -65,8 +65,7 @@ document.readyState==='loading'?document.addEventListener('DOMContentLoaded',sho
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Handschrift">
 <meta name="theme-color" content="#f8f7e9">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<script>try{const t=localStorage.getItem('hw.theme.v1');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
 <style>
 /* VOICE: ruhig und werkzeughaft, wie ein gutes Schreibheft
    IDEA: ein Schreibheft mit Übungszeile; die Schreibfläche ist liniert wie in der Grundschule
@@ -182,7 +181,7 @@ input[type=range]{width:100%;height:32px;accent-color:var(--acc)}
 .welcome{background:var(--panel);border-radius:14px;padding:14px 16px;margin-bottom:16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
 .pages canvas{width:100%;border-radius:6px;box-shadow:0 1px 2px rgba(0,0,0,.08),0 12px 30px -14px rgba(40,40,20,.4);cursor:pointer;background:var(--paper)}
 .bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
-.chk{margin:10px 0 12px}.chk summary{padding:10px 14px;font-weight:600;cursor:pointer}.chk summary .small{font-weight:400;margin-left:6px}.chkb{padding:0 14px 14px}.chkb h4{margin:10px 0 6px;font-size:13px;color:var(--mute)}.chkb .miss{margin:0}
+.fchk{margin:10px 0 12px}.fchk>summary{padding:0 14px;font-weight:600;cursor:pointer}.fchk>summary .small{font-weight:400;margin:0 auto 0 8px}.chkb{padding:0 14px 14px}.chkb h4{margin:10px 0 6px;font-size:13px;color:var(--mute)}.chkb .miss{margin:0}
 .miss{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}
 .miss button{min-width:40px;min-height:40px;border-radius:8px;border:1px dashed var(--acc);background:none;color:var(--acc);font:600 17px -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;cursor:pointer}
 .empty{padding:40px 20px;border-radius:12px;background:var(--panel);color:var(--mute);text-align:center}
@@ -394,18 +393,199 @@ body.editing[data-tool=pen] #pages canvas{cursor:crosshair}body.editing[data-too
 #edtx textarea{width:100%;min-height:90px;box-sizing:border-box;font-size:16px}
 #edtx input[type=range]{width:100%}
 #wsbox{margin:0 0 12px}#wsbox summary{font-weight:600;cursor:pointer}
+
+/* ---------- v4: Schreibheft ----------
+   Tisch (Hintergrund), Blatt (Flächen), Graphit (Schrift), Bleistift (Nebensachen und Linien),
+   Königsblau wie Füllertinte (Regler, Häkchen, Titel), Textmarker (wo du gerade bist), Rotstift (Löschen).
+   Die Titel stehen in deiner eigenen Handschrift. */
+:root{--bg2:light-dark(#ebe6db,#12100e);--card:light-dark(#fbf9f3,#1c1916);--bg:light-dark(#f4f0e7,#24201c);--panel:light-dark(#e9e3d6,#2d2824);
+  --ink:light-dark(#24211d,#ede6d9);--mute:light-dark(#6c655a,#a39a8d);--line:light-dark(#d8d0c1,#36302a);--tinte:light-dark(#2944b3,#9db0ff);
+  --mark:light-dark(#ffe36e,#76621a);--mark2:light-dark(#f2c81c,#e6c24a);--rot:light-dark(#b8381f,#f08a74);--acc:var(--ink);--acc-ink:var(--card);
+  --ease:cubic-bezier(.2,.8,.2,1);--sf:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",system-ui,sans-serif}
+body{font-family:var(--sf)}
+h1,h2,h3,.big,.gcard h3,.logo{font-family:var(--sf)}
+button,input,select,textarea{font-family:inherit}
+::selection{background:color-mix(in srgb,var(--mark2) 55%,transparent)}
+/* Handschrift-Titel */
+.hw{position:relative;line-height:1.1}
+.hw .hwc{display:none}
+.hw.hwon .hwc{display:block;margin:-2px 0 -4px}
+.hw.hwon .hwt{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+/* Kopfzeile */
+.appbar{flex-wrap:nowrap;gap:14px;padding-top:calc(10px + env(safe-area-inset-top));padding-bottom:4px}
+.brand{min-width:0;flex:0 1 auto}
+.brand h1{font-size:21px;font-weight:700;color:var(--tinte);letter-spacing:-.01em;white-space:nowrap}
+.fontbar{flex-wrap:nowrap;gap:8px;min-width:0;justify-content:flex-end}
+.fontbar>label{white-space:nowrap}
+#font-pick{max-width:min(300px,38vw)}
+.gear{gap:8px;min-height:42px;padding:0 14px 0 12px}
+.gear svg{flex:none;transition:transform .5s var(--ease)}.gear:hover svg{transform:rotate(60deg)}
+#fform{flex-wrap:nowrap}#fform input{min-width:180px}
+/* Auswahllisten */
+select.native{position:absolute!important;width:1px!important;height:1px!important;opacity:0;pointer-events:none;overflow:hidden;clip-path:inset(50%);flex:none!important;min-height:0!important;padding:0!important;border:0!important}
+.pick{display:inline-flex;align-items:center;gap:10px;min-height:42px;padding:0 12px 0 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:500 16px/1.2 var(--sf);cursor:pointer;text-align:left;min-width:0;transition:background .15s,border-color .15s}
+.pick:hover{background:var(--panel)}.pick:disabled{opacity:.45;cursor:default}
+.pick .pkv{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pick .chev{width:12px;height:8px;flex:none;color:var(--mute);transition:transform .22s var(--ease)}
+.pick[aria-expanded=true]{border-color:var(--ink)}.pick[aria-expanded=true] .chev{transform:rotate(180deg)}
+.pop{position:fixed;z-index:45;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px;max-width:min(440px,calc(100vw - 16px));overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
+  box-shadow:0 24px 56px -22px rgba(20,14,6,.55),0 2px 8px -3px rgba(20,14,6,.18);animation:popin .17s var(--ease)}
+.pop[hidden]{display:none!important}
+.pop.out{animation:popout .13s ease-in forwards;pointer-events:none}
+@keyframes popin{from{opacity:0;transform:translateY(-4px) scale(.97)}}
+@keyframes popout{to{opacity:0;transform:scale(.98)}}
+.ptitle{font-size:12.5px;font-weight:600;color:var(--mute);padding:6px 10px 4px}
+.plist{display:flex;flex-direction:column}
+.plist [role=option]{display:grid;grid-template-columns:18px minmax(0,1fr) auto;align-items:center;column-gap:8px;min-height:46px;padding:6px 10px;border:0;border-radius:9px;background:none;color:var(--ink);font:500 16px/1.25 var(--sf);text-align:left;cursor:pointer}
+.plist [role=option]:hover,.plist [role=option]:focus-visible{background:var(--panel);outline:0}
+.plist [aria-selected=true]{font-weight:650}
+.pck{width:15px;height:11px}
+[aria-selected=true]>.pck{background:var(--tinte);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 12'%3E%3Cpath d='M1.7 6.6c1.3 1.1 2.5 2.5 3.6 4C7.3 7 10.1 3.8 14.5 1.4' fill='none' stroke='%23000' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 12'%3E%3Cpath d='M1.7 6.6c1.3 1.1 2.5 2.5 3.6 4C7.3 7 10.1 3.8 14.5 1.4' fill='none' stroke='%23000' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;animation:inkdraw .3s var(--ease) both}
+@keyframes inkdraw{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+.pl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pmeta{font-size:13px;font-weight:400;color:var(--mute);white-space:nowrap}
+.plist .hasf{grid-template-rows:auto auto;row-gap:0;padding:8px 10px 6px}
+.plist .hasf .pck{grid-row:1/3}
+.pfont{grid-column:2/4;max-width:100%;height:auto;object-fit:contain;object-position:left}
+.pfoot{display:none}
+.pop .pfoot{display:flex;flex-direction:column;border-top:1px solid var(--line);margin:6px -6px 0;padding:6px 6px 0}
+.pop .pfoot .b{justify-content:flex-start;min-height:44px;border:0;background:none;border-radius:9px;font-size:16px;padding:0 10px 0 36px;font-weight:500}
+.pop .pfoot .b:hover,.pop .pfoot .b:focus-visible{background:var(--panel);outline:0}
+.pop .pfoot .b:disabled{opacity:.4}
+.pmenu{display:flex;flex-direction:column}
+.pmenu button{display:flex;flex-direction:column;align-items:flex-start;gap:1px;min-height:52px;padding:7px 12px;border:0;border-radius:9px;background:none;color:var(--ink);font:500 16px/1.25 var(--sf);text-align:left;cursor:pointer}
+.pmenu button span{font-size:13px;color:var(--mute);font-weight:400}
+.pmenu button:hover,.pmenu button:focus-visible{background:var(--panel);outline:0}
+/* Dokumentleiste: eine Zeile */
+.docbar{flex-wrap:nowrap;gap:8px;padding-bottom:12px}
+.docbar>label{display:none}
+#doc-pick{flex:1 1 auto;min-height:42px}
+#docplus{flex:none;min-height:42px}
+/* Reiter: der Textmarker zieht sich beim Wechsel über das Wort */
+.tabi{transition:none!important;border-radius:3px 9px 4px 8px/7px 4px 8px 5px}
+.tabi.sw{animation:swipe .36s var(--ease)}
+@keyframes swipe{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+/* Segmente: Auswahl wird mit Textmarker markiert */
+.seg button{border:1px solid var(--line);background:var(--card) linear-gradient(var(--mark),var(--mark)) no-repeat 0 50%/0% 100%;color:var(--ink);transition:background-size .3s var(--ease),border-color .2s,color .2s}
+.seg button:hover{border-color:var(--mute)}
+.seg button[aria-pressed=true],.seg button[aria-selected=true]{background:var(--card) linear-gradient(var(--mark),var(--mark)) no-repeat 0 50%/100% 100%;border-color:transparent;color:var(--ink);font-weight:600;border-radius:4px 9px 5px 8px/8px 5px 9px 4px}
+#edopen[aria-pressed=true]{background:var(--card) linear-gradient(var(--mark),var(--mark)) no-repeat;color:var(--ink);border-color:transparent;font-weight:600}
+.pgrid button[aria-pressed=true]{border-color:transparent;box-shadow:none;background:var(--mark)}
+.pgrid button[aria-pressed=true] span{color:var(--ink)}
+/* Regler */
+.rng{display:block;position:relative;--pp:.5}
+.rng.inl{display:inline-block;vertical-align:middle}
+.rng>input[type=range]{position:relative;z-index:1;display:block;width:100%}
+input[type=range]{-webkit-appearance:none;appearance:none;background:none;height:34px;margin:0;cursor:pointer;accent-color:var(--tinte)}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(90deg,var(--tinte) 0 calc(11px + (100% - 22px)*var(--pp,.5)),var(--line) 0)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:22px;height:22px;margin-top:-8px;border:0;border-radius:50%;background:light-dark(#fff,#f1ebdf);
+  box-shadow:0 0 0 1px rgba(30,20,10,.14),0 2px 6px rgba(30,20,10,.28);transition:transform .16s var(--ease),box-shadow .16s}
+input[type=range]:active::-webkit-slider-thumb{transform:scale(1.18);box-shadow:0 0 0 7px color-mix(in srgb,var(--tinte) 20%,transparent),0 2px 6px rgba(30,20,10,.3)}
+input[type=range]:focus-visible{outline:0}
+input[type=range]:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 3px var(--tinte)}
+input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:var(--line)}
+input[type=range]::-moz-range-progress{height:6px;border-radius:3px;background:var(--tinte)}
+input[type=range]::-moz-range-thumb{width:22px;height:22px;border:0;border-radius:50%;background:#fff;box-shadow:0 0 0 1px rgba(30,20,10,.14),0 2px 6px rgba(30,20,10,.28)}
+.rng[data-def]::before{content:"";position:absolute;z-index:0;top:50%;left:calc(11px + (100% - 22px)*var(--dp));width:2px;height:14px;margin:-7px 0 0 -1px;border-radius:1px;background:var(--mute);opacity:.55;pointer-events:none}
+.rbub{position:absolute;z-index:2;bottom:calc(100% - 4px);left:calc(11px + (100% - 22px)*var(--pp));transform:translate(-50%,6px) scale(.85);opacity:0;pointer-events:none;
+  background:var(--ink);color:var(--card);font:600 13px/1 var(--sf);font-variant-numeric:tabular-nums;padding:6px 8px;border-radius:8px;white-space:nowrap;transition:opacity .14s,transform .18s var(--ease)}
+.rbub:empty{display:none}
+.rng.drag .rbub{opacity:1;transform:translate(-50%,0) scale(1)}
+.drawer .set output{font:600 12.5px/1.4 var(--sf);font-variant-numeric:tabular-nums;color:var(--ink);background:none;padding:0}
+/* Häkchen wie mit dem Füller gezogen */
+input[type=checkbox]{-webkit-appearance:none;appearance:none;width:22px;height:22px;flex:none;margin:1px 0 0;border:1.6px solid var(--mute);border-radius:6px;background:var(--card);display:inline-grid;place-items:center;cursor:pointer;transition:background .15s,border-color .15s;vertical-align:middle}
+input[type=checkbox]::before{content:"";width:15px;height:11px;background:var(--tinte);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 12'%3E%3Cpath d='M1.7 6.6c1.3 1.1 2.5 2.5 3.6 4C7.3 7 10.1 3.8 14.5 1.4' fill='none' stroke='%23000' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 12'%3E%3Cpath d='M1.7 6.6c1.3 1.1 2.5 2.5 3.6 4C7.3 7 10.1 3.8 14.5 1.4' fill='none' stroke='%23000' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;clip-path:inset(0 100% 0 0);transition:clip-path .26s var(--ease)}
+input[type=checkbox]:checked{border-color:var(--tinte);background:color-mix(in srgb,var(--tinte) 12%,var(--card))}
+input[type=checkbox]:checked::before{clip-path:inset(0)}
+input[type=checkbox]:focus-visible{outline:2px solid var(--tinte);outline-offset:2px}
+/* Flächen und Knöpfe */
+button.b.warn{color:var(--rot)}
+.b{transition:background .15s,border-color .15s,transform .12s}
+.card>summary::after{border-color:var(--mute)}
+.write,.learn>div:last-child,.editor{border-radius:14px}
+textarea{background:var(--bg)}
+.cells .cell{background:var(--bg);border-color:var(--line)}
+.cells .cell.has{background:#f8f6ec;border-color:transparent}
+.cells .cell.has span{color:#6c655a}
+.cell[aria-current=true]{outline:3px solid var(--mark2)}
+/* Text-Seite: Editor füllt die Spalte, nichts wird gequetscht */
+.editor>*{flex-shrink:0}
+.editor textarea{flex:1 0 auto}
+.tools{padding:2px 2px 10px;margin:0 -2px}
+.edhead{align-items:center;margin-bottom:8px}
+.edhead .hw.hwon .hwc{margin:0}
+details.fmt{margin-top:10px}details.fmt>summary{min-height:36px;font-size:13.5px}
+details.fmt .md{margin:4px 0 8px}
+/* Export-Karte kompakter */
+.excard{padding:2px 12px 4px}
+.exhead{padding:10px 0 2px;flex-wrap:wrap;gap:6px}.exhead>span{flex-basis:100%;white-space:nowrap}
+.exhead .seg{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:2px}
+.exhead .seg::-webkit-scrollbar{display:none}
+.exhead .seg button{flex:none;white-space:nowrap}
+.exrow{padding:6px 0 8px}
+.exrow p{font-size:12.5px;line-height:1.45}
+/* Zoom schwebt unten rechts */
+.zoom{position:sticky;bottom:calc(14px + env(safe-area-inset-bottom));z-index:4;width:max-content;margin:-54px 8px 12px auto;padding:3px;gap:2px;border-radius:12px;border:1px solid var(--line);
+  background:color-mix(in srgb,var(--card) 90%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 12px 26px -14px rgba(20,14,6,.5)}
+.zoom .b{border:0;background:none;min-height:34px;min-width:36px;padding:0 9px}
+.zoom .b:hover{background:var(--panel)}
+#pagesw{padding-bottom:60px}
+#pagesw:has(.empty){padding-bottom:0}#pagesw:has(.empty)+.zoom{display:none}
+.empty .row{gap:8px}
+/* Einstellungen */
+.setm{width:min(640px,calc(100vw - 24px));padding:0 0 14px;background:var(--bg2)}
+.mhead{position:sticky;top:0;z-index:3;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px 12px;background:var(--bg2)}
+.mhead h2{font-size:24px}
+.sgrp{margin:0 20px 6px}
+.sgrp h3{font-size:13px;font-weight:600;color:var(--mute);margin:14px 6px 6px}
+.srow{display:flex;align-items:center;justify-content:space-between;gap:10px 14px;padding:11px 14px;background:var(--card);border-top:1px solid var(--line);flex-wrap:wrap}
+.sgrp>.srow:first-of-type{border-top:0;border-radius:12px 12px 0 0}
+.sgrp>.srow:last-of-type{border-radius:0 0 12px 12px}
+.sgrp>.srow:only-of-type{border-radius:12px}
+.srow>span:first-child{display:flex;flex-direction:column;gap:1px;font-size:16px;font-weight:500;flex:1 1 220px;min-width:0}
+.srow small{font-size:13px;font-weight:400;color:var(--mute);line-height:1.4}
+.srow .b{flex:none;min-height:38px;font-size:15px}
+.sbtns{display:flex;gap:6px}
+.srow .seg{flex-wrap:nowrap}
+/* Leisten, die seitlich weitergehen, laufen am Rand weich aus */
+.tools.fr,.exhead .seg.fr{-webkit-mask:linear-gradient(90deg,#000 calc(100% - 36px),transparent);mask:linear-gradient(90deg,#000 calc(100% - 36px),transparent)}
+.tools.fl,.exhead .seg.fl{-webkit-mask:linear-gradient(90deg,transparent,#000 36px);mask:linear-gradient(90deg,transparent,#000 36px)}
+.tools.fl.fr,.exhead .seg.fl.fr{-webkit-mask:linear-gradient(90deg,transparent,#000 36px calc(100% - 36px),transparent);mask:linear-gradient(90deg,transparent,#000 36px calc(100% - 36px),transparent)}
+.gcard h3{overflow-wrap:anywhere}
+.gcard .gb{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px 12px;padding:12px 14px 14px}
+.gcard .gb h3{grid-column:1/-1;font-size:17px;font-weight:650}
+.gcard .gb>.small{grid-column:1}
+.gcard .gb>.b{grid-column:2;grid-row:2}
+.gcard .gb>.b~.b{grid-column:1/-1;grid-row:auto;justify-self:stretch}
+.edhead{flex-wrap:wrap;gap:2px 14px}
+.fontbar:has(#fform:not([hidden]))>.pick,.fontbar:has(#fform:not([hidden]))>label{display:none}
+@media(max-width:600px){#tabw{-webkit-mask:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}}
+/* Bearbeiten-Leiste: Werkzeuge in einer Zeile */
+#edbar #edtools{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;max-width:100%;padding:1px}
+#edtools::-webkit-scrollbar{display:none}
+#edtools button{flex:none;white-space:nowrap;min-height:38px;padding:0 8px;font-size:14px}
+#edbar #edtools{gap:3px}
+#edtools.fr{-webkit-mask:linear-gradient(90deg,#000 calc(100% - 36px),transparent);mask:linear-gradient(90deg,#000 calc(100% - 36px),transparent)}
+#edtools.fl{-webkit-mask:linear-gradient(90deg,transparent,#000 36px);mask:linear-gradient(90deg,transparent,#000 36px)}
+#edtools.fl.fr{-webkit-mask:linear-gradient(90deg,transparent,#000 36px calc(100% - 36px),transparent);mask:linear-gradient(90deg,transparent,#000 36px calc(100% - 36px),transparent)}
+/* Schriften teilen */
+.galh{font-size:26px}
+.galh.hwon .hwc{margin:2px 0 0}
+/* schmale Bildschirme */
+@media(max-width:760px){.gear span{display:none}.gear{padding:0 11px}.fontbar>label{display:none}}
+@media(max-width:600px){.appbar{flex-wrap:wrap}.brand h1{font-size:19px}#font-pick{max-width:none;flex:1}.fontbar{flex:1 1 100%}}
+@media(prefers-reduced-motion:reduce){.tabi.sw,.pop,[aria-selected=true]>.pck{animation:none!important}}
 </style>
 </head>
 <body>
 <header class="appbar">
-  <div class="brand"><span class="logo" aria-hidden="true">Aa</span><h1>Meine Handschrift</h1></div>
+  <div class="brand"><h1 class="hw" data-lw="1.9" data-hw="Meine Handschrift" data-em="38" data-c="tinte">Meine Handschrift</h1></div>
   <div class="fontbar">
     <label for="font" class="small">Schrift</label>
     <select id="font"></select>
-    <button class="b" id="fnew">Neu</button>
-    <button class="b" id="fren">Umbenennen</button>
-    <button class="b warn" id="fdel">Löschen</button>
+    <div class="pfoot" id="fontfoot"><button class="b" id="fnew">＋ Neue Schrift</button><button class="b" id="fren">Umbenennen</button><button class="b" id="fup">Datei laden …</button><button class="b warn" id="fdel">Löschen</button></div>
     <form id="fform" hidden><input id="fname" maxlength="30" aria-label="Name der Schrift" placeholder="z. B. Schnell geschrieben"><button class="b p">OK</button><button class="b" type="button" id="fcancel">Abbrechen</button></form>
+    <button class="b gear" id="setgo" aria-label="Einstellungen" title="Einstellungen"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.2h3.4l.5 2.4c.6.2 1.2.5 1.7.9l2.3-.8 1.7 2.9-1.8 1.6a6.6 6.6 0 0 1 0 2l1.8 1.6-1.7 2.9-2.3-.8c-.5.4-1.1.7-1.7.9l-.5 2.4h-3.4l-.5-2.4a6.4 6.4 0 0 1-1.7-.9l-2.3.8-1.7-2.9 1.8-1.6a6.6 6.6 0 0 1 0-2L4.1 8.6l1.7-2.9 2.3.8c.5-.4 1.1-.7 1.7-.9z"/><circle cx="12" cy="12" r="2.6"/></svg><span>Einstellungen</span></button>
   </div>
 </header>
 <nav class="tabs" role="tablist"><div id="tabw">
@@ -443,7 +623,7 @@ body.editing[data-tool=pen] #pages canvas{cursor:crosshair}body.editing[data-too
     <div class="row" style="margin:0 0 10px"><button class="b" id="exopen">Schriftprobe aus GoodNotes auslesen</button></div>
     <div class="small"><span id="progt"></span></div>
     <div class="prog"><div id="progb"></div></div>
-    <details class="card chk" id="chk"><summary>Schrift-Check <span class="small" id="chksum"></span></summary>
+    <details class="card fchk" id="chk"><summary>Schrift-Check <span class="small" id="chksum"></span></summary>
       <div class="chkb">
         <p class="small">Je mehr Varianten ein Zeichen hat, desto natürlicher wirkt die Schrift. Tipp auf ein Zeichen, um es gleich hier zu schreiben.</p>
         <p class="small" id="chkok" hidden><b>Alles da!</b> Mit dem Übungsblatt bekommst du trotzdem mehr Varianten der häufigsten Buchstaben – das macht die Schrift noch abwechslungsreicher.</p>
@@ -454,34 +634,27 @@ body.editing[data-tool=pen] #pages canvas{cursor:crosshair}body.editing[data-too
         <div class="row" style="margin:0"><button class="b p" id="chkpdf">Übungsblatt (PDF)</button><button class="b" id="chkex">Übungsblatt auslesen …</button></div>
       </div></details>
     <div id="grid"></div>
-    <details>
-      <summary>Sicherung und Speicherort</summary>
-      <p class="small" id="sync">Deine Schrift wird nur auf diesem Gerät gespeichert. Mach ab und zu eine Sicherung, damit sie nicht verloren geht.</p>
-      <div class="row">
-        <button class="b" id="bak">Sicherung speichern (.json)</button>
-        <button class="b" id="load">Sicherung laden</button>
-        <input type="file" id="file" accept=".json,application/json" hidden>
-      </div>
-    </details>
   </div>
 </section>
 
 <section id="text" class="compose" hidden>
   <div class="editor">
     <div class="docbar"><label for="doc" class="small">Dokument</label><select id="doc"></select>
-      <button class="b" id="docnew">＋ Neu</button><button class="b" id="doctpl">▤ Vorlage</button><button class="b" id="docpaste" title="Text aus der Zwischenablage als neues Dokument">📋 Einfügen</button><button class="b" id="docren">Umbenennen</button><button class="b warn" id="docdel">Löschen</button></div>
+      <button class="b" id="docplus" aria-haspopup="menu" aria-expanded="false">＋ Neu</button>
+      <div class="pfoot" id="docfoot"><button class="b" id="docren">Umbenennen</button><button class="b warn" id="docdel">Löschen</button></div>
+      <div class="pop pmenu" id="docmenu" role="menu" hidden><button role="menuitem" id="docnew"><b>Leeres Dokument</b><span>mit leerem Blatt anfangen</span></button><button role="menuitem" id="doctpl"><b>Aus einer Vorlage …</b><span>Lernzettel, Vokabeln, Protokoll und mehr</span></button><button role="menuitem" id="docpaste"><b>Aus der Zwischenablage</b><span>z. B. eine Antwort aus ChatGPT</span></button></div></div>
     <form id="docform" class="docbar" hidden><input id="docname" maxlength="40" aria-label="Name des Dokuments" placeholder="z. B. Deutsch: Macbeth"><button class="b p">OK</button><button class="b" type="button" id="doccancel">Abbrechen</button></form>
-    <div class="edhead"><h2>Dein Text</h2><span class="small" id="tnote"></span></div>
+    <div class="edhead"><h2 class="hw" data-hw="Dein Text" data-em="36">Dein Text</h2><span class="small" id="tnote"></span></div>
     <div class="tools" id="tools" aria-label="Formatieren">
       <button data-md="h1">Überschrift</button><button data-md="h2">Unterüberschrift</button><button data-md="li">Aufzählung</button><button data-md="ol">Nummeriert</button><button data-md="b"><b>Fett</b></button><button data-md="hl"><mark>Markieren</mark></button><button data-md="u"><u>Unterstreichen</u></button><button data-md="s"><s>Durchstreichen</s></button><button data-md="ci">Einkreisen</button><button data-md="col" style="color:#c62828">Rot</button><button data-md="m">Formel</button><button data-md="box">Kasten</button><button data-md="tbl">Tabelle</button><button data-md="mm">Mindmap</button><button data-md="card">Lernkarte</button><button data-md="pb">Neue Seite</button>
     </div>
     <textarea id="ta" aria-label="Text, der in Handschrift umgewandelt wird" placeholder="Schreib oder füg hier deinen Text ein. Er erscheint rechts in deiner Handschrift."></textarea>
     <div class="row">
-      <button class="b p" id="aiopen">Prompt für ChatGPT &amp; Co.</button>
+      <button class="b" id="aiopen">Prompt für ChatGPT &amp; Co.</button>
       <button class="b" id="setopen">Schrift und Seite anpassen</button>
     </div>
+    <details class="md fmt"><summary>Formatieren mit Zeichen: Überschrift, fett, Formeln, Tabellen …</summary>
     <p class="md">Tipp: Markier Text und tipp oben auf eine Formatierung. Oder tipp direkt: <code># Überschrift</code> · <code>- Punkt</code> · <code>1. Punkt</code> · <code>**fett**</code> · <code>==markiert==</code> · <code>__unterstrichen__</code> · <code>~~durchgestrichen~~</code> · <code>((eingekreist))</code> · <code>[rot]farbig[/]</code> · <code>-&gt;</code> Pfeil · <code>---</code> neue Seite</p>
-    <details class="md" style="margin-top:4px"><summary style="min-height:32px">Mehr: Formeln, Kästen, Tabellen, Mindmaps, Lernkarten</summary>
       <p style="margin:4px 0">Formel: <code>$a^2 + b^2 = c^2$</code>, Bruch <code>$3/4$</code> oder <code>$(a+b)/2$</code>, Wurzel <code>$sqrt(16)$</code>, tief <code>$x_1$</code>, Zeichen <code>*</code> → ·, <code>&lt;=</code> → ≤, <code>!=</code> → ≠, <code>pi</code> → π.<br>
       Kasten: Zeilen mit <code>&gt; </code> beginnen. Tabelle: <code>| Spalte | Spalte |</code> je Zeile.<br>
       Mindmap: <code>[mindmap]</code>, dann das Thema, darunter <code>- Ast</code> und eingerückt <code>  - Unterpunkt</code>, zum Schluss <code>[/mindmap]</code>.<br>
@@ -506,11 +679,11 @@ body.editing[data-tool=pen] #pages canvas{cursor:crosshair}body.editing[data-too
     </div>
     </div>
     <section class="excard" aria-label="Exportieren und teilen">
-      <div class="exhead"><span>Wohin damit?</span><div class="seg" id="exapp" role="tablist"><button data-a="gn" role="tab">GoodNotes</button><button data-a="on" role="tab">OneNote</button><button data-a="sn" role="tab">Samsung Notes &amp; Co.</button><button data-a="mehr" role="tab">Weitere Formate</button></div></div>
+      <div class="exhead"><span>Wohin damit?</span><div class="seg" id="exapp" role="tablist"><button data-a="gn" role="tab">GoodNotes</button><button data-a="on" role="tab">OneNote</button><button data-a="sn" role="tab">Samsung Notes &amp; Co.</button><button data-a="mehr" role="tab">Weitere</button></div></div>
       <div class="exrow" data-a="gn">
-        <button class="b" id="pdf">PDF (neues Dokument)</button>
-        <button class="b" id="gnb">GoodNotes-Datei · echte Tinte</button>
-        <button class="b" id="gncont">In vorhandene GoodNotes-Datei weiterschreiben …</button>
+        <button class="b" id="pdf">PDF</button>
+        <button class="b" id="gnb">GoodNotes-Datei (echte Tinte)</button>
+        <button class="b" id="gncont">In Datei weiterschreiben …</button>
         <button class="b" id="gnread">Handschrift → Text …</button>
         <p class="small">„GoodNotes-Datei“ macht deine Schrift zu echter Tinte, die du radieren und verschieben kannst. Mit „weiterschreiben“ kommt der Text unter das, was schon auf einer Seite steht.</p></div>
       <div class="exrow" data-a="on" hidden>
@@ -528,13 +701,12 @@ body.editing[data-tool=pen] #pages canvas{cursor:crosshair}body.editing[data-too
         <button class="b" id="plotb">Plotter &amp; Cricut</button>
         <button class="b" id="anib">Animiertes SVG</button>
         <button class="b" id="ttfb">Meine Schrift als .ttf</button>
-        <button class="b lockx" id="relock" hidden>Gerät wieder sperren</button>
-        <button class="b lockx" id="lockdown" hidden>Lockdown (ohne Passwortfeld)</button></div>
+</div>
     </section>
     <div class="small" id="pstat" aria-live="polite" style="margin:0 0 10px"></div>
     <div id="missw" hidden><div class="small">Diese Zeichen fehlen noch (tippen zum Schreiben):</div><div class="miss" id="miss"></div></div>
-    <div class="zoom" role="group" aria-label="Vorschau zoomen"><button class="b" id="zout" aria-label="Verkleinern">−</button><button class="b" id="zval" title="Auf 100 % zurück">100 %</button><button class="b" id="zin" aria-label="Vergrößern">+</button></div>
     <div id="pagesw"><div class="pages" id="pages"></div></div>
+    <div class="zoom" role="group" aria-label="Vorschau zoomen"><button class="b" id="zout" aria-label="Verkleinern">−</button><button class="b" id="zval" title="Auf 100 % zurück">100 %</button><button class="b" id="zin" aria-label="Vergrößern">+</button></div>
     <p class="small">Tipp: Tippe auf ein Wort in der Vorschau, um es anders zu mischen oder von Hand neu zu schreiben. Mit „✎ Bearbeiten“ verschiebst oder radierst du Wörter, schreibst mit dem Stift direkt auf die Seite oder setzt Text frei irgendwohin. Alles davon kommt mit in PDF, GoodNotes-Datei und Bilder.</p>
   </div>
 </section>
@@ -554,7 +726,7 @@ body.editing[data-tool=pen] #pages canvas{cursor:crosshair}body.editing[data-too
 </section>
 
 <section id="gal" hidden>
-  <h2 style="font-size:26px">Schriften teilen</h2>
+  <h2 class="hw galh" data-hw="Schriften teilen" data-em="44">Schriften teilen</h2>
   <p class="small" style="font-size:15px;max-width:70ch;margin:6px 0 0">Hier liegen Handschriften, die geteilt wurden. Mit „Übernehmen“ landet eine Schrift in deiner Liste oben, ohne dass du etwas schreiben musst. Alles, was hier liegt, kann jeder mit dem Link sehen.</p>
   <div class="row"><button class="b p" id="shareopen">Meine Schrift teilen</button><button class="b" id="galre">Aktualisieren</button></div>
   <div class="panel" id="sharep" hidden>
@@ -569,7 +741,7 @@ body.editing[data-tool=pen] #pages canvas{cursor:crosshair}body.editing[data-too
 </main>
 <div id="scrim" hidden></div>
 <aside id="drawer" class="drawer" hidden aria-label="Anpassen">
-  <div class="dhead"><h2>Anpassen</h2><button class="b p" id="dclose">Fertig</button></div>
+  <div class="dhead"><h2 class="hw" data-hw="Anpassen" data-em="40">Anpassen</h2><button class="b p" id="dclose">Fertig</button></div>
   <p class="small" style="margin:0 0 10px">Änderungen siehst du sofort in der Vorschau rechts.</p>
     <section class="card presets"><h3>Schnellwahl</h3><p class="small">Ein Tipp stellt mehrere Regler passend ein. Danach kannst du unten alles feinjustieren.</p>
       <div class="pgrid" id="presets">
@@ -633,6 +805,31 @@ body.editing[data-tool=pen] #pages canvas{cursor:crosshair}body.editing[data-too
   <div class="row"><button class="b p" id="expick">GoodNotes-Datei wählen</button><button class="b" id="excopy">Text kopieren</button><span class="grow"></span><button class="b" id="exclose">Schließen</button></div>
   <input type="file" id="exfile" hidden>
   <div id="exres" aria-live="polite"></div>
+</div>
+<div id="setsheet" class="modal setm" hidden role="dialog" aria-label="Einstellungen">
+  <div class="mhead"><h2 class="hw" data-hw="Einstellungen" data-em="40">Einstellungen</h2><button class="b p" id="setclose">Fertig</button></div>
+  <section class="sgrp"><h3>Darstellung</h3>
+    <div class="srow"><span>Farben<small>„Automatisch“ folgt dem Hell- oder Dunkelmodus des iPads</small></span><div class="seg" id="thseg"><button data-th="auto">Automatisch</button><button data-th="light">Hell</button><button data-th="dark">Dunkel</button></div></div>
+  </section>
+  <section class="sgrp"><h3>Schriften</h3>
+    <div class="srow"><span>Schrift-Datei laden<small>.json von einer Freundin, aus „Schriften teilen“ oder eine Sicherung</small></span><button class="b" id="sfup">Datei wählen …</button></div>
+    <div class="srow"><span>Ausgewählte Schrift als Datei<small id="sfname">zum Weitergeben oder für andere Apps</small></span><span class="sbtns"><button class="b" id="sfexp">.json</button><button class="b" id="sfttf">.ttf</button></span></div>
+    <div class="srow" id="sgalrow"><span>Geteilte Schriften<small>übernehmen, auf neue Versionen prüfen oder deine eigene für andere hochladen</small></span><span class="sbtns"><button class="b" id="sgal">Ansehen</button><button class="b" id="sshare">Hochladen …</button></span></div>
+  </section>
+  <section class="sgrp"><h3>Sicherung</h3>
+    <div class="srow"><span>Alles sichern<small id="sync">Schriften, Dokumente und Bearbeitungen in einer Datei. Alles liegt nur auf diesem Gerät.</small></span><button class="b" id="bak">Sicherung speichern</button></div>
+    <div class="srow"><span>Sicherung laden<small>fügt hinzu, was fehlt, und überschreibt nichts</small></span><button class="b" id="load">Datei wählen …</button></div>
+    <div class="srow"><span>Speicher<small id="sstore">wird gemessen …</small></span><button class="b" id="spersist" hidden>Vor dem Löschen schützen</button></div>
+    <input type="file" id="file" accept=".json,application/json" hidden>
+  </section>
+  <section class="sgrp lockx" id="slock" hidden><h3>Sperre</h3>
+    <div class="srow"><span>Gerät wieder sperren<small>Danach zeigt die Adresse wieder die 404-Seite mit Passwortfeld.</small></span><button class="b" id="relock">Sperren</button></div>
+    <div class="srow"><span>Lockdown<small>404-Seite ganz ohne Feld. Entsperren geht dann nur mit deiner geheimen Geste.</small></span><button class="b warn" id="lockdown">Lockdown</button></div>
+  </section>
+  <section class="sgrp"><h3>Hilfe</h3>
+    <div class="srow"><span>So funktioniert die App<small>die kurze Einführung noch einmal ansehen</small></span><button class="b" id="sintro">Einführung</button></div>
+    <div class="srow"><span>Version<small id="sver">–</small></span><button class="b" id="supd">Neu laden</button></div>
+  </section>
 </div>
 <div id="tplsheet" class="modal" hidden role="dialog" aria-label="Vorlage wählen">
   <h2>Mit einer Vorlage anfangen</h2>
@@ -1056,7 +1253,7 @@ function fontUI(){
   if(!FONTS.list.some(f=>f.id===S.font))S.font='main';
   const s=$('#font');s.textContent='';
   for(const f of FONTS.list){const o=document.createElement('option');o.value=f.id;o.textContent=f.name;s.append(o)}
-  s.value=S.font;$('#fdel').disabled=S.font==='main';
+  s.value=S.font;$('#fdel').disabled=S.font==='main';if(typeof hwTitles==='function')hwTitles();
 }
 let fmode=null,delArm=0;
 function openForm(m){fmode=m;$('#fform').hidden=false;const f=FONTS.list.find(x=>x.id===S.font);$('#fname').value=m==='ren'&&f?f.name:'';$('#fname').focus()}
@@ -1584,7 +1781,7 @@ const NEEDT=['#pdf','#gnb','#onb','#onclip','#pngs','#svgb','#plotb','#anib','#g
 function renderPreview(){
   const L=layout();lastL=L;const box=$('#pages');
   const anyG=Object.values(G()).some(e=>e.v&&e.v.length);
-  if(!anyG){box.innerHTML='<div class="empty">In dieser Schrift sind noch keine Buchstaben gespeichert. Fang bei Schritt 1 an und schreib zuerst die Kleinbuchstaben.</div>';$('#pinfo').textContent='';$('#missw').hidden=true;for(const id of NEEDT)$(id).disabled=true;syncDo();return}
+  if(!anyG){box.innerHTML='<div class="empty"><p style="margin:0 0 12px">In dieser Schrift sind noch keine Buchstaben. Schreib zuerst die Kleinbuchstaben, oder übernimm eine Schrift, die jemand geteilt hat.</p><div class="row" style="justify-content:center;margin:0"><button class="b p" data-go="learn">Buchstaben schreiben</button>'+(GAL?'<button class="b" data-go="gal">Geteilte Schriften</button>':'')+'</div></div>';$('#pinfo').textContent='';$('#missw').hidden=true;for(const id of NEEDT)$(id).disabled=true;syncDo();return}
   if(box.querySelector('.empty'))box.textContent='';
   while(box.children.length>L.pages.length){const w=box.lastChild;pgIO.unobserve(w.querySelector('canvas'));w.remove()}
   while(box.children.length<L.pages.length){const i=box.children.length,w=document.createElement('div');w.className='pgw';const lb=document.createElement('div');lb.className='pgl';const cv=document.createElement('canvas');cv.dataset.i=i;cv.setAttribute('aria-label','Seite '+(i+1));cv.addEventListener('click',hit);w.append(lb,cv);box.append(w);pgIO.observe(cv)}
@@ -1623,7 +1820,7 @@ let EDM=false,ETOOL='move',ECOL=null,EUNDO=[];
 const edSave=()=>{ls.set(edKey(),JSON.stringify(ED));edBadge()};
 const edCount=()=>Object.keys(ED.w).length+ED.ink.length+ED.tx.length;
 const edSnap=()=>{EUNDO.push(JSON.stringify(ED));if(EUNDO.length>60)EUNDO.shift();$('#edundo').disabled=false};
-function edBadge(){const n=edCount(),b=$('#edopen');if(b)b.textContent=EDM?'✎ Bearbeiten an':n?`✎ Bearbeiten (${n})`:'✎ Bearbeiten'}
+function edBadge(){const n=edCount(),b=$('#edopen');if(b)b.textContent=n?`✎ Bearbeiten (${n})`:'✎ Bearbeiten'}
 function shiftWord(pg,w,dx,dy){
   for(let i=w.f0;i<w.f1;i++){const P=pg.ink.full[i];if(P)for(let j=0;j<P.length;j+=3){P[j]+=dx;P[j+1]+=dy}}
   for(let i=w.r0;i<w.r1;i++){const r=pg.ink[i];if(r)for(let j=0;j<r.p.length;j+=2){r.p[j]+=dx;r.p[j+1]+=dy}}
@@ -1813,12 +2010,13 @@ $('#pdf').onclick=async()=>{
     await saveFile(fnBase()+'.pdf',blob,()=>{$('#pstat').textContent=EXH[h]||'PDF gespeichert. Im Teilen-Menü GoodNotes wählen oder die Datei aus „Dateien“ in GoodNotes importieren.'});
   }finally{b.disabled=false;syncDo()}
 };
-$('#bak').onclick=()=>saveFile('meine-handschrift.json',JSON.stringify({fonts:FONTS.list,glyphs:GS}),()=>toast('Sicherung gespeichert.'));
+$('#bak').onclick=()=>saveFile('Handschrift-Sicherung '+new Date().toISOString().slice(0,10)+'.json',fullBackup(),()=>toast(`Sicherung gespeichert: ${FONTS.list.length} ${FONTS.list.length===1?'Schrift':'Schriften'} und ${DOCS.list.length} ${DOCS.list.length===1?'Dokument':'Dokumente'}.`));
 $('#load').onclick=()=>$('#file').click();
 $('#file').onchange=async e=>{
   const fl=e.target.files[0];e.target.value='';if(!fl)return;
   try{const o=JSON.parse(await fl.text());let n=0;const now=Date.now();
     const imp=(fid,map)=>{const L=GS[fid]||(GS[fid]={});for(const c in map){if(clen(c)>=1&&clen(c)<=24&&map[c]&&valid(map[c].v)){L[c]={t:now,v:map[c].v.slice(0,MAXV),...(map[c].w?{w:1}:{})};queueDb(fid,c);n++}}saveLocal(fid)};
+    let nd=0;if(o&&Array.isArray(o.docs))nd=docsImport(o.docs);
     if(o&&o.glyphs&&Array.isArray(o.fonts)){for(const ft of o.fonts){if(!ft||typeof ft.id!=='string'||!/^[a-z0-9]{1,20}$/.test(ft.id))continue;if(!FONTS.list.some(x=>x.id===ft.id))FONTS.list.push({id:ft.id,name:String(ft.name||'Schrift').slice(0,30),...(ft.st&&typeof ft.st==='object'?{st:ft.st}:{})});imp(ft.id,o.glyphs[ft.id]||{})}saveFonts()}
     else if(o&&o.format==='handschrift-add'&&o.glyphs){let k=0,w=0;const L=G();
       for(const c in o.glyphs){const e=o.glyphs[c];if(!(clen(c)>=1&&clen(c)<=24&&e&&valid(e.v)))continue;const old=vars(c),js=new Set(old.map(x=>JSON.stringify(x)));
@@ -1827,7 +2025,7 @@ $('#file').onchange=async e=>{
       saveLocal(S.font);gen++;fontUI();buildGrid();select(sel);progress();sp();toast(`${k} neue Varianten und ${w} ganze Wörter hinzugefügt.`);return}
     else if(o&&o.format==='handschrift-font'&&o.glyphs){importFont(o);return}
     else imp(S.font,o||{});
-    gen++;fontUI();buildGrid();select(sel);progress();sp();toast(n+' Zeichen geladen.')}
+    gen++;fontUI();buildGrid();select(sel);progress();sp();toast(n+' Zeichen'+(nd?` und ${nd} ${nd===1?'Dokument':'Dokumente'}`:'')+' geladen.')}
   catch(err){toast('Diese Datei ist keine gültige Sicherung.')}
 };
 
@@ -2672,6 +2870,127 @@ $('#smake').onclick=()=>{
   const wsx=wsOf(curF()).trim();saveFile(file+'.json',JSON.stringify({format:'handschrift-font',version:1,name,glyphs,style:Object.fromEntries(STK.map(k=>[k,S[k]])),...(wsx?{writing:wsx}:{})}),()=>toast('Datei erstellt. Jetzt auf „Auf GitHub hochladen“ tippen.'));
 };
 
+/* ---------- Eigene Bedienelemente: Auswahllisten, Menüs, Regler ---------- */
+/* Farbe aus einer CSS-Variable (light-dark() aufgelöst) */
+function cssColor(v){let e=cssColor.e;if(!e){e=cssColor.e=document.createElement('i');e.style.display='none';document.body.append(e)}e.style.color='var('+v+')';return getComputedStyle(e).color}
+let POP=null;
+function popClose(back=true){if(!POP)return;const p=POP;POP=null;p.anchor.setAttribute('aria-expanded','false');p.el.classList.add('out');
+  setTimeout(()=>{if(POP&&POP.el===p.el)return;p.el.hidden=true;p.el.classList.remove('out')},130);
+  document.removeEventListener('pointerdown',popOut,true);document.removeEventListener('keydown',popKey,true);if(back)p.anchor.focus({preventScroll:true})}
+function popOut(e){if(POP&&!POP.el.contains(e.target)&&!POP.anchor.contains(e.target))popClose(false)}
+function popKey(e){if(!POP)return;if(e.key==='Escape'){e.preventDefault();e.stopPropagation();popClose();return}
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();const it=[...POP.el.querySelectorAll('[role=option],[role=menuitem],.pfoot button:not(:disabled)')],i=it.indexOf(document.activeElement);
+    const n=it[(i+(e.key==='ArrowDown'?1:-1)+it.length)%it.length];if(n)n.focus()}}
+function popOpen(anchor,el,o={}){
+  if(POP&&POP.el===el){popClose();return}popClose(false);
+  if(el.parentElement!==document.body)document.body.append(el);
+  el.hidden=false;el.classList.remove('out');el.style.maxHeight='';el.style.minWidth=Math.max(anchor.offsetWidth,o.min||220)+'px';
+  const r=anchor.getBoundingClientRect(),vw=innerWidth,vh=innerHeight,w=el.offsetWidth;let h=el.offsetHeight;
+  const below=vh-r.bottom-10,above=r.top-10,up=h>below&&above>below;
+  if(h>(up?above:below)){el.style.maxHeight=Math.max(160,up?above:below)+'px';h=el.offsetHeight}
+  el.style.left=Math.round(Math.max(8,Math.min(o.right?r.right-w:r.left,vw-w-8)))+'px';
+  el.style.top=Math.round(up?r.top-6-h:r.bottom+6)+'px';el.style.transformOrigin=(up?'bottom ':'top ')+(o.right?'right':'left');
+  anchor.setAttribute('aria-expanded','true');POP={el,anchor};
+  setTimeout(()=>{document.addEventListener('pointerdown',popOut,true);document.addEventListener('keydown',popKey,true)},0);
+  const f=el.querySelector('[aria-selected=true]')||el.querySelector('[role=option],[role=menuitem],button');if(f)f.focus({preventScroll:true})}
+addEventListener('resize',()=>popClose(false));
+document.addEventListener('scroll',e=>{if(POP&&!(e.target instanceof Node&&POP.el.contains(e.target)))popClose(false)},true);
+const CHEV='<svg class="chev" viewBox="0 0 12 8" aria-hidden="true"><path d="M1.6 1.9 6 6.1l4.4-4.2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+/* Ein <select> bekommt eine eigene Auswahlliste; das Original bleibt versteckt bestehen, damit aller Code weiter damit arbeitet */
+function pickSelect(sel,o={}){
+  const btn=document.createElement('button');btn.type='button';btn.className='pick';btn.id=sel.id+'-pick';btn.setAttribute('aria-haspopup','listbox');btn.setAttribute('aria-expanded','false');
+  btn.innerHTML='<span class="pkv"></span>'+CHEV;sel.after(btn);sel.classList.add('native');sel.tabIndex=-1;sel.setAttribute('aria-hidden','true');
+  const lab=document.querySelector(`label[for="${sel.id}"]`);if(lab)lab.htmlFor=btn.id;
+  const pop=document.createElement('div');pop.className='pop';pop.hidden=true;pop.innerHTML=(o.title?`<div class="ptitle">${o.title}</div>`:'')+'<div class="plist" role="listbox"></div>';
+  const list=pop.querySelector('.plist');if(o.foot)pop.append(o.foot);document.body.append(pop);
+  const upd=()=>{const op=sel.selectedOptions[0];btn.querySelector('.pkv').textContent=op?op.textContent:'';btn.disabled=sel.disabled;btn.setAttribute('aria-label',(lab?lab.textContent+': ':'')+(op?op.textContent:''))};
+  const build=()=>{list.textContent='';for(const op of sel.options){const b=document.createElement('button');b.type='button';b.setAttribute('role','option');b.setAttribute('aria-selected',String(op.selected));b.dataset.v=op.value;
+    b.innerHTML='<span class="pck" aria-hidden="true"></span><span class="pl"></span>';b.querySelector('.pl').textContent=op.textContent;if(o.extra)o.extra(b,op);list.append(b)}};
+  list.addEventListener('click',e=>{const b=e.target.closest('[role=option]');if(!b)return;popClose();if(sel.value!==b.dataset.v){sel.value=b.dataset.v;sel.dispatchEvent(new Event('change',{bubbles:true}))}});
+  btn.addEventListener('click',()=>{if(!(POP&&POP.el===pop))build();popOpen(btn,pop,{min:o.min});if(POP&&o.after)o.after(pop)});
+  if(o.foot)o.foot.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;setTimeout(()=>{if(!/Wirklich/.test(b.textContent))popClose(false)},0)});
+  new MutationObserver(upd).observe(sel,{childList:true,subtree:true,characterData:true,attributes:true});
+  const PV=Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,'value'),PI=Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,'selectedIndex');
+  Object.defineProperty(sel,'value',{configurable:true,get(){return PV.get.call(this)},set(v){PV.set.call(this,v);upd()}});
+  Object.defineProperty(sel,'selectedIndex',{configurable:true,get(){return PI.get.call(this)},set(v){PI.set.call(this,v);upd()}});
+  sel.addEventListener('change',upd);upd();return{btn,pop,upd}}
+/* Text in der eigenen Handschrift auf eine Leinwand schreiben. glyphs: andere Schrift als die aktuelle */
+function inkOn(cv,str,o={}){
+  const em=o.em||22;let ok=false;
+  if(o.glyphs){const map={};for(const c in o.glyphs){const e=o.glyphs[c];if(e&&valid(e.v))map[c]={t:0,v:e.v,...(e.w?{w:1}:{})}}GO={map,id:'p'+(o.fid||'x')};gen++}
+  try{const ws=[];let x=0,i=0,miss=0;
+    for(const wd of splitWords(parseInline(str))){if(!wd.length)continue;const w=buildWord(wd,hash(o.seed||41,++i),em,0);miss+=w.miss.length;ws.push({w,x});x+=w.width+em*.36}
+    if(!ws.length||miss)return false;
+    const out=[];for(const {w,x} of ws)for(const it of w.items)inkGlyph(out,it.v,x+it.gx,it.dy,w.em,it.s,it.r,it.wp);
+    let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(const r of out)for(let j=0;j<r.p.length;j+=2){x0=Math.min(x0,r.p[j]);x1=Math.max(x1,r.p[j]);y0=Math.min(y0,r.p[j+1]);y1=Math.max(y1,r.p[j+1])}
+    if(!(x1>x0))return false;const pd=3,W=Math.ceil(x1-x0+2*pd),H=Math.ceil(y1-y0+2*pd),d=Math.min(3,devicePixelRatio||1);
+    cv.width=Math.round(W*d);cv.height=Math.round(H*d);cv.style.width=W+'px';cv.style.height=H+'px';cv.style.setProperty('--asc',Math.round(-y0+pd)+'px');
+    const c=cv.getContext('2d');c.setTransform(d,0,0,d,0,0);c.clearRect(0,0,W,H);c.translate(pd-x0,pd-y0);c.strokeStyle=o.color||'#2944b3';c.lineCap='round';c.lineJoin='round';
+    for(const r of out){c.lineWidth=r.w*(o.lw||1);c.beginPath();c.moveTo(r.p[0],r.p[1]);for(let j=2;j<r.p.length;j+=2)c.lineTo(r.p[j],r.p[j+1]);c.stroke()}
+    ok=true}catch(e){ok=false}finally{if(o.glyphs){GO=null;gen++}}return ok}
+/* Überschriften mit data-hw stehen in deiner Handschrift, solange die Schrift alle Buchstaben kennt */
+let hwT=0;
+function hwTitles(){clearTimeout(hwT);hwT=setTimeout(()=>{const tinte=cssColor('--tinte'),ink=cssColor('--ink');
+  document.querySelectorAll('.hw[data-hw]').forEach(el=>{let cv=el.querySelector('canvas.hwc');
+    if(!cv){el.textContent='';const t=document.createElement('span');t.className='hwt';t.textContent=el.dataset.hw;cv=document.createElement('canvas');cv.className='hwc';cv.setAttribute('aria-hidden','true');el.append(t,cv)}
+    const key=[S.font,gen>>0,el.dataset.c,tinte,ink,S.slant,S.wide,S.thick,S.pen].join('|');if(el._k===key)return;el._k=key;
+    el.classList.toggle('hwon',inkOn(cv,el.dataset.hw,{em:+el.dataset.em||22,color:el.dataset.c==='tinte'?tinte:ink,seed:7,lw:+el.dataset.lw||1.75}))})},40)}
+/* Regler: Tinte bis zum Griff, Wertblase beim Ziehen, Strich beim Standardwert */
+function rngFill(r){const w=r.parentElement;if(!w||!w.classList.contains('rng'))return;const mn=+r.min||0,mx=+r.max||100,f=Math.max(0,Math.min(1,((+r.value)-mn)/((mx-mn)||1)));w.style.setProperty('--pp',f.toFixed(4));
+  const b=w.querySelector('.rbub');if(b){const out=r.id&&document.querySelector(`output[for="${r.id}"]`);b.textContent=out?out.textContent:r.value}}
+function rngAll(){document.querySelectorAll('.rng>input[type=range]').forEach(rngFill)}
+document.querySelectorAll('input[type=range]').forEach(r=>{const w=document.createElement('span');w.className='rng'+(r.style.width?' inl':'');if(r.style.width){w.style.width=r.style.width;r.style.width='100%'}
+  r.before(w);w.append(r);const b=document.createElement('span');b.className='rbub';b.setAttribute('aria-hidden','true');w.append(b);
+  const k=r.dataset.k;if(k&&typeof DEF[k]==='number'){const mn=+r.min,mx=+r.max;w.dataset.def='';w.style.setProperty('--dp',((DEF[k]-mn)/((mx-mn)||1)).toFixed(4))}
+  const on=()=>{w.classList.add('drag');rngFill(r)},off=()=>w.classList.remove('drag');
+  r.addEventListener('pointerdown',on);r.addEventListener('pointerup',off);r.addEventListener('pointercancel',off);r.addEventListener('blur',off);r.addEventListener('change',off);rngFill(r)});
+document.addEventListener('input',e=>{if(e.target.matches&&e.target.matches('input[type=range]'))requestAnimationFrame(()=>rngFill(e.target))},true);
+function scrollFade(el){const f=()=>{el.classList.toggle('fl',el.scrollLeft>2);el.classList.toggle('fr',el.scrollLeft+el.clientWidth<el.scrollWidth-2)};el.addEventListener('scroll',f,{passive:true});new ResizeObserver(f).observe(el);f()}
+document.querySelectorAll('.tools,.exhead .seg,#edtools').forEach(scrollFade);
+/* Schrift- und Dokumentauswahl */
+const FPICK=pickSelect($('#font'),{title:'Schrift',foot:$('#fontfoot'),min:280,extra:(b,op)=>{const cv=document.createElement('canvas');cv.className='pfont';cv.setAttribute('aria-hidden','true');b.append(cv);
+  requestAnimationFrame(()=>{if(!inkOn(cv,op.textContent.slice(0,30),{glyphs:GS[op.value]||{},fid:op.value,em:24,lw:1.3,color:cssColor('--tinte'),seed:3}))cv.remove();else b.classList.add('hasf')})}});
+const relT=t=>{if(!t)return'';const m=Math.round((Date.now()-t)/6e4);return m<1?'gerade eben':m<60?`vor ${m} Min.`:m<1440?`vor ${Math.round(m/60)} Std.`:m<2880?'gestern':new Date(t).toLocaleDateString('de-DE',{day:'numeric',month:'short'})};
+const DPICK=pickSelect($('#doc'),{title:'Dokumente',foot:$('#docfoot'),min:300,extra:(b,op)=>{const d=DOCS.list.find(x=>x.id===op.value);const t=document.createElement('span');t.className='pmeta';t.textContent=relT(d&&d.t);b.append(t)}});
+$('#pages').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)tab(b.dataset.go)});
+$('#docplus').onclick=()=>popOpen($('#docplus'),$('#docmenu'),{min:280});
+pickSelect($('#gncpg'),{min:220});
+$('#docmenu').addEventListener('click',e=>{if(e.target.closest('button'))popClose(false)});
+$('#fup').onclick=()=>$('#file').click();
+/* ---------- Einstellungen ---------- */
+const KTH='hw.theme.v1';
+function thUI(){const t=document.documentElement.dataset.theme||'auto';$('#thseg').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.th===t)));
+  const m=document.querySelector('meta[name=theme-color]');if(m)m.content=cssColor('--bg2')}
+$('#thseg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const t=b.dataset.th;if(t==='auto'){delete document.documentElement.dataset.theme;ls.del(KTH)}else{document.documentElement.dataset.theme=t;ls.set(KTH,t)}thUI();hwTitles()});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{thUI();hwTitles()});
+function lsBytes(){let b=0;try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);b+=(k.length+(localStorage.getItem(k)||'').length)*2}}catch(e){}return b}
+async function setUI(){thUI();const f=curF();$('#sfname').textContent=`„${f?f.name:'Meine Schrift'}“, zum Weitergeben oder für andere Apps`;$('#sgalrow').hidden=!GAL;
+  const mb=lsBytes()/1048576;$('#sstore').textContent=`${mb.toFixed(1).replace('.',',')} MB belegt. Safari erlaubt etwa 5 MB, mach bei vielen Schriften ab und zu eine Sicherung.`;
+  try{if(navigator.storage&&navigator.storage.persisted){const ps=await navigator.storage.persisted();$('#spersist').hidden=ps;if(ps)$('#sstore').textContent+=' Vor dem automatischen Löschen geschützt.'}}catch(e){}
+  try{const t=await (await fetch('sw.js',{cache:'no-store'})).text(),v=(t.match(/handschrift-v(\d+)/)||[])[1];if(v)$('#sver').textContent='Version '+v+' · holt beim Neuladen die neueste Version'}catch(e){$('#sver').textContent='offline'}}
+$('#setgo').onclick=()=>{setUI();overlay('setsheet',true);hwTitles()};
+$('#setclose').onclick=()=>overlay('setsheet',false);
+$('#sfup').onclick=()=>$('#file').click();
+$('#sfttf').onclick=()=>$('#ttfb').click();
+$('#sfexp').onclick=()=>{if(!anyIn(S.font)){toast('Die ausgewählte Schrift ist noch leer.');return}const f=curF(),name=(f&&f.name)||'Meine Schrift',glyphs={};
+  for(const c in G())if(vars(c).length)glyphs[c]={v:vars(c),...(G()[c].w?{w:1}:{})};const wsx=wsOf(f).trim();
+  saveFile(name.replace(/[\\/:*?"<>|]+/g,'').trim()+'.json',JSON.stringify({format:'handschrift-font',version:1,name,glyphs,style:Object.fromEntries(STK.map(k=>[k,S[k]])),...(wsx?{writing:wsx}:{})}),()=>toast('Schrift-Datei gespeichert.'))};
+$('#sgal').onclick=()=>{overlay('setsheet',false);tab('gal')};
+$('#sshare').onclick=()=>{overlay('setsheet',false);tab('gal');if($('#sharep').hidden)$('#shareopen').click();$('#sharep').scrollIntoView({block:'center',behavior:'smooth'})};
+$('#sintro').onclick=()=>{overlay('setsheet',false);introOpen()};
+$('#supd').onclick=()=>location.reload();
+$('#spersist').onclick=async()=>{try{const ok=await navigator.storage.persist();toast(ok?'Geschützt: Safari löscht deine Daten nicht mehr automatisch.':'Safari hat das abgelehnt. Füg die App zum Home-Bildschirm hinzu und versuch es dort noch einmal.');setUI()}catch(e){toast('Geht auf diesem Gerät nicht.')}};
+/* Vollständige Sicherung: Schriften, Dokumente, Bearbeitungen */
+function fullBackup(){docStore();docSave();
+  const docs=DOCS.list.map(d=>({id:d.id,name:d.name||'',t:d.t||0,...(d.pg?{pg:d.pg}:{}),text:ls.get(docKey(d.id))??'',edits:ls.get(edKey(d.id))||null}));
+  return JSON.stringify({format:'handschrift-backup',version:2,saved:new Date().toISOString(),fonts:FONTS.list,glyphs:GS,docs})}
+function docsImport(arr){let n=0;docStore();const have=new Set(DOCS.list.map(x=>x.id===DOCS.cur?text:ls.get(docKey(x.id))??''));
+  for(const d of arr){if(!d||typeof d.id!=='string'||!/^d[0-9a-z]{0,24}$/.test(d.id)||typeof d.text!=='string')continue;
+    const ex=DOCS.list.find(x=>x.id===d.id);if(have.has(d.text))continue;have.add(d.text);
+    const id=ex?'d'+Date.now().toString(36)+n+Math.floor(Math.random()*1e4).toString(36):d.id;n++;
+    DOCS.list.push({id,name:String(d.name||'').slice(0,40),t:+d.t||Date.now(),...(d.pg&&typeof d.pg==='object'?{pg:d.pg}:{})});ls.set(docKey(id),d.text);if(typeof d.edits==='string')ls.set(edKey(id),d.edits)}
+  if(n){docSave();docUI()}return n}
+
 /* ---------- Vorlagen ---------- */
 const TPL=[
  ['Lernzettel','Das Wichtigste, Merksatz, Begriffe','Lernzettel: Thema',`# Lernzettel: Thema
@@ -2767,7 +3086,7 @@ $('#tplg').onclick=e=>{const b=e.target.closest('button');if(!b)return;const t=T
 const INTRO=[
  ['✍️','Deine Schrift','Schreib jedes Zeichen ein paar Mal mit dem Apple Pencil – oder übernimm eine Schrift, die jemand geteilt hat. Je mehr Varianten, desto echter wirkt es.'],
  ['📄','Dein Text','Tipp oder füg Text ein. Er kommt auch direkt aus ChatGPT: dort auf Teilen tippen und diese App wählen. Für den Anfang helfen die Vorlagen.'],
- ['🪄','Anpassen','Unter „Anpassen“ stellst du Größe, Neigung und Verbindungen ein. In der Vorschau kannst du mit „Bearbeiten“ Wörter verschieben, löschen und dazuzeichnen.'],
+ ['🪄','Anpassen','Unter „Anpassen“ stellst du Größe, Neigung und Verbindungen ein. Mit „Bearbeiten“ verschiebst und löschst du Wörter direkt auf der Seite. Hell oder dunkel, Sicherung und Schrift-Dateien findest du oben unter „Einstellungen“.'],
  ['📤','Weitergeben','Unten wählst du GoodNotes, OneNote, Notability, Samsung Notes oder PDF. Bei GoodNotes kannst du auch auf einer Seite weiterschreiben, die du schon hast.']];
 let IST=0;
 function introShow(i){IST=Math.max(0,Math.min(INTRO.length-1,i));$('#isteps').querySelectorAll('.istep').forEach((d,j)=>d.classList.toggle('on',j===IST));$('#idots').querySelectorAll('i').forEach((d,j)=>d.classList.toggle('on',j===IST));
@@ -2860,8 +3179,8 @@ function mdApply(k){
 }
 $('#tools').addEventListener('pointerdown',e=>{if(e.target.closest('button'))e.preventDefault()});
 $('#tools').addEventListener('click',e=>{const b=e.target.closest('button');if(b)mdApply(b.dataset.md)});
-const OVL=['drawer','aisheet','exsheet','gncsheet','gnrsheet','lnsheet','tplsheet','intro'];
-function overlay(id,on){$('#'+id).hidden=!on;$('#scrim').hidden=!OVL.some(k=>$('#'+k).hidden===false);document.body.classList.toggle('drawer-only',!$('#drawer').hidden&&OVL.every(k=>k==='drawer'||$('#'+k).hidden))}
+const OVL=['drawer','aisheet','exsheet','gncsheet','gnrsheet','lnsheet','tplsheet','intro','setsheet'];
+function overlay(id,on){if(typeof popClose==='function')popClose(false);$('#'+id).hidden=!on;if(on&&typeof hwTitles==='function')hwTitles();$('#scrim').hidden=!OVL.some(k=>$('#'+k).hidden===false);document.body.classList.toggle('drawer-only',!$('#drawer').hidden&&OVL.every(k=>k==='drawer'||$('#'+k).hidden))}
 $('#setopen').onclick=$('#setopen2').onclick=()=>overlay('drawer',true);
 $('#dclose').onclick=()=>overlay('drawer',false);
 $('#aiopen').onclick=()=>{aiRefresh();overlay('aisheet',true)};
@@ -2924,6 +3243,7 @@ function syncSet(){
   document.querySelectorAll('input[type=range][data-k]').forEach(r=>{r.value=S[r.dataset.k];if(r._out)r._out()});if(typeof presetSync==='function')presetSync();
   document.querySelectorAll('.connx').forEach(e=>e.classList.toggle('dim',S.conn==='aus'));
   $('#inks').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===S.ink?'true':'false'));
+  if(typeof rngAll==='function')requestAnimationFrame(rngAll);
 }
 const STK=['size','gap','wsp','wide','slant','thick','messy','lift'];
 const curF=()=>FONTS.list.find(x=>x.id===S.font);
@@ -2943,7 +3263,7 @@ function tab(t){
   if(t==='gal'&&!GAL)t='learn';
   const prev=ls.get(KTAB);
   for(const k of ['learn','text','gal','ws']){$('#'+k).hidden=t!==k;$('#t-'+k).setAttribute('aria-selected',t===k)}
-  $('#sheet').hidden=true;moveInd();
+  $('#sheet').hidden=true;moveInd();if(prev!==t){const i=$('#tabi');i.classList.remove('sw');void i.offsetWidth;i.classList.add('sw')}
   if(prev!==t&&scrollY>200)scrollTo({top:0,behavior:'smooth'});
   ls.set(KTAB,t);if(t==='text'){wordMode=false;renderPreview()}else if(t==='learn'){renderHead();requestAnimationFrame(()=>{redrawPad();renderVars();cellEl.forEach((b,k)=>updateCell(k))});sp()}else if(t==='ws')requestAnimationFrame(wsPaintAll);else loadGallery();
 }
