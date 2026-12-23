@@ -190,6 +190,7 @@ body.edm .pgl .play{display:none}
 .pwl{display:flex;gap:8px;min-width:0}.pwl input{flex:1;min-width:0;margin:0}.pwl .b{flex:none}.shh{margin:8px 0 0;font-size:14px;max-width:62ch}.shh:empty{display:none}
 .modal.pwm{width:min(460px,calc(100vw - 24px));top:max(34%,190px)}@media(max-width:560px){.shf{grid-template-columns:minmax(0,1fr);gap:6px}.shf label{margin-top:6px}.shf .pwl{flex-wrap:wrap}.shf .pwl input{flex:1 1 100%}#welcome{flex-wrap:wrap}#welcome .grow{flex:1 1 100%}}.pwm #pwt{font-size:15px;margin:6px 0 14px}.pwm .pwl input{font-size:17px;min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}.pwm .pwerr{color:light-dark(#b3261e,#ff9b8f);margin:8px 0 0;min-height:1.4em}
 @keyframes pwno{20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}.pwno{animation:pwno .3s}@media(prefers-reduced-motion:reduce){.pwno{animation:none}}
+html.boot main{opacity:0}main{transition:opacity .15s}.lost{max-width:520px;margin:24px auto;padding:20px}.lost p{color:var(--mute);margin:8px 0 14px}
 .steps{margin:8px 0 0;padding-left:1.2em;color:var(--mute);font-size:15px}
 .welcome{background:var(--panel);border-radius:14px;padding:14px 16px;margin-bottom:16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
 .pages canvas{width:100%;border-radius:6px;box-shadow:0 1px 2px rgba(0,0,0,.08),0 12px 30px -14px rgba(40,40,20,.4);cursor:pointer;background:var(--paper)}
@@ -965,7 +966,48 @@ const FORMATS={a4:{w:593,h:842},a4q:{w:842,h:593},a5:{w:420,h:595},a6q:{w:420,h:
 const DEF={paper:'liniert',bg:'creme',size:1.1,messy:.5,vary:.6,gap:.09,thick:.9,ink:'#1f3a93',step:1,seed:1,format:'a4',ls:'eng',rand:'aus',hyph:'an',fatigue:.4,font:'main',norm:'an',punct:'an',slant:0,wide:1,wsp:.34,lift:.8,morph:'an',pen:'druck',oops:'aus',shade:'an',own:'an',tempo:.35,shapev:.5,conn:'aus',connp:.6,conns:'bogen',connw:.85,calm:.6,hcol:'',lines:'gerade'};
 const INKS=[['#1f3a93','Blau'],['#1b1b1f','Schwarz'],['#4a4f58','Graphit'],['#0d6b5f','Petrol'],['#a3242f','Rot']];
 const SAMPLE='# Mein Wochenende\n\nLiebe Lena,\n\ndanke für deinen Brief! Die letzten Wochen waren ziemlich voll:\n- Schule und **viele** Tests\n- Training am Dienstag\n- Omas 80. Geburtstag\n\nWir haben Kuchen gebacken und bis spät abends gefeiert. ==Wann kommst du uns besuchen?==\n\nViele Grüße';
-const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v);return true}catch(e){return false}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+/* ---------- Speicher ----------
+   Kleine Einstellungen liegen im localStorage. Schriften, Dokumente und Bearbeitungen liegen in IndexedDB, dort gibt es kein 5-MB-Limit.
+   Beim Start kommt alles in den Arbeitsspeicher (ST.m): gelesen wird sofort daraus, geschrieben wird im Hintergrund.
+   Kann der Browser kein IndexedDB, bleibt alles wie früher im localStorage. */
+const BIGK=/^hw\.(glyphs\.v1|text\.v1|doc\.|edits\.|rr\.)/,KIDB='hw.idb.v1';
+const ST={m:new Map(),db:null,on:false,ready:false,q:new Map(),busy:null,bc:null,warned:0,
+  open(){return new Promise((ok,no)=>{let late=false;const tm=setTimeout(()=>{late=true;no(new Error('timeout'))},4000),end=(f,x)=>{clearTimeout(tm);f(x)};let r;
+    try{r=indexedDB.open('handschrift',1)}catch(e){end(no,e);return}
+    r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onerror=()=>end(no,r.error);
+    r.onsuccess=()=>{const d=r.result;if(late){d.close();return}d.onversionchange=()=>d.close();d.onclose=()=>{if(ST.db===d)ST.db=null};end(ok,d)}})},
+  all(){return new Promise((ok,no)=>{const t=this.db.transaction('kv'),o=t.objectStore('kv'),k=o.getAllKeys(),v=o.getAll();t.oncomplete=()=>ok(new Map(k.result.map((x,i)=>[x,v.result[i]])));t.onerror=t.onabort=()=>no(t.error||new Error('read'))})},
+  write(map,opt){return new Promise((ok,no)=>{const t=this.db.transaction('kv','readwrite',opt),o=t.objectStore('kv');for(const[k,v]of map)v===null?o.delete(k):o.put(v,k);t.oncomplete=()=>ok();t.onerror=t.onabort=()=>no(t.error||new Error('write'));if(t.commit)t.commit()})},
+  put(k,v){v===null?this.m.delete(k):this.m.set(k,v);this.q.set(k,v);if(this.bc)this.bc.postMessage([k,v]);this.flush()},
+  /* immer nur eine Schreibrunde zugleich, was währenddessen dazukommt, geht gesammelt in die nächste */
+  flush(){return this.busy||(this.busy=(async()=>{try{while(this.q.size){const q=this.q;this.q=new Map();
+      try{try{if(!this.db)this.db=await this.open();await this.write(q)}
+        /* iPadOS trennt die Verbindung manchmal, wenn die App im Hintergrund war: neu verbinden und noch einmal */
+        catch(e){if(e&&e.name==='QuotaExceededError')throw e;try{this.db&&this.db.close()}catch(x){}this.db=null;this.db=await this.open();await this.write(q)}}
+      catch(e){for(const[k,v]of q)if(!this.q.has(k))this.q.set(k,v);this.fail(e);return}}}finally{this.busy=null}})())},
+  fail(e){setTimeout(()=>this.flush(),5000);if(Date.now()-this.warned<60000)return;this.warned=Date.now();
+    toast(e&&e.name==='QuotaExceededError'?'Der Speicher auf diesem Gerät ist voll. Mach Platz und lass die App so lange offen.':'Speichern klappt gerade nicht, ich versuche es weiter. Lass die App offen oder sichere alles unter „Einstellungen“.')},
+  async idle(){for(let i=0;i<3&&(this.busy||this.q.size);i++)await this.flush()},
+  /* derselbe Platz ist in beiden Speichern belegt: bei Schriften je Zeichen der neuere Stand, bei Texten der aus dem localStorage, der ist jünger */
+  join(k,a,b){if(b===undefined||a===b)return a;
+    if(k.startsWith('hw.glyphs')){let x,y;try{x=JSON.parse(a)}catch(e){return b}try{y=JSON.parse(b)}catch(e){return a}if(!x||typeof x!=='object')return b;if(!y||typeof y!=='object')return a;
+      for(const c in x)if(!y[c]||(x[c]&&(x[c].t||0)>(y[c].t||0)))y[c]=x[c];return JSON.stringify(y)}
+    return!a.trim()||a==='{}'||a===SAMPLE?b:a},
+  /* 'ok', 'local' (geht hier nicht, weiter mit localStorage) oder 'lost' (Daten liegen in IndexedDB, sie antwortet aber gerade nicht) */
+  async start(){const g=k=>{try{return localStorage.getItem(k)}catch(e){return null}},moved=g(KIDB)==='1';
+    for(let i=0;i<2&&!this.db;i++)try{this.db=await this.open()}catch(e){if(!moved)break}
+    let m;try{if(!this.db)throw 0;m=await this.all()}catch(e){this.ready=true;return moved?'lost':'local'}
+    const old=[],add=new Map();try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(BIGK.test(k))old.push(k)}}catch(e){}
+    for(const k of old){const v=this.join(k,g(k),m.get(k));if(v!==m.get(k))add.set(k,v)}
+    /* Umzug: schreiben, zurücklesen, vergleichen, und erst dann die alten Plätze leeren */
+    if(add.size)try{await this.write(add,{durability:'strict'});const c=await this.all();for(const[k,v]of add)if(c.get(k)!==v)throw new Error('verify');m=c}
+      catch(e){if(!moved){this.ready=true;return'local'}for(const[k,v]of add)m.set(k,v);old.length=0}
+    this.m=m;this.on=this.ready=true;try{for(const k of old)localStorage.removeItem(k);localStorage.setItem(KIDB,'1')}catch(e){}
+    try{this.bc=new BroadcastChannel('handschrift');this.bc.onmessage=e=>{const[k,v]=e.data||[];if(typeof k==='string')v===null?this.m.delete(k):this.m.set(k,v)}}catch(e){}
+    document.addEventListener('visibilitychange',()=>{if(this.q.size)this.flush()});return'ok'}};
+const ls={get(k){if(BIGK.test(k)&&(ST.on||!ST.ready))return ST.m.has(k)?ST.m.get(k):null;try{return localStorage.getItem(k)}catch(e){return null}},
+  set(k,v){if(BIGK.test(k)){if(ST.on){ST.put(k,String(v));return true}if(!ST.ready)return true}try{localStorage.setItem(k,v);return true}catch(e){return false}},
+  del(k){if(ST.on&&BIGK.test(k)){ST.put(k,null);return}try{localStorage.removeItem(k)}catch(e){}}};
 const valid=v=>Array.isArray(v)&&v.every(x=>x&&Array.isArray(x.s)&&typeof x.w==='number'&&x.s.every(Array.isArray));
 let GS={main:{}},FONTS={t:0,list:[{id:'main',name:'Meine Schrift'}]},S={...DEF},text='',cur=[],drawing=null,penSeen=false,sel='a',reroll={},db=null,uid=null,lastL=null,lastG=null,PW=1.6,wordMode=false,hitW=null;
 const cellEl=new Map();
@@ -3361,9 +3403,10 @@ function thUI(){const t=document.documentElement.dataset.theme||'auto';$('#thseg
   const m=document.querySelector('meta[name=theme-color]');if(m)m.content=cssColor('--bg2')}
 $('#thseg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const t=b.dataset.th;if(t==='auto'){delete document.documentElement.dataset.theme;ls.del(KTH)}else{document.documentElement.dataset.theme=t;ls.set(KTH,t)}thUI();hwTitles()});
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{thUI();hwTitles()});
-function lsBytes(){let b=0;try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);b+=(k.length+(localStorage.getItem(k)||'').length)*2}}catch(e){}return b}
+function lsBytes(){let b=0;for(const[k,v]of ST.m)b+=k.length+v.length;try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);b+=(k.length+(localStorage.getItem(k)||'').length)*2}}catch(e){}return b}
 async function setUI(){thUI();const f=curF();$('#sfname').textContent=`„${f?f.name:'Meine Schrift'}“, zum Weitergeben oder für andere Apps`;$('#sgalrow').hidden=!GAL;
-  const mb=lsBytes()/1048576;$('#sstore').textContent=`${mb.toFixed(1).replace('.',',')} MB belegt. Safari erlaubt etwa 5 MB, mach bei vielen Schriften ab und zu eine Sicherung.`;
+  const mb=lsBytes()/1048576;$('#sstore').textContent=`${mb.toFixed(1).replace('.',',')} MB belegt.`+(ST.on?'':' Dieser Browser erlaubt etwa 5 MB, mach bei vielen Schriften ab und zu eine Sicherung.');
+  if(ST.on)try{const q=((await navigator.storage.estimate()).quota||0)/1073741824;if(q>=1)$('#sstore').textContent+=` Platz ist für etwa ${q<10?q.toFixed(1).replace('.',','):Math.round(q)} GB.`}catch(e){}
   try{if(navigator.storage&&navigator.storage.persisted){const ps=await navigator.storage.persisted();$('#spersist').hidden=ps;if(ps)$('#sstore').textContent+=' Vor dem automatischen Löschen geschützt.'}}catch(e){}
   try{const t=await (await fetch('sw.js',{cache:'no-store'})).text(),v=(t.match(/handschrift-v(\d+)/)||[])[1];if(v)$('#sver').textContent='Version '+v+' · holt beim Neuladen die neueste Version'}catch(e){$('#sver').textContent='offline'}}
 $('#setgo').onclick=()=>{setUI();overlay('setsheet',true);hwTitles()};
@@ -3376,7 +3419,7 @@ $('#sfexp').onclick=()=>{if(!anyIn(S.font)){toast('Die ausgewählte Schrift ist 
 $('#sgal').onclick=()=>{overlay('setsheet',false);tab('gal')};
 $('#sshare').onclick=()=>{overlay('setsheet',false);tab('gal');if($('#sharep').hidden)$('#shareopen').click();$('#sharep').scrollIntoView({block:'center',behavior:'smooth'})};
 $('#sintro').onclick=()=>{overlay('setsheet',false);introOpen()};
-$('#supd').onclick=()=>location.reload();
+$('#supd').onclick=async()=>{await ST.idle();location.reload()};
 $('#spersist').onclick=async()=>{try{const ok=await navigator.storage.persist();toast(ok?'Geschützt: Safari löscht deine Daten nicht mehr automatisch.':'Safari hat das abgelehnt. Füg die App zum Home-Bildschirm hinzu und versuch es dort noch einmal.');setUI()}catch(e){toast('Geht auf diesem Gerät nicht.')}};
 /* Vollständige Sicherung: Schriften, Dokumente, Bearbeitungen */
 /* Sicherung zurückholen: was hier schon steht, bleibt. Eine Schrift, die es hier noch nicht gibt, kommt mit Name, Reglern und Eigenheiten zurück */
@@ -3702,17 +3745,23 @@ function tab(t){
 $('#t-learn').onclick=()=>tab('learn');$('#t-ws').onclick=()=>tab('ws');$('#t-text').onclick=()=>tab('text');$('#t-gal').onclick=()=>{tab('gal');refreshMix()};$('#font').addEventListener('change',()=>setTimeout(refreshMix,0));
 $('#gogal').onclick=()=>tab('gal');
 $('#t-gal').hidden=!GAL;
-if(GAL)setTimeout(checkFontUpdates,2500);
+if(GAL)addEventListener('hs-ready',()=>setTimeout(checkFontUpdates,2200));
 const tabRO=new ResizeObserver(moveInd);tabRO.observe($('#tabw'));
 
 /* ---------- init ---------- */
+/* Bis die gespeicherten Daten da sind, ist die Seite kurz nicht bedienbar, damit nichts Leeres darübergeschrieben wird */
+async function boot(){
+const hold=[...document.body.children].filter(e=>/^(HEADER|MAIN|NAV)$/.test(e.tagName));hold.forEach(e=>{e.inert=true});document.documentElement.classList.add('boot');
+const st=await ST.start();document.documentElement.classList.remove('boot');
+if(st==='lost'){const d=document.createElement('div');d.className='card lost';d.setAttribute('role','alert');d.innerHTML='<b>Der Speicher antwortet gerade nicht.</b><p>Deine Schriften und Dokumente sind noch da. Lade die App neu. Wenn das nicht hilft, schließ sie ganz und öffne sie wieder.</p><button class="b p">Neu laden</button>';d.querySelector('button').onclick=()=>location.reload();document.querySelector('main').prepend(d);d.closest('main').inert=false;[...d.parentNode.children].forEach(e=>{if(e!==d)e.hidden=true});return}
+hold.forEach(e=>{e.inert=false});
 try{const fo=JSON.parse(ls.get(KF)||'null');if(fo&&Array.isArray(fo.list)&&fo.list.every(x=>x&&typeof x.id==='string'&&typeof x.name==='string')){FONTS=fo;if(!FONTS.list.some(x=>x.id==='main'))FONTS.list.unshift({id:'main',name:'Meine Schrift'})}}catch(e){}
 for(const ft of FONTS.list){GS[ft.id]={};try{const g=JSON.parse(ls.get(lkey(ft.id))||'{}');for(const c in g)if(g[c]&&valid(g[c].v))GS[ft.id][c]=g[c];if(alignG(GS[ft.id]))saveLocal(ft.id)}catch(e){}}
 try{const s=JSON.parse(ls.get(KS)||'{}');for(const k in DEF)if(typeof s[k]===typeof DEF[k])S[k]=s[k]}catch(e){}
 if(S.conn==='manche'){S.conn='an';S.connp=.5}else if(S.conn==='alle'){S.conn='an';S.connp=.95}
 $('#ptext').value=ls.get('hw.probe.v1')||PROBE;
 $('#finger').checked=ls.get('hw.finger')==='1';$('#finger').onchange=e=>ls.set('hw.finger',e.target.checked?'1':'0');
-text=ls.get(docKey());if(text===null)text=DOCS.cur==='d0'?SAMPLE:'';ta.value=text;tnote();docUI();
+text=ls.get(docKey());if(text===null)text=DOCS.cur==='d0'?SAMPLE:'';ta.value=text;tnote();docUI();ED=edLoad();reroll=rrLoad();edBadge();
 let URLIN=null;try{const q=new URLSearchParams(location.search),h=new URLSearchParams(location.hash.slice(1)),g=k=>q.get(k)||h.get(k)||'';
   const t=[g('title'),g('text'),g('url')].filter(Boolean).filter((v,i,a)=>a.indexOf(v)===i).join('\n\n');
   if(t){URLIN=t;history.replaceState(null,'',location.pathname)}}catch(e){}
@@ -3724,6 +3773,9 @@ const lt=ls.get(KTAB);tab(lt==='gal'?'gal':lt==='ws'&&anyG?'ws':lt==='text'&&any
 if(GAL&&!FONTS.list.some(f=>anyIn(f.id)))$('#welcome').hidden=false;
 if(FIRST&&!ls.get('hw.intro.v1')&&!URLIN)setTimeout(introOpen,400);
 connectDb();
+if(anyG&&navigator.storage&&navigator.storage.persist&&!/firefox/i.test(navigator.userAgent))navigator.storage.persisted().then(p=>p||navigator.storage.persist()).catch(()=>{});
+window.dispatchEvent(new Event('hs-ready'))}
+boot();
 if(!window.claude&&'serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>
