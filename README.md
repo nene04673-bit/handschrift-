@@ -29,7 +29,17 @@ Zum Öffnen von PDFs nutzt die App [pdf.js](https://mozilla.github.io/pdf.js/) (
 ## Schriften teilen
 
 Im Tab „Schriften teilen“ kann man geteilte Handschriften übernehmen oder die eigene als Datei erstellen
-und in den Ordner [`fonts/`](fonts) hochladen. Alles in diesem Repository ist öffentlich.
+und in den Ordner [`fonts/`](fonts) hochladen. Alles in diesem Repository ist öffentlich, deshalb bekommt eine
+Schrift am besten ein Passwort: Die Datei ist dann verschlüsselt (AES-256-GCM, Schlüssel per PBKDF2 aus dem
+Passwort), offen lesbar bleiben nur Name und Prüfsumme. Wer die Schrift benutzen will, gibt das Passwort einmal
+pro Gerät ein.
+
+**Schriften nie unverschlüsselt committen.** Zum Bearbeiten auf dem Rechner (das Passwort steht nirgends im Repository):
+
+```sh
+HS_PASSWORT='…' node tools/schrift-schutz.mjs oeffnen fonts/name.json name.klar.json
+HS_PASSWORT='…' node tools/schrift-schutz.mjs sperren name.klar.json fonts/name.json
+```
 
 ## GoodNotes-Format
 

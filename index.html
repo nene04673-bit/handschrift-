@@ -186,6 +186,10 @@ body.edm .pgl .play{display:none}
 .gcard h3{margin:0;color:var(--ink);font:600 17px "Schibsted Grotesk",sans-serif;flex:1}
 .panel{background:var(--panel);border-radius:16px;padding:16px;margin-top:16px}
 .panel input{font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:min(100%,360px)}
+.shf{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px 14px;align-items:center;margin-top:12px;max-width:560px}.shf label{font-weight:600;font-size:15px}.shf input{width:100%;min-width:0;margin:0}
+.pwl{display:flex;gap:8px;min-width:0}.pwl input{flex:1;min-width:0;margin:0}.pwl .b{flex:none}.shh{margin:8px 0 0;font-size:14px;max-width:62ch}.shh:empty{display:none}
+.modal.pwm{width:min(460px,calc(100vw - 24px));top:max(34%,190px)}@media(max-width:560px){.shf{grid-template-columns:minmax(0,1fr);gap:6px}.shf label{margin-top:6px}.shf .pwl{flex-wrap:wrap}.shf .pwl input{flex:1 1 100%}#welcome{flex-wrap:wrap}#welcome .grow{flex:1 1 100%}}.pwm #pwt{font-size:15px;margin:6px 0 14px}.pwm .pwl input{font-size:17px;min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}.pwm .pwerr{color:light-dark(#b3261e,#ff9b8f);margin:8px 0 0;min-height:1.4em}
+@keyframes pwno{20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}.pwno{animation:pwno .3s}@media(prefers-reduced-motion:reduce){.pwno{animation:none}}
 .steps{margin:8px 0 0;padding-left:1.2em;color:var(--mute);font-size:15px}
 .welcome{background:var(--panel);border-radius:14px;padding:14px 16px;margin-bottom:16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
 .pages canvas{width:100%;border-radius:6px;box-shadow:0 1px 2px rgba(0,0,0,.08),0 12px 30px -14px rgba(40,40,20,.4);cursor:pointer;background:var(--paper)}
@@ -738,12 +742,15 @@ details.fmt .md{margin:4px 0 8px}
 
 <section id="gal" hidden>
   <h2 class="hw galh" data-hw="Schriften teilen" data-em="44">Schriften teilen</h2>
-  <p class="small" style="font-size:15px;max-width:70ch;margin:6px 0 0">Hier liegen Handschriften, die geteilt wurden. Mit „Übernehmen“ landet eine Schrift in deiner Liste oben, ohne dass du etwas schreiben musst. Alles, was hier liegt, kann jeder mit dem Link sehen.</p>
+  <p class="small" style="font-size:15px;max-width:70ch;margin:6px 0 0">Hier liegen Handschriften, die geteilt wurden. Mit „Übernehmen“ landet eine Schrift in deiner Liste oben, ohne dass du etwas schreiben musst. Schriften mit Schloss öffnet nur, wer das Passwort hat.</p>
   <div class="row"><button class="b p" id="shareopen">Meine Schrift teilen</button><button class="b" id="galre">Aktualisieren</button></div>
   <div class="panel" id="sharep" hidden>
     <b>Deine Schrift für andere hochladen</b>
-    <div class="row"><input id="sname" maxlength="30" aria-label="Name für die geteilte Schrift" placeholder="Name, z. B. Lenas Schrift"><button class="b p" id="smake">Datei erstellen</button></div>
-    <ol class="steps"><li>Name eingeben und „Datei erstellen“ tippen. Geteilt wird die Schrift, die oben ausgewählt ist.</li><li>Auf GitHub die Datei auswählen und unten „Commit changes“ (oder „Propose changes“) tippen.</li><li>Ein paar Minuten später erscheint sie hier für alle.</li></ol>
+    <div class="shf"><label for="sname">Name</label><input id="sname" maxlength="30" placeholder="z. B. Lenas Schrift">
+      <label for="spw">Passwort</label><span class="pwl"><input id="spw" maxlength="80" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" placeholder="mindestens 8 Zeichen"><button class="b" id="spwgen">Vorschlagen</button></span></div>
+    <p class="small shh" id="spwh"></p>
+    <div class="row"><button class="b p" id="smake">Datei erstellen</button><button class="b" id="spwcopy" hidden>Passwort kopieren</button></div>
+    <ol class="steps"><li>Name und Passwort eingeben, dann „Datei erstellen“ tippen. Geteilt wird die Schrift, die oben ausgewählt ist.</li><li>Auf GitHub die Datei auswählen und unten „Commit changes“ (oder „Propose changes“) tippen.</li><li>Ein paar Minuten später erscheint sie hier. Das Passwort schickst du nur denen, die sie benutzen dürfen.</li></ol>
     <div class="row"><a class="b" id="sgh" target="_blank" rel="noopener">Auf GitHub hochladen</a></div>
   </div>
   <div class="small" id="galstat" style="margin-top:14px"></div>
@@ -845,6 +852,13 @@ details.fmt .md{margin:4px 0 8px}
     <div class="srow"><span>So funktioniert die App<small>die kurze Einführung noch einmal ansehen</small></span><button class="b" id="sintro">Einführung</button></div>
     <div class="srow"><span>Version<small id="sver">–</small></span><button class="b" id="supd">Neu laden</button></div>
   </section>
+</div>
+<div id="pwsheet" class="modal pwm" hidden role="dialog" aria-labelledby="pwh">
+  <h2 id="pwh">Schrift entsperren</h2>
+  <p class="small" id="pwt"></p>
+  <form id="pwf"><div class="pwl"><input id="pwi" type="password" aria-label="Passwort" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" maxlength="80" placeholder="Passwort"><button class="b" type="button" id="pweye" aria-pressed="false">Anzeigen</button></div>
+  <p class="small pwerr" id="pwerr" role="alert"></p>
+  <div class="row"><button class="b" type="button" id="pwx">Abbrechen</button><span class="grow"></span><button class="b p" type="submit" id="pwgo">Entsperren</button></div></form>
 </div>
 <div id="tplsheet" class="modal" hidden role="dialog" aria-label="Vorlage wählen">
   <h2>Mit einer Vorlage anfangen</h2>
@@ -1078,7 +1092,7 @@ function dotify(v,c,pf,rng){
   if(!ds.length||!body.length||long===ds.length)return v;
   let tx=0,ty=-1e9;for(const q of body)for(let i=0;i<q.length;i+=3)if(q[i+1]>ty){ty=q[i+1];tx=q[i]}
   const put=(x,y,k)=>{const d=pf.dots[Math.floor(rng()*pf.dots.length)].s;return d.map((n,i)=>i%3===0?x+n*k:i%3===1?y+n*k:n)},out=body.slice();
-  if(c==='i'||c==='j'){const d=pf.dots[Math.floor(rng()*pf.dots.length)],y=Math.max(ty+.1,(d.h||.62)*(.94+.12*rng()));out.push(put(tx+.02+(rng()-.5)*.1,y,1))}
+  if(c==='i'||c==='j'){const d=pf.dots[Math.floor(rng()*pf.dots.length)],y=Math.max(ty+.1,Math.min(ty+.3,(d.h||.62)*(.94+.12*rng())));out.push(put(tx+.02+(rng()-.5)*.1,y,1))}
   else{ds.sort((a,b)=>a.x-b.x);const m=(ds[0].x+ds[ds.length-1].x)/2,g=Math.max(.17,ds[ds.length-1].x-ds[0].x),y=Math.max(ty+.14,(ds[0].y+ds[ds.length-1].y)/2),w=(rng()-.5)*.05;out.push(put(m-g/2,y,.75),put(m+g/2,y+w,.75))}
   return{w:v.w,s:out}}
 /* Buchstaben mit Akzent (é, è, ñ, ç …): Grundbuchstabe plus gezeichneter Akzent */
@@ -1124,6 +1138,32 @@ function prof(v){
   for(const st of v.s){put(st[0],st[1]);for(let i=3;i<st.length;i+=3){const n=Math.max(1,Math.ceil(Math.hypot(st[i]-st[i-3],st[i+1]-st[i-2])/.02));for(let j=1;j<=n;j++)put(st[i-3]+(st[i]-st[i-3])*j/n,st[i-2]+(st[i+1]-st[i-2])*j/n)}}
   const r={L,R};prC.set(v,r);return r;
 }
+/* Strichbreite im Verhältnis zur Schriftgröße (em) und was davon über einen normalen Stift hinausgeht. Dieses Mehr an Tinte braucht Platz: zwischen den Buchstaben und in ihren Löchern */
+const penEm=(em,pw=1)=>S.thick*1.1*pw/em,fatEm=(em,pw=1)=>Math.max(0,penEm(em,pw)-.065);
+/* Löcher über der Grundlinie, Radius in em, größtes zuerst: a, e, g, o … bleiben nur lesbar, wenn ihr Loch bei dieser Strichstärke offen bleibt */
+const hoC=new WeakMap();
+function holes(v){let r=hoC.get(v);if(r)return r;const q=.015;let x0=1e9,x1=-1e9,y1=0;for(const t of v.s)for(let i=0;i<t.length;i+=3){if(t[i]<x0)x0=t[i];if(t[i]>x1)x1=t[i];if(t[i+1]>y1)y1=t[i+1]}
+  const W=Math.min(360,Math.ceil((x1-x0)/q)+7),H=Math.min(90,Math.ceil((y1+.12)/q)+7),a=new Uint8Array(W*H),put=(x,y)=>{const i=Math.round((x-x0)/q)+3,j=Math.round((y+.12)/q)+3;if(i<1||j<1||i>W-2||j>H-2)return;const k=j*W+i;a[k]=a[k-1]=a[k+1]=a[k-W]=a[k+W]=1};
+  for(const t of v.s)for(let i=0;i<t.length;i+=3){put(t[i],t[i+1]);if(i){const n=Math.ceil(Math.hypot(t[i]-t[i-3],t[i+1]-t[i-2])/.012);for(let j=1;j<n;j++)put(t[i-3]+(t[i]-t[i-3])*j/n,t[i-2]+(t[i+1]-t[i-2])*j/n)}}
+  const N=W*H,fill=(k0,m)=>{const st=[k0];a[k0]=m;for(let h=0;h<st.length;h++){const k=st[h],i=k%W;let n;if(i&&!a[n=k-1]){a[n]=m;st.push(n)}if(i<W-1&&!a[n=k+1]){a[n]=m;st.push(n)}if((n=k-W)>=0&&!a[n]){a[n]=m;st.push(n)}if((n=k+W)<N&&!a[n]){a[n]=m;st.push(n)}}return st};
+  fill(0,2);const d=new Float32Array(W*H);for(let k=W+1;k<a.length-W-1;k++)if(!a[k])d[k]=1+Math.min(d[k-1],d[k-W],d[k-W-1]+.41,d[k-W+1]+.41);
+  for(let k=a.length-W-2;k>W;k--)if(!a[k])d[k]=Math.min(d[k],1+Math.min(d[k+1],d[k+W],d[k+W+1]+.41,d[k+W-1]+.41));
+  r=[];for(let k=10*W;k<a.length;k++)if(!a[k]){let b=0;for(const n of fill(k,3))if(d[n]>b)b=d[n];r.push((b+.5)*q)}
+  r.sort((x,y)=>y-x);hoC.set(v,r);return r}
+/* Löcher einer Probe so, wie sie geschrieben wird (geglättet und auf Schriftgröße gebracht), nur einmal je Probe gerechnet */
+const hnC=new WeakMap();
+function holesN(v,c){if(clen(c)>1)return holes(v);let e=hnC.get(v);if(!e||e.x!==stats().X)hnC.set(v,e={x:stats().X,r:holes(norm(clean(v,c),c))});return e.r}
+const LOOP=/[abdegopqäöABDOPQRÄÖ0689]/g;
+/* so viele offene Löcher braucht ein Buchstabe, eine Gruppe oder ein Wort, um lesbar zu sein */
+const loopN=c=>{if(c==='B'||c==='8')return 2;const n=(c.match(LOOP)||[]).length;return n<2?n:Math.ceil(n*.6)};
+/* Lesbarkeit jeder Probe bei dieser Strichstärke (0–1), null wenn das Zeichen kein Loch hat. pR = halbe Strichbreite in em */
+function clearW(c,list,pR){const n=loopN(c);if(!n)return null;const o=list.map(v=>{const r=holesN(v,c)[n-1]||0;return Math.max(.004,Math.min(1,(r-Math.max(.018,pR*.55))/Math.max(.02,pR*.5)))});
+  /* manche schreiben ein Zeichen immer offen: dann ist das eben so */
+  return clen(c)===1&&o.filter(x=>x>.004).length*3<o.length?null:o}
+/* parallele Striche (ll, il, nn) dürfen nicht zu einem verschmelzen: liefert, wie weit cv nach rechts muss. sep = Abstand der Anfänge */
+function apart(pv,psc,cv,csc,psl,csl,sep,pen){const a=prof(pv),b=prof(cv),yc=i=>(i+.5)*.1-.45,g=[];
+  for(let i=0;i<15;i++){if(a.R[i]===null||b.L[i]===null)continue;g.push(sep+b.L[i]*csc+csl*yc(i)-a.R[i]*psc-psl*yc(i))}
+  if(!g.length)return 0;g.sort((x,y)=>x-y);return Math.max(0,pen*.85-g[0],g.length>2?pen*1.45+.015-g[2]:0)}
 /* Abstand nach Form: wie weit rücken zwei Buchstaben zusammen, ohne sich zu berühren. psl/csl = Neigung (schon mit Größe multipliziert) */
 function kern(pv,psc,cv,csc,psl=0,csl=0){
   const a=prof(pv),b=prof(cv);let d=-1e9;const yc=i=>(i+.5)*.1-.45;
@@ -1498,16 +1538,20 @@ function pick(c,rng,prev,pos){
   if(!list.length&&SUPC[c]){const b0=pick(SUPC[c],rng,null);if(b0)return{v:{w:b0.v.w*.6,s:b0.v.s.map(st=>st.map((n,i)=>i%3===2?n:i%3===0?n*.6:n*.6+.42))},i:-1,c}}
   if(!list.length&&SYN[c])return{v:SYN[c],i:0,c};
   if(!list.length)return null;
-  let i;if(pos&&list.length>2){const wt=list.map(v=>{const f=pfeat(v);return pos==='e'?1+1.2*f.t:pos==='s'?1-.55*f.l:1});const tot=wt.reduce((a,b)=>a+b,0);let r=rng()*tot;i=0;while(i<list.length-1&&(r-=wt[i])>0)i++}
+  /* mit dickem Stift lieber Proben, deren Löcher offen bleiben */
+  const pR=penEm(15*S.size)/2,lg=list.length>1?clearW(c,list,pR):null,ho=!!lg,lm=ho?Math.max(...lg)*.45:0;
+  let i;if(ho||pos&&list.length>2){const wt=list.map((v,k)=>{const f=pos&&list.length>2?pfeat(v):null;return(!f?1:pos==='e'?1+1.2*f.t:pos==='s'?1-.55*f.l:1)*(lg?lg[k]:1)});const tot=wt.reduce((a,b)=>a+b,0);let r=rng()*tot;i=0;while(i<list.length-1&&(r-=wt[i])>0)i++}
   else i=Math.floor(rng()*list.length);
-  if(prev&&prev.c===c&&prev.i===i&&list.length>1)i=(i+1)%list.length;
-  if(VMEM&&list.length>1){const mk=c,mem=VMEM.get(mk)||[];if(mem.includes(i)){for(let d=1;d<list.length;d++){const j=(i+d)%list.length;if(!mem.includes(j)&&!(prev&&prev.c===c&&prev.i===j)){i=j;break}}}
+  if(prev&&prev.c===c&&prev.i===i&&list.length>1){i=(i+1)%list.length;for(let d=1;lg&&lg[i]<lm&&d<list.length;d++){const j=(i+d)%list.length;if(j!==prev.i&&lg[j]>=lm){i=j;break}}}
+  if(VMEM&&list.length>1){const mk=c,mem=VMEM.get(mk)||[];if(mem.includes(i)){for(let d=1;d<list.length;d++){const j=(i+d)%list.length;if(!mem.includes(j)&&!(prev&&prev.c===c&&prev.i===j)&&!(lg&&lg[j]<lm)){i=j;break}}}
     mem.push(i);while(mem.length>Math.min(3,list.length-1))mem.shift();VMEM.set(mk,mem)}
-  let v=norm(clean(list[i],c),c);
+  let v=norm(clean(list[i],c),c);const v0=v;
   /* Formen mischen: meist zwischen zwei eigenen Varianten, manchmal ein Stück über die Grundform hinaus (neue, aber typische Form), bei 3+ Varianten noch eine dritte dazu */
   if(S.morph==='an'&&list.length>1&&rng()<.85){let j=Math.floor(rng()*(list.length-1));if(j>=i)j++;const ex=rng()<.22,t1=rng();
     v=morph(v,norm(clean(list[j],c),c),ex?-(.05+.1*t1)*(.5+S.vary):t1*(.25+.5*S.vary));
-    if(list.length>2&&rng()<.5){let k2=Math.floor(rng()*(list.length-2));for(const q of [i,j].sort((a,b)=>a-b))if(k2>=q)k2++;v=morph(v,norm(clean(list[k2],c),c),rng()*.3*(.4+S.vary))}}
+    if(list.length>2&&rng()<.5){let k2=Math.floor(rng()*(list.length-2));for(const q of [i,j].sort((a,b)=>a-b))if(k2>=q)k2++;v=morph(v,norm(clean(list[k2],c),c),rng()*.3*(.4+S.vary))}
+    /* beim Mischen darf das Loch nicht zufallen, sonst wird aus dem e ein c */
+    if(ho&&v!==v0){const n=loopN(c)-1,h0=holes(v0)[n]||0;if((holes(v)[n]||0)<Math.min(h0*.92,pR+.04))v=v0}}
   {const e=eig();if(e)v=dotify(v,c,e,rng)}
   return{v,i,c,src:list[i]};
 }
@@ -1555,19 +1599,22 @@ function buildWord(chars,seed,em,fat){
   const txt=chars.map(c=>c.c).join(''),bold=chars.some(c=>c.b),hl=chars.some(c=>c.hl);
   let units=[],whole=false;
   const mt=txt.match(/^([^\p{L}\p{N}]*)([\p{L}\p{N}](?:[\p{L}\p{N}-]*[\p{L}\p{N}])?)([^\p{L}\p{N}]*)$/u);
+  const pR=penEm(em,bold?BOLDK:1)/2,okG=u=>{const l=clearW(u,vars(u),pR);return!l||l.some(x=>x>.3)};
   /* ganze Wörter von Hand: bei wenigen Varianten manchmal doch aus Buchstaben, sonst sieht jedes gleich aus */
   const pf=eig(),jo=pf&&pf.jo,nW=mt?vars(mt[2]).length:0;
-  if(mt&&G()[mt[2]]&&G()[mt[2]].w&&nW&&(nW>3||!pf||rng()<[0,.6,.75,.88][nW])){units=[...Array.from(mt[1]).flatMap(expand),mt[2],...Array.from(mt[3]).flatMap(expand)];whole=true}
-  else{const a=Array.from(txt),LL=ligLens();for(let i=0;i<a.length;){let used=false;for(const L of LL){if(i+L>a.length)continue;const s=a.slice(i,i+L).join('');if(isLig(s)&&vars(s).length&&rng()<(jo&&typeof jo[s]==='number'?jo[s]:pf?(vars(s).length>2?.7:.45):LIGS.includes(s)?.85:.6)){units.push(s);i+=L;used=true;break}}if(!used){units.push(...expand(a[i]));i++}}}
+  if(mt&&G()[mt[2]]&&G()[mt[2]].w&&nW&&(nW>3||!pf||rng()<[0,.6,.75,.88][nW])&&okG(mt[2])){units=[...Array.from(mt[1]).flatMap(expand),mt[2],...Array.from(mt[3]).flatMap(expand)];whole=true}
+  else{const a=Array.from(txt),LL=ligLens();for(let i=0;i<a.length;){let used=false;for(const L of LL){if(i+L>a.length)continue;const s=a.slice(i,i+L).join('');if(isLig(s)&&vars(s).length&&okG(s)&&rng()<(jo&&typeof jo[s]==='number'?jo[s]:pf?(vars(s).length>2?.7:.45):LIGS.includes(s)?.85:.6)){units.push(s);i+=L;used=true;break}}if(!used){units.push(...expand(a[i]));i++}}}
   for(let ui=0;ui<units.length;ui++){const u=units[ui];
     const ps=units.length>2&&clen(u)===1&&/\p{Ll}/u.test(u)?(ui===0?'s':ui===units.length-1||!/\p{L}/u.test(units[ui+1]||'')?'e':0):0;
     const g=pick(u,rng,prev,ps);
     if(!g){miss.push(u);gx+=.45*em;if(items.length)items[items.length-1].gapAfter=1;continue}
     const s=(1-.06*hx+.05*Math.max(0,.35-T)/.35)*(1-.14*hx*items.length/Math.max(1,units.length-1))*wsc*(1+capS(AR(0,.06*m),.06)),r=wtl+capS(AR(1,.035*m),.04),dy=wdy+gx*wtl+capS(AR(2,.045*m),.06)*em;
-    const wp={dd:(.01+.11*T)*rng(),dy2:(rng()-.5)*.05*fT,sx:capS((rng()-.5)*.16*q,.12)+(S.wide-1)+.12*hx,sy:capS((rng()-.5)*.14*q,.1),sl:wsl+capS(AR(3,.08*q),.08)+.07*fat+S.slant+.2*hx,A:.018*q*rng()*(1+2.5*hx),f:1+rng()*2,ph:rng()*6.283,pw:(1+(rng()-.5)*.3*q)*(bold?BOLDK:1),el:S.shapev>0?elast(rng,S.shapev*(.7+.6*T)):null,tl:g.src&&g.src.a,ms:g.src&&g.src.ms,ka:pf?asw*Math.exp(capS((rng()+rng()-1)*.38*(q+.4),.3)):1,um:pf&&'ÄÖÜ'.includes(u)?1:0};
-    if(PUN.has(u)&&items.length){const l=items[items.length-1];gx-=l.adv-(l.v.w*l.s*(1+l.wp.sx))*em-Math.max(S.gap*.35*em,S.thick*.9+.02*em)}
-    else if(items.length&&!items[items.length-1].gapAfter){const l=items[items.length-1];gx-=kern(l.v,l.s*(1+l.wp.sx),g.v,s*(1+wp.sx),l.s*l.wp.sl,s*wp.sl)*em}
-    items.push({ch:u,v:g.v,gx,s,r,dy,wp,adv:(g.v.w*s*(1+wp.sx)+S.gap+(S.conn!=='aus'?.025+.045*(S.connp??.6):0)+.02*fat+(rng()-.5)*.1*m)*em});gx+=items[items.length-1].adv;prev=g;
+    const pwb=bold?BOLDK:1,ex=fatEm(em,pwb),nl=clen(u),hr=ex&&loopN(u)?holes(g.v)[loopN(u)-1]||0:0,fx=Math.min(.36,Math.max(3.1*ex,nl>1?ex*(nl-1)/Math.max(.08,g.v.w):0,hr>.025?(penEm(em,pwb)*.5+.025)/hr-1:0)),wp={dd:(.01+.11*T)*rng(),dy2:(rng()-.5)*.05*fT,sx:capS((rng()-.5)*.16*q,.12)+(S.wide-1)+.12*hx+fx,fy:Math.min(.2,1.4*ex),ex,sy:capS((rng()-.5)*.14*q,.1),sl:wsl+capS(AR(3,.08*q),.08)+.07*fat+S.slant+.2*hx,A:.018*q*rng()*(1+2.5*hx),f:1+rng()*2,ph:rng()*6.283,pw:(1+(rng()-.5)*.3*q)*(bold?BOLDK:1),el:S.shapev>0?elast(rng,S.shapev*(.7+.6*T)):null,tl:g.src&&g.src.a,ms:g.src&&g.src.ms,ka:pf?asw*Math.exp(capS((rng()+rng()-1)*.38*(q+.4),.3)):1,um:pf&&'ÄÖÜ'.includes(u)?1:0,cp:nl===1&&/[\p{Lu}\p{N}]/u.test(u)?1:0};
+    /* die zufällige Verformung darf das Loch nicht schließen */
+    if(wp.el&&nl===1&&loopN(u)){const n=loopN(u)-1,h=holes(g.v)[n]||0;if(h>.025&&(holes({s:g.v.s.map((t,k)=>shapeVar(t,wp.el,k))})[n]||0)<h*.85){wp.el.E*=.3;wp.el.T=0}}
+    if(PUN.has(u)&&items.length){const l=items[items.length-1];gx-=l.adv-(l.v.w*l.s*(1+l.wp.sx))*em-Math.max(S.gap*.35*em,S.thick*.9+.02*em+ex*.6*em)}
+    else if(items.length&&!items[items.length-1].gapAfter){const l=items[items.length-1];gx-=kern(l.v,l.s*(1+l.wp.sx),g.v,s*(1+wp.sx),l.s*l.wp.sl,s*wp.sl)*em;gx+=apart(l.v,l.s*(1+l.wp.sx),g.v,s*(1+wp.sx),l.s*l.wp.sl,s*wp.sl,(gx-l.gx)/em,penEm(em,pwb))*em}
+    items.push({ch:u,v:g.v,gx,s,r,dy,wp,adv:(g.v.w*s*(1+wp.sx)+S.gap+ex*.9+(S.conn!=='aus'?.025+.045*(S.connp??.6):0)+.02*fat+(rng()-.5)*.1*m)*em});gx+=items[items.length-1].adv;prev=g;
   }
   return{items,width:gx,miss,whole,hl,em,fl:wflags(chars)};
 }
@@ -1667,14 +1714,17 @@ function inkGlyph(out,v,X,B,em,s,r,wp){
   if(LIM&&LIM.low){let m=-1e9;const b0=Math.floor((X-2)/3),b1=Math.floor((X+v.w*em*s*(1+sx)+3)/3);for(let q=b0;q<=b1;q++)m=Math.max(m,LIM.low[q]??-1e9);LIM.a=Math.max(LIM.a0,Math.min(LIM.a1,B-m-1.2-S.thick*.6))}
   /* Ä Ö Ü bei wenig Platz als Ganzes kleiner schreiben, sonst kleben die Punkte am Buchstaben */
   let uk=1;if(wp.um&&LIM){let T=0;for(const q of v.s)for(let i=1;i<q.length;i+=3)T=Math.max(T,q[i]);uk=Math.min(1,LIM.a*.86/(T*em*s*(1+sy)))}
+  /* zu hoch für den Platz bis zur Zeile darüber: große Buchstaben als Ganzes niedriger, bei kleinen nur die Oberlänge. Sonst würde oben alles platt gedrückt (B wird D) */
+  let uq=1;const uX=stats().X;if(LIM&&!wp.um){let T=0;for(const q of v.s)for(let i=1;i<q.length;i+=3)T=Math.max(T,q[i]);const ka=wp.ka||1,fy=(wp.fy||0)*uX;T=(T>uX?uX+(T-uX)*ka:T)+fy;const mx=.88*LIM.a/(em*s*(1+sy));
+    if(T>mx&&T>uX*1.3){if(wp.cp)uk=Math.max(.7,mx/T);else uq=Math.max(.5,(mx-uX-fy)/(T-uX-fy))}}
   for(const st0 of v.s){
     const si0=v.s.indexOf(st0),c0=calmStroke(st0,S.calm??.6);let st=wp.el?calmStroke(shapeVar(c0,wp.el,si0),S.calm??.6,1):c0;let sL=0;for(let i=3;i<c0.length;i+=3)sL+=Math.hypot(c0[i]-c0[i-3],c0[i+1]-c0[i-2]);const aw=Math.min(1,sL/.6)*(1-.85*(S.calm??.6));
-    let dX=0,dY=0;if(wp.dd&&v.s.length>1&&st.length<=60){let a=1e9,b=-1e9,c=1e9,d=-1e9;for(let i=0;i<st.length;i+=3){a=Math.min(a,st[i]);b=Math.max(b,st[i]);c=Math.min(c,st[i+1]);d=Math.max(d,st[i+1])}if(b-a<.09&&d-c<.09&&c>.42){dX=wp.dd;dY=wp.dy2;
+    let dX=0,dY=0;if(wp.dd&&v.s.length>1&&st.length<=60){let a=1e9,b=-1e9,c=1e9,d=-1e9;for(let i=0;i<st.length;i+=3){a=Math.min(a,st[i]);b=Math.max(b,st[i]);c=Math.min(c,st[i+1]);d=Math.max(d,st[i+1])}if(b-a<.09&&d-c<.09&&c>.42){dX=wp.dd;dY=wp.dy2+(wp.ex||0)*.7;
       /* i-Punkt im Tempo: wird zum kurzen Häkchen nach rechts oben */
       if(b-a<.035&&d-c<.035&&mulberry(hash(wp.ph*1e4|0,si0,5))()<((S.tempo??.35)-.2)*.8){const mx=(a+b)/2,my=(c+d)/2,p=st[2]||.5;st=[mx-.014,my-.007,p,mx+.006,my+.002,p,mx+.024,my+.012,p*.8]}}}
     const P=[],n=st.length/3,ph1=wp.ph+st.length,ph2=wp.ph*1.7+st.length*.3,jx=wp.A*1.4*Math.sin(wp.ph*3.1+si0*1.7),jy=wp.A*1.4*Math.cos(wp.ph*2.3+si0*2.9);
-    const KA=wp.ka&&wp.ka!==1?stats().X:0;
-    for(let i=0;i<st.length;i+=3){const yv=KA&&st[i+1]>KA?KA+(st[i+1]-KA)*wp.ka:st[i+1],t=i/3/Math.max(1,n-1),nx=wp.A*aw*Math.sin(6.283*wp.f*Math.min(1,sL/.4+.25)*t+ph1),ny=wp.A*aw*Math.sin(6.283*wp.f*Math.min(1,sL/.4+.25)*t+ph2);
+    const KA=wp.ka&&wp.ka!==1?stats().X:0,FX=wp.fy?stats().X:0;
+    for(let i=0;i<st.length;i+=3){const y0=KA&&st[i+1]>KA?KA+(st[i+1]-KA)*wp.ka:st[i+1],y1=uq<1&&y0>uX?uX+(y0-uX)*uq:y0,yv=FX?y1+wp.fy*(y1>0?Math.min(y1,FX):y1*.6):y1,t=i/3/Math.max(1,n-1),nx=wp.A*aw*Math.sin(6.283*wp.f*Math.min(1,sL/.4+.25)*t+ph1),ny=wp.A*aw*Math.sin(6.283*wp.f*Math.min(1,sL/.4+.25)*t+ph2);
       const gx=(st[i]-cx)*(1+sx)+wp.sl*yv+nx+jx+dX,gy=yv*(1+sy)*uk+ny+jy+dY;
       let gyc=gy;if(LIM){const u=em*s,a=LIM.a/u,d=LIM.d/u;gyc=gy>=0?softClip(gy,a):-softClip(-gy,d)}
       const lx=gx*em*s,ly=-gyc*em*s;P.push(X+cx*(1+sx)*em*s+lx*co-ly*si,B+lx*si+ly*co,S.thick*s*wp.pw*penW(Math.max(0,Math.min(1,st[i+2]+dP))))}
@@ -2248,18 +2298,19 @@ $('#bak').onclick=()=>saveFile('Handschrift-Sicherung '+new Date().toISOString()
 $('#load').onclick=()=>$('#file').click();
 $('#file').onchange=async e=>{
   const fl=e.target.files[0];e.target.value='';if(!fl)return;
-  try{const o=JSON.parse(await fl.text());let n=0;const now=Date.now();
-    const imp=(fid,map)=>{const L=GS[fid]||(GS[fid]={});for(const c in map){if(clen(c)>=1&&clen(c)<=24&&map[c]&&valid(map[c].v)){L[c]={t:now,v:map[c].v.slice(0,MAXV),...(map[c].w?{w:1}:{})};queueDb(fid,c);n++}}alignG(L);saveLocal(fid)};
+  try{let o=JSON.parse(await fl.text());let n=0;const now=Date.now();
+    if(isLocked(o)){overlay('setsheet',false);o=await openKnown(o)||await askPw(o);if(!o)return}
     let nd=0;if(o&&Array.isArray(o.docs))nd=docsImport(o.docs);
-    if(o&&o.glyphs&&Array.isArray(o.fonts)){for(const ft of o.fonts){if(!ft||typeof ft.id!=='string'||!/^[a-z0-9]{1,20}$/.test(ft.id))continue;if(!FONTS.list.some(x=>x.id===ft.id))FONTS.list.push({id:ft.id,name:String(ft.name||'Schrift').slice(0,30),...(ft.st&&typeof ft.st==='object'?{st:ft.st}:{})});imp(ft.id,o.glyphs[ft.id]||{})}saveFonts()}
+    if(o&&o.glyphs&&Array.isArray(o.fonts)){restoreBackup(o,nd);return}
     else if(o&&o.format==='handschrift-add'&&o.glyphs){let k=0,w=0;const L=G();
       for(const c in o.glyphs){const e=o.glyphs[c];if(!(clen(c)>=1&&clen(c)<=24&&e&&valid(e.v)))continue;const old=vars(c),js=new Set(old.map(x=>JSON.stringify(x)));
         const add=e.v.filter(v=>!js.has(JSON.stringify(v))).slice(0,Math.max(0,MAXV-old.length));if(!add.length)continue;
         L[c]={t:now,v:[...old,...add],...((e.w||(L[c]&&L[c].w))?{w:1}:{})};queueDb(S.font,c);if(clen(c)>1)w++;else k+=add.length}
       saveLocal(S.font);gen++;fontUI();buildGrid();select(sel);progress();sp();toast(`${k} neue Varianten und ${w} ganze Wörter hinzugefügt.`);return}
     else if(o&&o.format==='handschrift-font'&&o.glyphs){importFont(o);return}
-    else imp(S.font,o||{});
-    gen++;fontUI();buildGrid();select(sel);progress();sp();toast(n+' Zeichen'+(nd?` und ${nd} ${nd===1?'Dokument':'Dokumente'}`:'')+' geladen.')}
+    else n=mergeFont(S.font,o&&typeof o==='object'?o:{}).k;
+    if(!n&&!nd)throw 0;
+    gen++;fontUI();buildGrid();select(sel);progress();sp();toast(`${n} ${n===1?'Variante':'Varianten'} geladen.`)}
   catch(err){toast('Diese Datei ist keine gültige Sicherung.')}
 };
 
@@ -3065,6 +3116,7 @@ function importFont(o,src){
 }
 /* Version einer geteilten Schrift = Prüfsumme ihres Inhalts; so merkt die App, wenn sie auf GitHub überarbeitet wurde */
 const verOf=t=>{let h=2166136261;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0).toString(36)+'.'+t.length};
+const fileVer=(o,t)=>isLocked(o)&&typeof o.ver==='string'?o.ver:verOf(t);
 const TK2='hw.took2.v1',took2=()=>{try{return JSON.parse(ls.get(TK2)||'{}')}catch(e){return{}}},setTook2=(path,fid,ver)=>{const m=took2();m[path]={fid,ver};ls.set(TK2,JSON.stringify(m))};
 /* Neue Varianten in eine vorhandene Schrift mischen: eigene Varianten bleiben, neue kommen dazu (bis MAXV) */
 /* Varianten verschlanken: überflüssige Punkte auf geraden Stücken weg (Abweichung < 0,003 em, unsichtbar). Spart Speicher auf dem iPad */
@@ -3086,6 +3138,47 @@ function mergeFont(fid,glyphs){
     if(!add.length){if(e.w&&L[c]&&!L[c].w){L[c].w=1;queueDb(fid,c)}continue}
     if(!old.length)c0++;L[c]={t:now,v:[...old,...add],...((e.w||(L[c]&&L[c].w))?{w:1}:{})};queueDb(fid,c);k+=add.length}
   saveLocal(fid);gen++;return{k,c0}}
+/* ---------- Schriften mit Passwort ----------
+   Die Datei in fonts/ ist mit AES-256-GCM verschlüsselt, der Schlüssel entsteht aus dem Passwort (PBKDF2, SHA-256).
+   Lesbar bleiben nur Name und Prüfsumme (ver), damit die App neue Versionen auch ohne Passwort erkennt.
+   Das Gerät merkt sich den Schlüssel, nicht das Passwort. Kommandozeile: tools/schrift-schutz.mjs */
+const KKEY='hw.keys.v1',PWN=600000,b64e=u=>{let t='';for(let i=0;i<u.length;i+=32768)t+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(t)},b64d=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
+const isLocked=o=>!!o&&o.format==='handschrift-locked'&&[o.data,o.iv,o.salt].every(x=>typeof x==='string'&&x)&&o.iter>=1e5&&o.iter<=5e6;
+const lockKeys=()=>{try{return JSON.parse(ls.get(KKEY)||'{}')||{}}catch(e){return{}}},keepKey=(salt,k,n)=>{const m=lockKeys();m[salt]={k,n};ls.set(KKEY,JSON.stringify(m))};
+/* Groß/klein, Leerzeichen und Bindestriche sind egal, die iPad-Tastatur macht daraus gern etwas anderes */
+const pwNorm=p=>p.normalize('NFKC').trim().toLowerCase().replace(/[\s\-\u2010-\u2015]+/g,'-');
+const pwCan=()=>!!(globalThis.crypto&&crypto.subtle&&typeof DecompressionStream!=='undefined');
+async function pwKey(pw,salt,iter){const b=await crypto.subtle.importKey('raw',new TextEncoder().encode(pwNorm(pw)),'PBKDF2',false,['deriveBits']);
+  return b64e(new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:b64d(salt),iterations:iter},b,256)))}
+const aesKey=(k,u)=>crypto.subtle.importKey('raw',b64d(k),'AES-GCM',false,[u]),pump=(u,S)=>new Response(new Blob([u]).stream().pipeThrough(S)).arrayBuffer();
+/* null = falscher Schlüssel oder beschädigte Datei */
+async function openWith(o,k){try{const z=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64d(o.iv)},await aesKey(k,'decrypt'),b64d(o.data));
+  const f=JSON.parse(new TextDecoder().decode(await pump(z,new DecompressionStream('deflate-raw'))));return f&&f.format==='handschrift-font'&&f.glyphs?f:null}catch(e){return null}}
+async function openKnown(o){const e=lockKeys()[o.salt];return e&&pwCan()?openWith(o,e.k):null}
+async function lockFont(f,pw){const t=JSON.stringify(f),m=lockKeys();let salt,k;
+  /* gleicher Name und gleiches Passwort wie beim letzten Mal: gleicher Schlüssel, dann müssen Freunde es bei einer neuen Version nicht noch mal eingeben */
+  for(const x in m)if(m[x]&&m[x].n===f.name){const q=await pwKey(pw,x,PWN);if(q===m[x].k){salt=x;k=q;break}}
+  if(!salt){salt=b64e(crypto.getRandomValues(new Uint8Array(16)));k=await pwKey(pw,salt,PWN)}
+  const iv=crypto.getRandomValues(new Uint8Array(12)),z=await pump(new TextEncoder().encode(t),new CompressionStream('deflate-raw')),d=await crypto.subtle.encrypt({name:'AES-GCM',iv},await aesKey(k,'encrypt'),z);
+  keepKey(salt,k,f.name);return JSON.stringify({format:'handschrift-locked',version:1,name:f.name,ver:verOf(t),iter:PWN,salt,iv:b64e(iv),data:b64e(new Uint8Array(d))})}
+const PWW='adler ahorn album ampel anker apfel april arena asche atlas bach backe ballon bambus banane bank bauer baum becher beere berg besen biber biene birke birne blatt blitz blume bogen bohne boot brief brille brot brunnen buch bucht burg butter dach dachs decke delfin dino dose drache drei dorf eiche eimer eis elch elster ente erbse erde esel eule fabel faden falke farbe feder feld fels fenster ferien feuer film fisch flamme flasche flieder floh fluss forelle foto frosch fuchs funke gabel gans garten gecko geige giraffe glas globus gold gras grille gurke hafen hafer hagel hahn hamster hase hecht heft hering herz hirsch honig hose hummel hund hut igel insel jacke jaguar januar juli kabel kaffee kakao kaktus kamel kamera kamin kanne karte kasten katze keks kerze kette kiefer kirsche kissen klee koala koffer kohle komet kompass koralle korb kran kreide kreis krone kuchen kugel lachs lama lampe laub laterne leiter lerche licht linde linse lupe magnet mais mantel marder markt maus melone messer milch mond moos morgen motor muschel nadel nebel nelke nest nudel nuss ofen orange orgel otter palme panda papier parade pferd pfote pilz pinsel pirat planet pudel puma quelle rabe radio rakete regen reis ring robbe rose rubin salat sand sattel schaf schal schiff schnee segel seife sonne spatz spinat stern stiefel storch strand tafel tanne tasse taube teich teppich tiger tinte tisch tomate topf traube trommel tulpe tunnel turm uhu ufer vase vogel vulkan waffel wal wald walnuss wanne wasser weide welle wiese wind winter wolke wolle wurzel zebra zelt'.split(' ');
+const pwIdea=()=>{const r=crypto.getRandomValues(new Uint8Array(6));return[0,1,2,3].map(i=>PWW[r[i]]).join('-')+'-'+(10+(r[4]*256+r[5])%90)};
+/* Fragt nach dem Passwort und liefert die geöffnete Schrift, oder null bei Abbruch */
+let PWR=null;function pwDone(v){const r=PWR;PWR=null;if(r)r.done(v)}
+function askPw(o){return new Promise(done=>{pwDone(null);if(!pwCan()){toast(location.protocol==='https:'?'Dieser Browser ist zu alt, um geschützte Schriften zu öffnen.':'Geschützte Schriften lassen sich nur über eine https-Adresse öffnen.');done(null);return}
+  PWR={o,done};$('#pwh').textContent=`„${String(o.name||'Schrift').slice(0,30)}“ entsperren`;$('#pwt').textContent='Das Passwort bekommst du von der Person, die ihre Schrift geteilt hat. Auf diesem Gerät brauchst du es nur einmal.';
+  $('#pwerr').textContent='';$('#pwi').value='';pwEye(false);overlay('pwsheet',true);$('#pwi').focus()})}
+function pwEye(on){$('#pwi').type=on?'text':'password';$('#pweye').setAttribute('aria-pressed',String(on));$('#pweye').textContent=on?'Verbergen':'Anzeigen'}
+$('#pweye').onclick=()=>{pwEye($('#pwi').type==='password');$('#pwi').focus()};
+$('#pwx').onclick=()=>overlay('pwsheet',false);$('#pwi').oninput=()=>{$('#pwerr').textContent=''};
+$('#pwf').onsubmit=async e=>{e.preventDefault();const R=PWR,v=$('#pwi').value,b=$('#pwgo');if(!R||b.disabled)return;if(!v.trim()){$('#pwi').focus();return}
+  b.disabled=true;b.textContent='Prüfe …';let f=null;try{const k=await pwKey(v,R.o.salt,R.o.iter);f=await openWith(R.o,k);if(f)keepKey(R.o.salt,k,f.name)}catch(x){}
+  b.disabled=false;b.textContent='Entsperren';if(PWR!==R)return;
+  if(f){PWR=null;overlay('pwsheet',false);R.done(f)}else{$('#pwerr').textContent='Das Passwort stimmt nicht.';const i=$('#pwi');i.classList.remove('pwno');void i.offsetWidth;i.classList.add('pwno');i.focus();i.select()}};
+/* Vorschau einer gesperrten Schrift: Schreiblinien mit Schloss, von der Schrift selbst ist nichts zu sehen */
+function drawLock(cv){const w=cv.clientWidth||320,[c]=fitCanvas(cv);c.fillStyle='#d0d2d3';for(let i=1;i<=3;i++)c.fillRect(0,34*i-1,w,.7);
+  c.strokeStyle='#1f3a93';c.lineWidth=2.4;c.lineCap=c.lineJoin='round';c.translate(w/2,62);
+  for(const d of['M-19 -6C-12 -8 12 -7 19 -6C20 2 20 14 18 22C8 24 -10 24 -18 22C-20 12 -20 4 -19 -6Z','M-12 -7C-13 -22 -8 -30 0 -30C9 -30 13 -21 12 -7','M0 5C1 8 0 11 0 14']){c.stroke(new Path2D(d))}}
 let galLoaded=false,galMix=[];
 const refreshMix=()=>galMix.forEach(f=>f());
 async function loadGallery(force){
@@ -3101,11 +3194,18 @@ async function loadGallery(force){
     const card=document.createElement('div');card.className='gcard';const cv=document.createElement('canvas');const gb=document.createElement('div');gb.className='gb';
     const h=document.createElement('h3');h.textContent=f.file.replace(/^fonts\//,'').replace(/\.json$/i,'');const b=document.createElement('button');b.className='b p';b.textContent='Lädt …';b.disabled=true;
     const info=document.createElement('span');info.className='small';gb.append(h,info,b);card.append(cv,gb);box.append(card);
-    fetch(f.file,{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.text()}).then(t=>{f.ver=verOf(t);return JSON.parse(t)}).then(o=>{
+    fetch(f.file,{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.text()}).then(async t=>{const o=JSON.parse(t);f.ver=fileVer(o,t);if(!isLocked(o))return show(o);
+      const k=await openKnown(o);if(k)return show(k,1);
+      h.textContent=String(o.name||h.textContent).slice(0,30);const tk=took2()[f.file],has=tk&&FONTS.list.some(x=>x.id===tk.fid),neu=has&&tk.ver!==f.ver;
+      info.textContent=neu?'Neue Version · mit Passwort':has?'Schon auf diesem Gerät · mit Passwort':'Mit Passwort geschützt';if(neu){card.classList.add('upd');galUpd.add(f.file);galDot()}
+      if(has)drawSample(cv,GS[tk.fid]||{},f.sha,(FONTS.list.find(x=>x.id===tk.fid)||{}).pf);else drawLock(cv);
+      b.disabled=false;b.textContent='Entsperren';b.onclick=async()=>{const x=await askPw(o);if(x)show(x,1)};
+    }).catch(()=>{info.textContent='Konnte nicht geladen werden';b.textContent='Fehler'});
+    const show=(o,lk)=>{
       if(!o||!o.glyphs)throw 0;
       const one=o.format==='handschrift-font'?o:{name:(o.fonts&&o.fonts[0]&&o.fonts[0].name)||h.textContent,glyphs:o.glyphs[(o.fonts&&o.fonts[0]&&o.fonts[0].id)||'main']||{}};
       h.textContent=String(one.name||h.textContent).slice(0,30);
-      info.textContent=Object.keys(one.glyphs).length+' Zeichen';
+      info.textContent=Object.keys(one.glyphs).length+' Zeichen'+(lk?' · entsperrt':'');
       drawSample(cv,one.glyphs,f.sha,one.prof);
       const ver=f.ver,T2=took2(),exists=id=>id&&FONTS.list.some(x=>x.id===id);
       if(!T2[f.file]&&exists(took[f.sha]))setTook2(f.file,took[f.sha],ver);
@@ -3125,7 +3225,7 @@ async function loadGallery(force){
           b.textContent='Aktuell';b.classList.remove('p');b.disabled=true;card.classList.remove('upd');info.textContent=info.textContent.replace(' · neue Version!','');galUpd.delete(f.file);galDot()}}
       else{b.textContent=has?'Aktuell ✓':'Übernehmen';if(has){b.classList.remove('p');b.disabled=true}
         b.onclick=()=>{const fid=importFont(one,f.sha);if(fid){setTook2(f.file,fid,ver);b.textContent='Aktuell ✓';b.classList.remove('p');b.disabled=true;setMix()}}}
-    }).catch(()=>{info.textContent='Konnte nicht geladen werden';b.textContent='Fehler'});
+    };
   }
 }
 function drawSample(cv,glyphs,id,prf){
@@ -3146,16 +3246,25 @@ function galDot(){const T2=took2();for(const p of [...galUpd])if(!T2[p])galUpd.d
 async function checkFontUpdates(){
   const T2=took2(),ps=Object.keys(T2).filter(p=>FONTS.list.some(x=>x.id===T2[p].fid));if(!ps.length||!navigator.onLine)return;
   const names=[];
-  for(const p of ps){try{const r=await fetch(p,{cache:'no-store'});if(!r.ok)continue;const t=await r.text();if(verOf(t)!==T2[p].ver){galUpd.add(p);const o=JSON.parse(t);names.push(String(o.name||p).slice(0,30))}}catch(e){}}
+  for(const p of ps){try{const r=await fetch(p,{cache:'no-store'});if(!r.ok)continue;const t=await r.text(),o=JSON.parse(t);if(fileVer(o,t)!==T2[p].ver){galUpd.add(p);names.push(String(o.name||p).slice(0,30))}}catch(e){}}
   galDot();if(names.length){galLoaded=false;toast(`Neue Version von „${names[0]}“${names.length>1?` und ${names.length-1} weiteren`:''} auf GitHub. Unter „Schriften teilen“ aktualisieren.`)}}
-$('#shareopen').onclick=()=>{const p=$('#sharep');p.hidden=!p.hidden;if(!p.hidden){const f=FONTS.list.find(x=>x.id===S.font);$('#sname').value=f&&f.name!=='Meine Schrift'?f.name:'';$('#sname').focus()}};
+$('#shareopen').onclick=()=>{const p=$('#sharep');p.hidden=!p.hidden;if(!p.hidden){const f=FONTS.list.find(x=>x.id===S.font);$('#sname').value=f&&f.name!=='Meine Schrift'?f.name:'';$('#spw').value='';shReset();$('#sname').focus()}};
 $('#sgh').href=`https://github.com/${REPO}/upload/main/fonts`;
-$('#smake').onclick=()=>{
-  const name=$('#sname').value.trim().slice(0,30);if(!name){toast('Gib deiner Schrift einen Namen.');return}
+let SHOPEN=false;const shHint=t=>{$('#spwh').textContent=t||''},shReset=()=>{SHOPEN=false;shHint('');$('#smake').textContent='Datei erstellen';$('#spwcopy').hidden=true};
+$('#spw').oninput=$('#sname').oninput=shReset;$('#spwgen').onclick=()=>{$('#spw').value=pwIdea();shReset();shHint('Schreib es dir auf oder kopier es. Ohne Passwort kommt niemand mehr an die Datei, auch du nicht.');$('#spwcopy').hidden=false};
+$('#spwcopy').onclick=async()=>{try{await navigator.clipboard.writeText($('#spw').value.trim());toast('Passwort kopiert.')}catch(e){$('#spw').focus();$('#spw').select()}};
+$('#smake').onclick=async()=>{
+  const name=$('#sname').value.trim().slice(0,30),pw=$('#spw').value.trim();if(!name){toast('Gib deiner Schrift einen Namen.');$('#sname').focus();return}
   if(!anyIn(S.font)){toast('Die ausgewählte Schrift ist noch leer.');return}
+  if(pw&&pwNorm(pw).length<8){shHint('Das ist zu kurz, nimm mindestens 8 Zeichen. „Vorschlagen“ gibt dir eins, das man sich gut merken kann.');$('#spw').focus();return}
+  if(pw&&!pwCan()){shHint('Verschlüsseln geht nur mit einem aktuellen Browser und über eine https-Adresse.');return}
+  if(!pw&&!SHOPEN){SHOPEN=true;shHint('Ohne Passwort kann jeder im Internet deine Handschrift herunterladen.');$('#smake').textContent='Trotzdem ohne Passwort';return}
   const glyphs={};for(const c in G())if(vars(c).length)glyphs[c]={v:vars(c),...(G()[c].w?{w:1}:{})};
   const file=name.normalize('NFKD').replace(/[̀-ͯ]/g,'').replace(/[^A-Za-z0-9]+/g,'-').replace(/^-|-$/g,'').toLowerCase()||'schrift';
-  const wsx=wsOf(curF()).trim();saveFile(file+'.json',JSON.stringify({format:'handschrift-font',version:1,name,glyphs,style:Object.fromEntries(STK.map(k=>[k,S[k]])),...(curF()&&curF().pf?{prof:curF().pf}:{}),...(wsx?{writing:wsx}:{})}),()=>toast('Datei erstellt. Jetzt auf „Auf GitHub hochladen“ tippen.'));
+  const wsx=wsOf(curF()).trim(),b=$('#smake'),font={format:'handschrift-font',version:1,name,glyphs,style:Object.fromEntries(STK.map(k=>[k,S[k]])),...(curF()&&curF().pf?{prof:curF().pf}:{}),...(wsx?{writing:wsx}:{})};
+  let out;b.disabled=true;if(pw)b.textContent='Verschlüssle …';try{out=pw?await lockFont(font,pw):JSON.stringify(font)}catch(e){toast('Verschlüsseln hat nicht geklappt.');return}finally{b.disabled=false;b.textContent='Datei erstellen'}
+  SHOPEN=false;if(pw){shHint('Das Passwort steht nicht in der Datei. Schick es nur denen, die deine Schrift benutzen dürfen.');$('#spwcopy').hidden=false}
+  saveFile(file+'.json',out,()=>toast('Datei erstellt. Jetzt auf „Auf GitHub hochladen“ tippen.'));
 };
 
 /* ---------- Eigene Bedienelemente: Auswahllisten, Menüs, Regler ---------- */
@@ -3270,9 +3379,29 @@ $('#sintro').onclick=()=>{overlay('setsheet',false);introOpen()};
 $('#supd').onclick=()=>location.reload();
 $('#spersist').onclick=async()=>{try{const ok=await navigator.storage.persist();toast(ok?'Geschützt: Safari löscht deine Daten nicht mehr automatisch.':'Safari hat das abgelehnt. Füg die App zum Home-Bildschirm hinzu und versuch es dort noch einmal.');setUI()}catch(e){toast('Geht auf diesem Gerät nicht.')}};
 /* Vollständige Sicherung: Schriften, Dokumente, Bearbeitungen */
+/* Sicherung zurückholen: was hier schon steht, bleibt. Eine Schrift, die es hier noch nicht gibt, kommt mit Name, Reglern und Eigenheiten zurück */
+function sameHand(a,b){let n=0,m=0;for(const c in b){const x=a[c]&&a[c].v,y=b[c]&&b[c].v;if(!x||!x.length||!valid(y))continue;n++;const sg=x.map(shapeSig);if(y.some(v=>{const q=shapeSig(v);return sg.some(o=>sameShape(o,q))}))m++;if(n>=40)break}return n>0&&m>=n*.3}
+function restoreBackup(o,nd=0){let fN=0,k=0;const ids={},fresh=!FONTS.list.some(f=>anyIn(f.id)),obj=x=>x&&typeof x==='object'&&!Array.isArray(x),nums=x=>Object.fromEntries(Object.entries(x).filter(([k,v])=>STK.includes(k)&&typeof v==='number'));
+  for(const ft of o.fonts){if(!ft||typeof ft.id!=='string'||!/^[a-z0-9]{1,20}$/.test(ft.id)||!obj(o.glyphs[ft.id]))continue;const map={};
+    for(const c in o.glyphs[ft.id]){const e=o.glyphs[ft.id][c];if(clen(c)>=1&&clen(c)<=24&&e&&valid(e.v))map[c]={...e,v:e.v.slice(0,MAXV)}}
+    if(!Object.keys(map).length)continue;alignG(map);
+    let id=ft.id,ent=FONTS.list.find(x=>x.id===id);const same=ent&&anyIn(id)&&sameHand(GS[id],map);
+    /* gleicher Platz, aber eine andere Handschrift: nicht mischen, sondern daneben legen */
+    if(ent&&anyIn(id)&&!same){const tw=FONTS.list.find(x=>x.id!==id&&anyIn(x.id)&&sameHand(GS[x.id],map));if(tw){ent=tw;id=tw.id}else{id=(Date.now()+Object.keys(ids).length).toString(36);ent=null}}
+    const neu=!ent||!anyIn(id);if(!ent){ent={id,name:'Schrift'};FONTS.list.push(ent)}
+    if(neu){ent.name=String(ft.name||'Schrift').slice(0,30);fN++}
+    if(obj(ft.st)&&(neu||!ent.st))ent.st=nums(ft.st);if(obj(ft.st0)&&!ent.st0)ent.st0=nums(ft.st0);if(okProf(ft.pf)&&!ent.pf)ent.pf=ft.pf;if(typeof ft.ws==='string'&&typeof ent.ws!=='string')ent.ws=ft.ws.slice(0,4000);
+    if(neu){const now=Date.now();for(const c in map){map[c].t=now;queueDb(id,c)}GS[id]=map;saveLocal(id);gen++}else k+=mergeFont(id,map).k;ids[ft.id]=id}
+  if(!Object.keys(ids).length&&!nd){toast('In dieser Sicherung ist nichts, was sich laden lässt.');return}
+  if(obj(o.took)){const T=took2();for(const p in o.took){const e=o.took[p];if(!T[p]&&e&&ids[e.fid]&&typeof e.ver==='string')setTook2(p,ids[e.fid],e.ver)}}
+  /* leeres Gerät: auch die übrigen Einstellungen übernehmen */
+  if(fresh&&obj(o.settings))for(const q in DEF)if(q!=='font'&&typeof o.settings[q]===typeof DEF[q])S[q]=o.settings[q];
+  saveFonts();const to=fresh&&obj(o.settings)&&ids[o.settings.font]||fresh&&ids[(o.fonts.find(f=>f&&ids[f.id])||{}).id];$('#welcome').hidden=true;setFont(to||S.font);
+  const w=[];if(fN)w.push(fN===1?'1 Schrift':fN+' Schriften');if(k)w.push(k===1?'1 neue Variante':k+' neue Varianten');if(nd)w.push(nd===1?'1 Dokument':nd+' Dokumente');
+  toast(w.length?'Aus der Sicherung geladen: '+w.join(', ')+'.':'Alles aus dieser Sicherung ist schon da.')}
 function fullBackup(){docStore();docSave();
   const docs=DOCS.list.map(d=>({id:d.id,name:d.name||'',t:d.t||0,...(d.pg?{pg:d.pg}:{}),text:ls.get(docKey(d.id))??'',edits:ls.get(edKey(d.id))||null}));
-  return JSON.stringify({format:'handschrift-backup',version:2,saved:new Date().toISOString(),fonts:FONTS.list,glyphs:GS,docs})}
+  return JSON.stringify({format:'handschrift-backup',version:3,saved:new Date().toISOString(),fonts:FONTS.list,glyphs:GS,settings:S,took:took2(),docs})}
 function docsImport(arr){let n=0;docStore();const have=new Set(DOCS.list.map(x=>x.id===DOCS.cur?text:ls.get(docKey(x.id))??''));
   for(const d of arr){if(!d||typeof d.id!=='string'||!/^d[0-9a-z]{0,24}$/.test(d.id)||typeof d.text!=='string')continue;
     const ex=DOCS.list.find(x=>x.id===d.id);if(have.has(d.text))continue;have.add(d.text);
@@ -3477,8 +3606,8 @@ function mdApply(k){
 }
 $('#tools').addEventListener('pointerdown',e=>{if(e.target.closest('button'))e.preventDefault()});
 $('#tools').addEventListener('click',e=>{const b=e.target.closest('button');if(b)mdApply(b.dataset.md)});
-const OVL=['drawer','aisheet','exsheet','gncsheet','gnrsheet','lnsheet','tplsheet','intro','setsheet'];
-function overlay(id,on){if(typeof popClose==='function')popClose(false);$('#'+id).hidden=!on;if(on&&typeof hwTitles==='function')hwTitles();$('#scrim').hidden=!OVL.some(k=>$('#'+k).hidden===false);document.body.classList.toggle('drawer-only',!$('#drawer').hidden&&OVL.every(k=>k==='drawer'||$('#'+k).hidden))}
+const OVL=['drawer','aisheet','exsheet','gncsheet','gnrsheet','lnsheet','tplsheet','intro','setsheet','pwsheet'];
+function overlay(id,on){if(id==='pwsheet'&&!on)pwDone(null);if(typeof popClose==='function')popClose(false);$('#'+id).hidden=!on;if(on&&typeof hwTitles==='function')hwTitles();$('#scrim').hidden=!OVL.some(k=>$('#'+k).hidden===false);document.body.classList.toggle('drawer-only',!$('#drawer').hidden&&OVL.every(k=>k==='drawer'||$('#'+k).hidden))}
 $('#setopen').onclick=$('#setopen2').onclick=()=>overlay('drawer',true);
 $('#dclose').onclick=()=>overlay('drawer',false);
 $('#aiopen').onclick=()=>{aiRefresh();overlay('aisheet',true)};
