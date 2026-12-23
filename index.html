@@ -249,6 +249,7 @@ textarea{min-height:340px;border-radius:14px;background:var(--bg2);border-color:
 #scrim{position:fixed;inset:0;background:rgba(10,12,20,.32);z-index:19;animation:fade .25s}
 .modal{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(660px,calc(100vw - 24px));max-height:calc(100vh - 40px);overflow:auto;background:var(--card);border-radius:22px;padding:22px;z-index:21;box-shadow:0 30px 90px -20px rgba(0,0,0,.55);animation:zoom .28s cubic-bezier(.2,.8,.2,1)}
 .modal h2{font-size:24px}
+#shbox summary{font-weight:600;cursor:pointer;padding:10px 14px}.shtxt{padding:0 14px 12px;font-size:14.5px;line-height:1.5}.shtxt ol{padding-left:20px;margin:6px 0}.shtxt code{background:var(--bg2);border-radius:5px;padding:1px 5px;font-size:12.5px;word-break:break-all}
 #aip{white-space:pre-wrap;font:13px/1.55 ui-monospace,Menlo,monospace;background:var(--bg2);padding:14px;border-radius:12px;margin:0;max-height:46vh;overflow:auto}
 .chk{align-items:flex-start;padding-top:10px}.chk input{margin-top:2px;flex:none}
 @media(max-width:900px){.editor{position:static}}
@@ -442,7 +443,7 @@ body.editing[data-tool=pen] #pages canvas{cursor:crosshair}body.editing[data-too
 <section id="text" class="compose" hidden>
   <div class="editor">
     <div class="docbar"><label for="doc" class="small">Dokument</label><select id="doc"></select>
-      <button class="b" id="docnew">＋ Neu</button><button class="b" id="docren">Umbenennen</button><button class="b warn" id="docdel">Löschen</button></div>
+      <button class="b" id="docnew">＋ Neu</button><button class="b" id="docpaste" title="Text aus der Zwischenablage als neues Dokument">📋 Einfügen</button><button class="b" id="docren">Umbenennen</button><button class="b warn" id="docdel">Löschen</button></div>
     <form id="docform" class="docbar" hidden><input id="docname" maxlength="40" aria-label="Name des Dokuments" placeholder="z. B. Deutsch: Macbeth"><button class="b p">OK</button><button class="b" type="button" id="doccancel">Abbrechen</button></form>
     <div class="edhead"><h2>Dein Text</h2><span class="small" id="tnote"></span></div>
     <div class="tools" id="tools" aria-label="Formatieren">
@@ -636,6 +637,19 @@ body.editing[data-tool=pen] #pages canvas{cursor:crosshair}body.editing[data-too
   </details>
   <pre id="aip"></pre>
   <div class="row"><button class="b p" id="aicopy">Prompt kopieren</button><span class="grow"></span><button class="b" id="aiclose">Schließen</button></div>
+  <details class="card" id="shbox" style="margin-top:12px"><summary>Antwort schneller herholen</summary>
+    <div class="shtxt">
+      <p><b>Am einfachsten:</b> Antwort in ChatGPT kopieren, hier oben beim Dokument auf <b>„📋 Einfügen“</b> tippen. Der Text kommt als neues Dokument rein.</p>
+      <p><b>Mit Kurzbefehl (iPhone/iPad):</b> Teilen in ChatGPT → dein Kurzbefehl → die App öffnet sich mit dem Text.</p>
+      <ol>
+        <li>Kurzbefehle-App → <b>+</b> → oben auf den Namen → „Im Share-Sheet anzeigen“ einschalten, Eingabe: <b>Text</b>.</li>
+        <li>Aktion <b>„URL codieren“</b> hinzufügen (codiert die Kurzbefehleingabe).</li>
+        <li>Aktion <b>„Text“</b> hinzufügen und hineinschreiben: <code id="shurl"></code> und direkt dahinter die Variable „Codierte URL“.</li>
+        <li>Aktion <b>„URLs öffnen“</b> hinzufügen. Fertig.</li>
+      </ol>
+      <p class="small">Der Kurzbefehl öffnet Safari. Nutzt du die App sonst vom Homescreen, ist deine Schrift dort getrennt gespeichert – dann lieber „📋 Einfügen“. Auf Android (z. B. Samsung) erscheint die installierte App direkt im Teilen-Menü.</p>
+      <div class="row"><button class="b" id="shcopy">Link-Anfang kopieren</button></div>
+    </div></details>
 </div>
 <div id="sheet" hidden role="dialog" aria-label="Wort bearbeiten">
   <h2 id="sword"></h2>
@@ -2621,6 +2635,14 @@ function docOpen(id){if(id===DOCS.cur){docUI();return}docStore();DOCS.cur=id;doc
 function newDoc(t='',name=''){docStore();const id='d'+Date.now().toString(36)+Math.floor(Math.random()*1e4).toString(36);
   DOCS.list.push({id,name,t:Date.now(),pg:Object.fromEntries(PGK.map(k=>[k,S[k]]))});ls.set(docKey(id),t);docSave();DOCS.cur='';docOpen(id);return id}
 $('#doc').onchange=()=>docOpen($('#doc').value);
+/* Text von außen: Zwischenablage, Link (?text=…) oder Teilen-Menü (Android) */
+function takeText(t,src){t=String(t||'').replace(/\r\n?/g,'\n').trim();if(!t)return false;
+  if(!text.trim()||text===SAMPLE){ta.value=t;ta.dispatchEvent(new Event('input'))}else newDoc(t);
+  tab('text');toast(src+' übernommen'+(DOCS.list.length>1?' (eigenes Dokument).':'.'));return true}
+$('#docpaste').onclick=async()=>{try{const t=await navigator.clipboard.readText();if(!takeText(t,'Text aus der Zwischenablage'))toast('Die Zwischenablage ist leer.')}catch(e){toast('Kein Zugriff auf die Zwischenablage. Halte im Textfeld gedrückt → Einfügen.')}};
+const SHBASE=/github\.io$/.test(location.hostname)?location.origin+location.pathname:'https://nene04673-bit.github.io/handschrift-/';
+$('#shurl').textContent=SHBASE+'?text=';
+$('#shcopy').onclick=async()=>{try{await navigator.clipboard.writeText(SHBASE+'?text=');toast('Link-Anfang kopiert.')}catch(e){toast('Kopieren ging nicht.')}};
 $('#docnew').onclick=()=>{newDoc();tab('text');ta.focus();toast('Neues Dokument angelegt.')};
 $('#docren').onclick=()=>{const d=curDoc();$('#docname').value=d.name||autoName(text);$('#docform').hidden=false;$('#docname').focus();$('#docname').select()};
 $('#doccancel').onclick=()=>{$('#docform').hidden=true};
@@ -2672,9 +2694,13 @@ if(S.conn==='manche'){S.conn='an';S.connp=.5}else if(S.conn==='alle'){S.conn='an
 $('#ptext').value=ls.get('hw.probe.v1')||PROBE;
 $('#finger').checked=ls.get('hw.finger')==='1';$('#finger').onchange=e=>ls.set('hw.finger',e.target.checked?'1':'0');
 text=ls.get(docKey());if(text===null)text=DOCS.cur==='d0'?SAMPLE:'';ta.value=text;tnote();docUI();
+let URLIN=null;try{const q=new URLSearchParams(location.search),h=new URLSearchParams(location.hash.slice(1)),g=k=>q.get(k)||h.get(k)||'';
+  const t=[g('title'),g('text'),g('url')].filter(Boolean).filter((v,i,a)=>a.indexOf(v)===i).join('\n\n');
+  if(t){URLIN=t;history.replaceState(null,'',location.pathname)}}catch(e){}
 fontUI();buildGrid();syncSet();progress();
 select(ORDER.find(c=>clen(c)===1&&vars(c).length<3)||'a');
 const anyG=Object.values(G()).some(e=>e.v&&e.v.length);
+if(URLIN)setTimeout(()=>takeText(URLIN,'Geteilter Text'),50);
 const lt=ls.get(KTAB);tab(lt==='gal'?'gal':lt==='ws'&&anyG?'ws':lt==='text'&&anyG?'text':'learn');
 if(GAL&&!FONTS.list.some(f=>anyIn(f.id)))$('#welcome').hidden=false;
 connectDb();
