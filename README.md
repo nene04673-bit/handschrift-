@@ -31,6 +31,10 @@ die Schrift bleibt auf dem eigenen Gerät.
   in Zeilen und Absätze.
 * **Eigene Schriftart (.ttf):** die gelernte Schrift als installierbare Schriftart; die Varianten jedes
   Buchstabens wechseln sich automatisch ab, Buchstabenpaare werden als Ligaturen eingesetzt.
+* **Fehlende Wörter:** Der Schrift-Check zeigt häufige Wörter (auch aus den eigenen Dokumenten), die noch aus Stücken
+  zusammengesetzt werden. Man schreibt sie direkt in der App oder auf einem Wörterblatt in GoodNotes.
+* **App anpassen** (Einstellungen): Name, Tinte, Papier und Textmarkerfarbe der App, Startseite, Schriftgröße im Textfeld
+  und welche Knöpfe über dem Textfeld stehen. Gilt je Gerät (`hw.look.v1`) und steht in der Sicherung.
 
 Zum Öffnen von PDFs nutzt die App [pdf.js](https://mozilla.github.io/pdf.js/) (Apache-2.0, in [`vendor/pdfjs`](vendor/pdfjs)).
 
@@ -59,6 +63,10 @@ setzt die App den Text zusammen („Schreiben mit echten Stücken“ in `index.h
 
 Welche Stücke nebeneinander kommen, entscheiden Naht-Kosten wie bei einer Sprachausgabe aus Aufnahmen (`edge`, `seam`,
 `tile`): Druck, Größe, Fußhöhe und Neigung sollen an der Nahtstelle zusammenpassen. So muss kaum geglättet werden.
+
+Ein Stift wird beim Aufdrücken nur bis zu einer festen Breite dicker, und die ist auf einer Seite überall gleich. Jede
+Aufnahme wird deshalb auf dieselbe Obergrenze umgerechnet (`inkTop`, `inkCap`), Druckschwankungen gibt es nur darunter.
+Auch die Abweichung vom üblichen Buchstabenabstand stammt aus den Aufnahmen (`gaps`), nicht aus dem Zufall.
 
 Neben `prof` (Abstände und Schwankung dieser Hand) steht in `old`, welche Proben frühere Fassungen der Datei hatten. Beim
 Aktualisieren ersetzt die App genau diese, alles Selbstgeschriebene bleibt. Wer eine Fassung ablöst, muss ihre Kennungen
