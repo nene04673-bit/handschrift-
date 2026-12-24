@@ -19,6 +19,8 @@ die Schrift bleibt auf dem eigenen Gerät.
   in der eigenen Schrift. Speichern als PDF oder als GoodNotes-Datei mit dem Arbeitsblatt als Papier.
 * **In GoodNotes weiterschreiben:** eine exportierte `.goodnotes`-Datei wählen, der Text wird unter die letzte
   beschriebene Zeile geschrieben, weitere Seiten werden angehängt.
+* **Aus echten Notizen lernen:** eigene `.goodnotes`-Hefte auswählen, die App baut daraus eine Schrift aus echten
+  Wörtern und Buchstaben (siehe [unten](#aus-echten-notizen-lernen)).
 * **Handschrift → Text:** liest GoodNotes' eigene Schrifterkennung aus einer `.goodnotes`-Datei und ordnet sie
   in Zeilen und Absätze.
 * **Eigene Schriftart (.ttf):** die gelernte Schrift als installierbare Schriftart; die Varianten jedes
@@ -52,6 +54,28 @@ setzt die App den Text zusammen („Schreiben mit echten Stücken“ in `index.h
 Neben `prof` (Abstände und Schwankung dieser Hand) steht in `old`, welche Proben frühere Fassungen der Datei hatten. Beim
 Aktualisieren ersetzt die App genau diese, alles Selbstgeschriebene bleibt. Wer eine Fassung ablöst, muss ihre Kennungen
 (`varId` in `index.html`) dort ergänzen, sonst bleiben alte Proben auf den Geräten liegen.
+
+## Aus echten Notizen lernen
+
+Der Abschnitt `ZL` in `index.html` macht aus GoodNotes-Heften so eine Schrift, alles auf dem Gerät und ohne KI:
+
+1. `EX.fromGoodnotes` liest je Wort die Striche und die Lesungen, die GoodNotes im Suchindex ablegt.
+2. `ZL.run` lernt aus den Wörtern des Hefts, wie jeder Buchstabe dieser Hand aussieht (Strichrichtungen, Lage, Größe;
+   lineare Trennung), sucht je Wort die beste Aufteilung der Striche und wiederholt das ein paar Mal. Jedes Wort beurteilt
+   am Ende ein Modell, das dieses Wort nicht kennt.
+3. `ZL.pack` stellt Wörter und einzelne Zeichen zusammen. Übernommen wird, was mit mindestens 90 % Sicherheit stimmt, den
+   Rest kann man unter „Kurz prüfen“ bestätigen.
+
+Gemessen an zwölf Heften mit geprüftem Text: 98 von 100 übernommenen Wörtern sind richtig gelesen. Druckschrift und halb
+verbundene Schrift klappen am besten. Bei durchgehender Schreibschrift sitzt nicht jeder Schnitt zwischen zwei Buchstaben,
+deshalb biegt die App dort die Enden aufeinander zu (`bend`) und zeigt einen Hinweis.
+
+Als Starthilfe für seltene Buchstaben dienen Muster aus den Hershey Fonts („Sans 1-stroke“ und „Script 1-stroke“), umgewandelt
+in ein eigenes Format:
+
+> The Hershey Fonts were originally created by Dr. A. V. Hershey while working at the U. S. National Bureau of Standards.
+> The format of the Font data in this distribution was originally created by James Hurt, Cognition, Inc., 900 Technology
+> Park Drive, Billerica, MA 01821 (mit-eddie!ci-dandelion!hurt).
 
 ## GoodNotes-Format
 

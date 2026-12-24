@@ -304,6 +304,21 @@ Textmarker: Körper `f5 = 1`, Alpha 0,5.
   Punkte der zugehörigen Striche (`f7` → `f4` = `{1: x, 2: y}` in Canvas-
   Einheiten). Daraus lässt sich der Text der Seite in Zeilen ordnen
   (so macht es „Handschrift in Text umwandeln“ in der App).
+* Felder eines Wort-Eintrags: `f3` Lesungen (bis zu fünf) mit Bewertung `f4` (Form und Sprache zusammen),
+  `f5`/`f6` zweite Liste mit Wahrscheinlichkeiten, `f10`/`f9` dritte Liste (nur die Form), `f7` Striche,
+  `f11` Sprache. Die erste Lesung stimmt nicht immer, die richtige steht aber meist unter den fünf.
+* `search/<ID>` gehört zu `notes/<ID>`. Die Punkte eines Strichs sind das **Kontrollpolygon** seiner Kurve:
+  Start, `c1`, `e1`, `c2`, `e2` … Die Kurve selbst läuft je Abschnitt von `x0` über `(x0 + 2c + e) / 4` nach `e`.
+  Das gilt für jeden Stift. Wer die Punkte einfach verbindet, bekommt zu eckige und zu große Bögen.
+* Neuere Dateien kürzen die Strich-IDs im Index zu Zahlen, die sich auch wiederholen. Zuordnen lassen sich die
+  Striche trotzdem: gleiche Punktzahl und gleicher Abstand der Enden.
+* Mit dem **Lasso verschobene** Striche stehen nur im Index an ihrer neuen Stelle, die Seite behält die alte
+  Geometrie. In einem Probeheft waren das vier von fünf Strichen.
+* Manchmal hängt ein Strich am Nachbarwort (der Stamm vom t in „mit“). Zeitliche Reihenfolge und Lage zeigen,
+  wohin er gehört.
+* Der Kugelschreiber hat keinen Umriss in der Seite, seine Kurve steht nur im Index (gleichbleibende Breite).
+  Beim Füller hängen Ansatz und Auslauf am eingestellten Stift: Die Enden haben rund 36 % und 30 % oder rund
+  72 % und 65 % der größten Breite.
 * `search/<Anhang>`: `04 10 01 1a 00` (= `{2: 1, 3: ""}` mit Längenpräfix).
 * **Optional**: Ältere Dateien haben ein leeres `index.search.pb` und gar
   keinen `search/`-Ordner. Für neue Seiten lässt man den Eintrag weg,

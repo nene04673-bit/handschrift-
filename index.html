@@ -366,6 +366,20 @@ textarea:focus-visible{outline:0;border-color:var(--ink);box-shadow:0 0 0 1px va
 .exi canvas{width:100%;height:100%;display:block}
 .exi span{position:absolute;top:2px;left:5px;font-size:12px;color:#7a7466}
 .exi[aria-pressed=false]{opacity:.3;background:transparent}
+/* Aus echten Notizen lernen */
+#welcome{flex-wrap:wrap}#welcome .grow{flex:1 1 100%}
+.lnw{margin:18px 0 4px}.lnw p{margin:0 0 6px;font-variant-numeric:tabular-nums}
+.lnpv{display:block;width:100%;height:172px;margin:16px 0 0;border:1px solid var(--line);border-radius:12px;background:var(--paper)}
+.lnsum{margin:12px 0 10px;font-size:16px;line-height:1.45}
+.lnname{display:block;width:100%;height:44px;margin:8px 0 0;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font-size:16px}.lnname[hidden]{display:none}
+.lnrev{margin:12px 0 0}.lnrev>summary{gap:10px;padding:0 14px}.lnrev>summary .small{font-weight:400;margin:0 auto 0 0}.lnrev>div{padding:0 14px 14px}.lnrev>div>p{margin:0 0 10px}
+.lnlow{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+.lnc{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--bg)}.lnc.on{border-color:var(--tinte);box-shadow:inset 0 0 0 1px var(--tinte)}
+.lnc canvas{display:block;width:100%;height:74px;background:var(--paper)}
+.exi.wd{height:auto;display:flex;flex-direction:column;overflow:hidden}.exi.wd canvas{height:62px}.exi.wd span{position:static;padding:5px 8px 6px;border-top:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:14px;line-height:1.25;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.exi.wd[aria-pressed=true]::after{top:auto;bottom:5px;right:8px;font-size:13px;color:light-dark(#2b7a3d,#86d39b)}
+.lnch{display:flex;flex-wrap:wrap;gap:6px;padding:8px}.lnch button{min-height:40px;max-width:100%;padding:0 12px;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--ink);font-size:15px;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+.lnch button[aria-pressed=true]{background:var(--tinte);border-color:var(--tinte);color:var(--bg)}.lnch button.lned{color:var(--mute)}
+.lnch input{flex:1 1 120px;min-width:0;height:40px;padding:0 10px;border:1px solid var(--tinte);border-radius:9px;background:var(--bg);color:var(--ink);font-size:16px}
 .exi[aria-pressed=true]::after{content:"✓";position:absolute;right:5px;top:2px;font-size:12px;color:#2b7a3d}
 #exsample{white-space:pre-wrap;background:var(--bg2);border-radius:10px;padding:10px 12px;font-size:15px;margin:8px 0}
 #exres h3{margin:16px 0 2px}
@@ -613,7 +627,7 @@ details.fmt .md{margin:4px 0 8px}
   <span class="tabi" id="tabi"></span>
 </div></nav>
 <main>
-<div class="welcome" id="welcome" hidden><span class="grow"><b>Willkommen!</b> Schreib jeden Buchstaben ein paar Mal mit dem Apple Pencil, füg dann Text ein und bekommst ihn in deiner Handschrift als PDF für GoodNotes. Noch schneller: Übernimm eine geteilte Schrift.</span><button class="b p" id="gogal">Schriften ansehen</button></div>
+<div class="welcome" id="welcome" hidden><span class="grow"><b>Willkommen!</b> Schreib jeden Buchstaben ein paar Mal mit dem Apple Pencil, füg dann Text ein und bekommst ihn in deiner Handschrift als PDF für GoodNotes. Noch schneller und am ähnlichsten: Lass die App aus deinen GoodNotes-Notizen lernen.</span><button class="b p" id="lnopen3">Aus Notizen lernen</button><button class="b" id="gogal">Geteilte Schriften</button></div>
 <section id="learn" class="learn">
   <div class="write">
     <div class="banner" id="wordban" hidden><span class="grow">Schreib das ganze Wort in einem Zug, so wie du es normal schreibst. Danach geht es zurück zur Vorschau.</span><button class="b" id="backpv">Zurück zur Vorschau</button></div>
@@ -638,7 +652,7 @@ details.fmt .md{margin:4px 0 8px}
   <div>
     <div class="probe"><canvas id="probe" aria-label="Probesatz in deiner Schrift"></canvas><input id="ptext" aria-label="Probesatz ändern"></div>
     <div class="pchips" id="pchips" aria-label="Probesatz wählen"><button type="button" data-p="0">Alle Buchstaben</button><button type="button" data-p="1">Wiederholungen</button><button type="button" data-p="2">Umlaute und ß</button><button type="button" data-p="3">Zahlen</button></div>
-    <div class="row" style="margin:0 0 10px"><button class="b" id="exopen">Schriftprobe aus GoodNotes auslesen</button></div>
+    <div class="row" style="margin:0 0 10px"><button class="b" id="lnopen2">✦ Aus echten Notizen lernen</button><button class="b" id="exopen">Schriftprobe auslesen</button></div>
     <div class="small"><span id="progt"></span></div>
     <div class="prog"><div id="progb"></div></div>
     <details class="card fchk" id="chk"><summary>Schrift-Check <span class="small" id="chksum"></span></summary>
@@ -771,7 +785,7 @@ details.fmt .md{margin:4px 0 8px}
         <button data-p="mit"><b>Mitschrift</b><span>schnell, verbunden, etwas unruhig</span></button>
         <button data-p="klausur"><b>Klausur</b><span>unter Zeitdruck, wird zum Ende müder</span></button>
       </div>
-      <button class="b lnopen" id="lnopen">✦ Aus meinen echten Notizen lernen …</button>
+      <button class="b lnopen" id="lnopen">✦ Aus echten Notizen lernen …</button>
       <button class="b lnopen" id="introopen">? So funktioniert die App</button></section>
     <details class="card" open><summary>Schrift<small>Größe, Stift und Tinte</small></summary><div class="set">
       <label for="r-size">Größe</label><input type="range" id="r-size" data-k="size" min="0.7" max="1.4" step="0.025">
@@ -874,12 +888,13 @@ details.fmt .md{margin:4px 0 8px}
   <div class="idots" id="idots" aria-hidden="true"></div>
   <div class="row"><button class="b" id="iskip">Überspringen</button><span class="grow"></span><button class="b" id="iback">Zurück</button><button class="b p" id="inext">Weiter</button></div>
 </div>
-<div id="lnsheet" class="modal" hidden role="dialog" aria-label="Aus deinen Notizen lernen">
-  <h2>Aus deinen Notizen lernen</h2>
-  <p class="small" style="font-size:15px;margin:6px 0 10px">Wähl ein GoodNotes-Notizbuch mit ganz normal geschriebenen Notizen (in GoodNotes: Teilen → Exportieren → Format „GoodNotes“). Die App misst, wie groß und wie schräg du schreibst, wie weit Buchstaben und Wörter auseinander stehen und wie oft du Buchstaben verbindest. Deine Buchstaben bleiben, wie sie sind – angepasst werden die Regler und, wenn du willst, deine Eigenheiten: wie hoch einzelne Buchstaben werden, wie deine i-Punkte aussehen, wie unregelmäßig die Lücken sind.</p>
-  <div class="row"><button class="b p" id="lnpick">GoodNotes-Datei wählen</button><span class="grow"></span><button class="b" id="lnclose">Schließen</button></div>
-  <input type="file" id="lnfile" hidden>
-  <div id="lnres" aria-live="polite"></div>
+<div id="lnsheet" class="modal" hidden role="dialog" aria-label="Aus echten Notizen lernen">
+  <h2>Aus echten Notizen lernen</h2>
+  <p class="small" style="font-size:15px;margin:6px 0 8px">Wähl ein oder mehrere GoodNotes-Hefte mit ganz normal geschriebenen Notizen. Die App sucht deine Wörter heraus, zerlegt sie in Buchstaben und schreibt danach mit deinen echten Strichen. Ein Heft reicht für den Anfang, mit jedem weiteren wird die Schrift ähnlicher.</p>
+  <p class="small" style="margin:0 0 10px">So bekommst du die Dateien: in GoodNotes „Teilen“, dann „Exportieren“, Format „GoodNotes“. Alles wird auf deinem Gerät ausgewertet, nichts wird hochgeladen.</p>
+  <div class="row"><button class="b p" id="lnpick">Hefte auswählen</button><span class="grow"></span><button class="b" id="lnclose">Schließen</button></div>
+  <input type="file" id="lnfile" multiple hidden>
+  <div id="lnres"></div>
 </div>
 <div id="gncsheet" class="modal" hidden role="dialog" aria-label="In GoodNotes weiterschreiben">
   <h2>In GoodNotes weiterschreiben</h2>
@@ -1655,21 +1670,23 @@ const wflags=chars=>{const f=k=>{const c=chars.find(c=>c[k]);return c?c[k]:0};re
 /* CLR: wie sehr deutliche Buchstaben bevorzugt werden. 1 im Text, mehr bei langsamem Schreiben und in Überschriften, weniger unter Zeitdruck */
 let CLR=0;
 const recC=new WeakMap(),pcC=new WeakMap(),RECL=18,SP0={m:.12,s:.05,r:{},l:{}};
-function recs(){const g=G();let r=recC.get(g);if(r&&r.gen===gen)return r;const m=new Map();let n=0;const add=(t,c)=>{const l=m.get(t);if(l)l.push(c);else m.set(t,[c])};
+function recs(){const g=G();let r=recC.get(g);if(r&&r.gen===gen)return r;const m=new Map();let n=0,tp=0,tn=0;const add=(t,c)=>{const l=m.get(t);if(l)l.push(c);else m.set(t,[c])};
   for(const k in g){const e=g[k];if(!e||!e.v)continue;const a=Array.from(k),L=a.length;
     for(const v of e.v){
       /* einzeln in der App geschriebene Zeichen: stehen als ganzes „Wort“ zur Wahl, raw = noch auf Größe zu bringen */
       if(!v.m){if(L===1)add(k,{v,i:0,j:1,L,a,raw:1});continue}
-      n++;const bad=v.x;for(let i=0;i<L;i++){let t='';for(let j=i+1;j<=L&&j-i<=RECL;j++){if(bad&&bad.includes(j-1))break;t+=a[j-1];add(t,{v,i,j,L,a})}}}}
-  r={gen,n,m};recC.set(g,r);return r}
+      n++;if(n%3===1)for(let i=0;i<L-1;i++)if(isLet(a[i])&&isLet(a[i+1])){tn++;if(tied(v,i))tp++}
+      const bad=v.x;for(let i=0;i<L;i++){let t='';for(let j=i+1;j<=L&&j-i<=RECL;j++){if(bad&&bad.includes(j-1))break;t+=a[j-1];add(t,{v,i,j,L,a})}}}}
+  /* tie: Anteil der Nachbarn an einem Strich, ab etwa einem Drittel ist es Schreibschrift */
+  r={gen,n,m,tie:tn>40?tp/tn:0};recC.set(g,r);return r}
 /* hängen die Buchstaben i und i+1 dieser Aufnahme an einem Strich? */
 const tied=(v,i)=>v.m.some(m=>{for(let t=2;t<m.length;t+=2)if((m[t-2]===i&&m[t]===i+1)||(m[t-2]===i+1&&m[t]===i))return true;return false});
 /* Teilstück i…j-1 einer Aufnahme als eigene Probe (Buchstaben neu gezählt) */
-function piece(c){if(c.raw)return null;const{v,i,j}=c;let M=pcC.get(v);if(!M)pcC.set(v,M=new Map());const key=i*64+j;let r=M.get(key);if(r)return r;const s=[],m=[];
-  v.s.forEach((st,q)=>{const mm=v.m[q]||[0],e=st.length/3-1;let a=0,cur=null;const flush=()=>{if(cur){s.push(st.slice(cur.a*3,(cur.b+1)*3));m.push(cur.m);cur=null}};
-    for(let t=0;t<mm.length;t+=2){const b=t+1<mm.length?mm[t+1]:e;if(mm[t]>=i&&mm[t]<j){if(cur)cur.m.push(cur.b-cur.a,mm[t]-i),cur.b=b;else cur={a,b,m:[mm[t]-i]}}else flush();a=b}flush()});
+function piece(c){if(c.raw)return null;const{v,i,j}=c;let M=pcC.get(v);if(!M)pcC.set(v,M=new Map());const key=i*64+j;let r=M.get(key);if(r)return r;const s=[],m=[];let oe,os;
+  v.s.forEach((st,q)=>{const mm=v.m[q]||[0],e=st.length/3-1;let a=0,cur=null;const flush=nx=>{if(cur){if(nx>=j)oe=s.length;if(cur.pv<i)os=s.length;s.push(st.slice(cur.a*3,(cur.b+1)*3));m.push(cur.m);cur=null}};
+    for(let t=0;t<mm.length;t+=2){const b=t+1<mm.length?mm[t+1]:e;if(mm[t]>=i&&mm[t]<j){if(cur)cur.m.push(cur.b-cur.a,mm[t]-i),cur.b=b;else cur={a,b,m:[mm[t]-i],pv:t?mm[t-2]:undefined}}else flush(mm[t]);a=b}flush()});
   let x0=1e9,x1=-1e9;for(const st of s)for(let t=0;t<st.length;t+=3){if(st[t]<x0)x0=st[t];if(st[t]>x1)x1=st[t]}
-  if(!s.length)r=null;else r={w:Math.max(.02,x1-x0),s:Math.abs(x0)<1e-9?s:s.map(st=>st.map((n,t)=>t%3===0?n-x0:n)),m};M.set(key,r);return r}
+  if(!s.length)r=null;else r={w:Math.max(.02,x1-x0),s:Math.abs(x0)<1e-9?s:s.map(st=>st.map((n,t)=>t%3===0?n-x0:n)),m,oe,os};M.set(key,r);return r}
 /* Größe und Fußhöhe eines Stücks gegenüber dem, was bei dieser Hand üblich ist (prof.r): nur Ausreißer werden sanft zurückgeholt */
 const evC=new WeakMap(),HANG=/[gjpqyßfQJ,;()"'„“”*^²³°\-–_=+·<>\/]/;
 function even(v,u){let r=evC.get(v);if(r)return r;const R=(eig()||{}).r||{},lo=[],hi=[],ex=(x,t)=>x>t?x-t:x<-t?x+t:0;
@@ -1677,17 +1694,18 @@ function even(v,u){let r=evC.get(v);if(r)return r;const R=(eig()||{}).r||{},lo=[
   let h=0,w=0,f=0,n=0;Array.from(u).forEach((c,i)=>{if(lo[i]===undefined||HANG.test(c))return;if(isLet(c)||/\d/.test(c)){f+=lo[i]/.37;n++;if(R[c]&&!/[iäöüÄÖÜé]/.test(c)){const g=R[c]>1.3?2:1;h+=g*Math.log(Math.max(.3,Math.min(3,(hi[i]-lo[i])/.37/R[c])));w+=g}}});
   r={k:w?Math.exp(-.8*ex(h/w+.055,.12)):1,y:n?.75*.37*ex(f/n-.055,.11):0};evC.set(v,r);return r}
 /* dickerer Stift als in den Notizen: Buchstaben innerhalb des Stücks auseinanderrücken */
-function spread(v,d){if(!(d>.002))return v;let mx=0;const s=v.s.map((st,q)=>{const mm=v.m[q]||[0],o=st.slice();let a=0;for(let t=0;t<mm.length;t+=2){const b=t+1<mm.length?mm[t+1]:st.length/3-1;for(let k=t?a+1:a;k<=b;k++)o[3*k]+=mm[t]*d;mx=Math.max(mx,mm[t]);a=b}return o});return{w:v.w+mx*d,s,m:v.m}}
+function spread(v,d){if(!(d>.002))return v;let mx=0;const s=v.s.map((st,q)=>{const mm=v.m[q]||[0],o=st.slice();let a=0;for(let t=0;t<mm.length;t+=2){const b=t+1<mm.length?mm[t+1]:st.length/3-1;for(let k=t?a+1:a;k<=b;k++)o[3*k]+=mm[t]*d;mx=Math.max(mx,mm[t]);a=b}return o});return{w:v.w+mx*d,s,m:v.m,oe:v.oe,os:v.os}}
 const isLet=c=>!!c&&/\p{L}/u.test(c);
 /* bestes Stück für a[i…j-1]: gleiche Stellung im Wort, gleiche Nachbarn, kein Schnitt durch einen Strich, lange nicht benutzt */
-function recPick(C,a,i,j,rng,mem){const n=a.length,N=C.length,k=Math.min(N,j-i>1?24:16);let q=Math.floor(rng()*N);const st=N>k?1+Math.floor(rng()*(N/k)):1;let B=null;
+const HIGH=new Set('bovwröBOVWPT');
+function recPick(C,a,i,j,rng,mem,tie){const n=a.length,N=C.length,k=Math.min(N,j-i>1?24:16);let q=Math.floor(rng()*N);const st=N>k?1+Math.floor(rng()*(N/k)):1;let B=null;
   const s0=i===0||!isLet(a[i-1]),e0=j===n||!isLet(a[j]),T=S.tempo??.35,cl=CLR||(T<.35?1+(.35-T)*5:Math.max(.3,1-(T-.35)*1.5));
   for(let t=0;t<k;t++,q=(q+st)%N){const c=C[q];let z=rng()*.3;
     if(c.s===undefined){c.s=c.i===0||!isLet(c.a[c.i-1]);c.e=c.j===c.L||!isLet(c.a[c.j]);
       /* Schnitt durch einen durchgehenden Strich; flüchtig geschriebene Buchstaben versteht man nur im ganzen Wort (y: kaum, o: etwas undeutlich) */
       c.c=c.raw?.1:(!c.s&&tied(c.v,c.i-1)?.4:0)+(!c.e&&tied(c.v,c.j-1)?.4:0);const cnt=l=>l?l.reduce((n,b)=>n+(b>=c.i&&b<c.j?1:0),0):0;c.y=.45*cnt(c.v.y)+.28*cnt(c.v.o)}
     z+=c.c+c.y*(c.j-c.i===c.L&&j-i===n?.35*Math.max(1,cl):1)*cl;
-    if(s0!==c.s)z+=.12;else if(!s0&&a[i-1]===c.a[c.i-1])z-=.12;
+    if(s0!==c.s)z+=.12;else if(!s0&&a[i-1]===c.a[c.i-1])z-=.12;else if(!s0&&tie>.35&&HIGH.has(a[i-1])!==HIGH.has(c.a[c.i-1]))z+=.4;
     if(e0!==c.e)z+=.12;else if(!e0&&a[j]===c.a[c.j])z-=.12;
     const u=mem&&mem.u.get(c.v);if(u)z+=1.2*u.c*Math.exp((u.t-mem.t)/(j-i>1?40:12));
     if(!B||z<B.z)B={z,c}}
@@ -1696,7 +1714,7 @@ function recPick(C,a,i,j,rng,mem){const n=a.length,N=C.length,k=Math.min(N,j-i>1
 function tile(a,rng,R,mem,own){const n=a.length,best=new Array(n+1);best[n]={z:0};
   for(let i=n-1;i>=0;i--){let B=null,t='';
     for(let j=i+1;j<=n&&j-i<=RECL;j++){t+=a[j-1];const C=R.m.get(t);if(!C){if(j===i+1&&!B)B={z:1.6+best[j].z,j,c:null};break}
-      const r=recPick(C,a,i,j,rng,mem),z=1+r.z+best[j].z;if(!B||z<B.z)B={z,j,c:r.c}}
+      const r=recPick(C,a,i,j,rng,mem,R.tie),z=1+r.z+best[j].z;if(!B||z<B.z)B={z,j,c:r.c}}
     if(own&&own.i===i){const z=.4+best[own.j].z;if(z<B.z)B={z,j:own.j,own:1}}
     best[i]=B}
   const o=[];for(let i=0;i<n;i=best[i].j){const b=best[i];o.push({u:a.slice(i,b.j).join(''),c:b.c,own:b.own});if(b.c&&mem){const u=mem.u.get(b.c.v);mem.u.set(b.c.v,{t:mem.t,c:u?Math.min(2,1+u.c*Math.exp((u.t-mem.t)/40)):1})}}
@@ -1705,6 +1723,9 @@ function tile(a,rng,R,mem,own){const n=a.length,best=new Array(n+1);best[n]={z:0
 function touch(pv,psc,cv,csc,psl,csl){const a=prof(pv),b=prof(cv),yc=i=>(i+.5)*.1-.45;let d=-1e9;
   for(let i=0;i<15;i++){if(a.R[i]===null)continue;for(let j=Math.max(0,i-1);j<=Math.min(14,i+1);j++){if(b.L[j]===null)continue;d=Math.max(d,a.R[i]*psc+psl*yc(i)-b.L[j]*csc-csl*yc(j))}}
   return d<-1e8?pv.w*psc:d}
+/* Verbundene Schrift: endet das linke Stück mitten im Strich und beginnt das rechte auch so, werden beide Enden aufeinander zu gebogen und treffen sich genau.
+   dx,dy = Abstand der Enden in em; w = Wirkung ab dem Ende (0…1) */
+function bend(v,q,end,dx,dy){const st=v.s[q].slice(),n=st.length/3,D=.34;let l=0;for(let k=0;k<n;k++){const i=3*(end?n-1-k:k);if(k){const p=end?i+3:i-3;l+=Math.hypot(v.s[q][i]-v.s[q][p],v.s[q][i+1]-v.s[q][p+1])}if(l>=D)break;const w=(1-l/D)**2*(1+2*l/D);st[i]+=dx*w;st[i+1]+=dy*w}return{...v,s:v.s.map((o,i)=>i===q?st:o)}}
 function buildRec(chars,seed,em,fat,R){
   const T=S.tempo??.35,fT=.4+1.7*T,hx=Math.max(0,T-.35),rng=mulberry(seed),N=()=>(rng()+rng()+rng()-1.5)*2,mm=S.messy*2*(1+fat)*fT,q=S.vary/.6*fT,items=[],miss=[];em*=1+.07*fat;
   const txt=chars.map(c=>c.c).join(''),bold=chars.some(c=>c.b),hl=chars.some(c=>c.hl),pf=eig(),sp=pf&&pf.sp||SP0,pwb=bold?1+(BOLDK-1)*.68:1,ex=Math.max(0,penEm(em,pwb)-(sp.pn||.13)),dg=S.gap-(sp.g??.115);
@@ -1723,13 +1744,16 @@ function buildRec(chars,seed,em,fat,R){
     if(ex&&rec)v=spread(v,ex*(bold?1.3:.9));
     const hr=ex&&loopN(u)?holes(v)[loopN(u)-1]||0:0,fx=ex?Math.min(.3,Math.max((bold?3:1.6)*ex,hr>.025?(penEm(em,pwb)*.5+.025)/hr-1:0)):0,l=items[items.length-1],k=rec?1:2.2;
     const E=rec?even(v,u):{k:1,y:0},s=wsc*E.k*(1-.06*hx)*(1+capS(N()*.012*k*mm,.05)),r=wtl+capS(N()*.006*k*mm,.03),sl=wsl+capS(N()*.012*k*q,.05);
-    const wp={rec,dd:0,dy2:0,sx:capS(N()*.018*k*q,.08)+(S.wide-1)+.12*hx+fx,sy:capS(N()*.014*k*q,.06),sl,A:rec?0:.01*q*rng(),f:1+rng()*2,ph:rng()*6.283,pw:wpw*(1+(rng()-.5)*.09*q)*pwb,el:S.shapev>0?elast(rng,S.shapev*(rec?.32:.7)):null,tl:g.src&&g.src.a,ms:g.src&&g.src.ms,ex,fy:Math.min(.2,1.4*ex),um:/[ÄÖÜ]/.test(u)?1:0,cp:nl===1&&/[\p{Lu}\p{N}]/u.test(u)?1:0};
+    const wp={rec,dd:0,dy2:0,sx:capS(N()*.018*k*q,.08)+(S.wide-1)+.12*hx+fx,sy:capS(N()*.014*k*q,.06),sl,A:rec?0:.01*q*rng(),f:1+rng()*2,ph:rng()*6.283,pw:wpw*(rec?1:1+(rng()-.5)*.09*q)*pwb,el:S.shapev>0?elast(rng,S.shapev*(rec?.32:.7)):null,tl:g.src&&g.src.a,ms:g.src&&g.src.ms,ex,fy:Math.min(.2,1.4*ex),um:/[ÄÖÜ]/.test(u)?1:0,cp:nl===1&&/[\p{Lu}\p{N}]/u.test(u)?1:0};
     let x=0;
     if(l){const c0=Array.from(l.ch).pop(),c1=Array.from(u)[0],ls=l.s*(1+l.wp.sx),cs=s*(1+wp.sx);
       const t=sp.m+(sp.r[c0]||0)+(sp.l[c1]||0),d=t+dg+ex*.9+capS(N()*sp.s*Math.min(1.3,.4+.6*mm),.14);
       if(l.gapAfter)x=l.gx/em+l.v.w*ls+.45;
       else if(PUN.has(c1))x=l.gx/em+l.v.w*ls+Math.max(S.thick*.7/em,(sp.p&&sp.p[c1]||.15)+dg*.5+ex*.6+capS(N()*.04*mm,.07));
-      else x=l.gx/em+Math.max(touch(l.v,ls,v,cs,l.s*l.wp.sl,s*sl)+Math.max(.05,d),ls*l.v.w*.35)}
+      else{x=l.gx/em+Math.max(touch(l.v,ls,v,cs,l.s*l.wp.sl,s*sl)+Math.max(.05,d),ls*l.v.w*.35);
+        if(R.tie>.35&&rec&&l.wp.rec&&l.v.oe>=0&&v.os>=0){const A=l.v.s[l.v.oe],B=v.s[v.os],ax=A[A.length-3],ay=A[A.length-2],bx=B[0],by=B[1],ly=l.s*(1+l.wp.sy),cy=s*(1+wp.sy),xx=l.gx/em+ax*ls+l.s*l.wp.sl*ay-bx*cs-s*sl*by,dy=ay*ly-by*cy,e=Math.max(0,dg+ex*.9);
+          /* nur wenn die Enden ungefähr auf gleicher Höhe liegen und das Stück dabei nicht in den Nachbarn rutscht */
+          if(Math.abs(dy)<.3&&xx>l.gx/em+ls*l.v.w*.3&&xx<x+.35){x=xx+e;l.v=bend(l.v,l.v.oe,true,e/2/ls,-dy/2/ly);v=bend(v,v.os,false,-e/2/cs,dy/2/cy)}}}}
     items.push({ch:u,v,gx:x*em,s,r,dy:wdy+x*em*wtl+(E.y*s+capS(N()*.01*k*mm,.04))*em,wp,adv:(v.w*s*(1+wp.sx)+S.gap)*em});prev=g}
   const l=items[items.length-1];return{items,width:l?l.gx+l.adv:0,miss,whole:false,hl,em,fl:wflags(chars),z:ps.z}}
 function buildWord(chars,seed,em,fat){
@@ -1850,7 +1874,8 @@ const PMED=new WeakMap(),FMED=new WeakMap();
 const medP=v=>{let m=PMED.get(v);if(m==null){const a=[];let N=0;for(const st of v.s)N+=st.length/3;const sk=3*Math.max(1,Math.floor(N/64));for(const st of v.s)for(let i=2;i<st.length;i+=sk)a.push(st[i]);a.sort((x,y)=>x-y);m=a.length?a[a.length>>1]:.5;PMED.set(v,m)}return m};
 function fontMedP(){const g=G();let f=FMED.get(g);if(f&&f.gen===gen)return f.m;const a=[];for(const c in g){const e=g[c];if(e&&e.v)for(const v of e.v)a.push(medP(v))}a.sort((x,y)=>x-y);const m=a.length?a[a.length>>1]:.5;FMED.set(g,{gen,m});return m}
 function inkGlyph(out,v,X,B,em,s,r,wp){
-  const dP=(S.evenp??1)*(fontMedP()-medP(v));
+  /* echte Aufnahmen sind schon auf ihr Wort bezogen, ihr Druck bleibt, wie er war */
+  const dP=wp.rec?0:(S.evenp??1)*(fontMedP()-medP(v));
   const cx=v.w/2,co=Math.cos(r),si=Math.sin(r),sx=wp.sx,sy=wp.sy;let Lv=0;if(wp.ms)for(const q of v.s)for(let i=3;i<q.length;i+=3)Lv+=Math.hypot(q[i]-q[i-3],q[i+1]-q[i-2]);
   /* Oberlängen dürfen hoch hinaus, weichen aber der Unterlänge aus der Zeile darüber aus */
   if(LIM&&LIM.low){let m=-1e9;const b0=Math.floor((X-2)/3),b1=Math.floor((X+v.w*em*s*(1+sx)+3)/3);for(let q=b0;q<=b1;q++)m=Math.max(m,LIM.low[q]??-1e9);LIM.a=Math.max(LIM.a0,Math.min(LIM.a1,B-m-1.2-S.thick*.6))}
@@ -2690,21 +2715,36 @@ async function unzip(buf){const u=new Uint8Array(buf),d=new DataView(u.buffer,u.
     F[td.decode(u.subarray(p+46,p+46+nl))]={m,cs,lo};p+=46+nl+xl+cl}
   return{names:Object.keys(F),async get(name){const f=F[name],s=f.lo+30+d.getUint16(f.lo+26,true)+d.getUint16(f.lo+28,true),data=u.subarray(s,s+f.cs);
     if(f.m===0)return data;if(f.m!==8)throw new Error('zip-m');return new Uint8Array(await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer())}}}
-/* Erkannte Wörter aus GoodNotes' Suchindex: [{lab, s:[[x,y,x,y,…]]}] (y nach unten) */
+/* Erkannte Wörter aus GoodNotes' Suchindex: [{lab, cand, s:[[x,y,x,y,…]], ids}] (y nach unten). cand: alle Lesungen, die GoodNotes anbietet, mit ihren Bewertungen */
 function words(b,sw=[]){const P=GN.parse,out=[],f32=v=>new DataView(v.buffer,v.byteOffset,4).getFloat32(0,true);
-  for(const[fn,wt,v]of P(b)){if(fn!==6||wt!==2)continue;let lab=null;const s=[],ids=[];
-    for(const[g,w,x]of P(v)){if(g===3&&w===2&&lab===null)lab=td.decode(x);
+  for(const[fn,wt,v]of P(b)){if(fn!==6||wt!==2)continue;let lab=null;const s=[],ids=[],T={3:[],5:[],10:[]},C={4:[],6:[],9:[]};
+    for(const[g,w,x]of P(v)){if(w===2&&T[g]){const t=td.decode(x).trim();T[g].push(t);if(g===3&&lab===null)lab=t}
+      if(w===2&&C[g])for(let i=0;i+3<x.length;i+=4)C[g].push(f32(x.subarray(i)));
       if(g===7&&w===2){const pts=[];let id='';for(const[h,hw,y]of P(x)){if(h===1&&hw===2)id=td.decode(y);if(h===4&&hw===2){const q={};for(const[k,kw,z]of P(y))if(kw===5)q[k]=f32(z);pts.push(q[1]||0,q[2]||0)}if(h===6&&hw===5)sw.push(f32(y))}if(pts.length){s.push(pts);ids.push(id)}}}
     /* GoodNotes führt auch Leerzeichen als Wort und hängt ihnen Striche des nächsten Worts an: weglassen */
-    if(lab&&lab.trim()&&s.length)out.push({lab:lab.trim(),s,ids})}
+    if(!lab||!s.length)continue;const m=new Map();[[3,4],[5,6],[10,9]].forEach(([a,c],k)=>T[a].forEach((t,i)=>{if(!t)return;const e=m.get(t)||[t,0,0,0];e[k+1]=Math.max(e[k+1],C[c][i]||0);m.set(t,e)}));
+    out.push({lab,s,ids,cand:[...m.values()]})}
   return out}
-async function fromGoodnotes(buf){const z=await unzip(buf),out=[],sw=[],ls=[];for(const n of z.names)if(/^search\//.test(n)){try{for(const w of words(await z.get(n),sw)){w.pg=n;out.push(w)}}catch(e){}}
+/* Im Suchindex steht je Strich nur das Kontrollvieleck (Start, dann je Stück Kontroll- und Endpunkt). Das hier ist die Linie, auf der die Tinte wirklich liegt */
+const curve=s=>{const n=s.length;if(n<6||n%4!==2)return s;const o=[s[0],s[1]];for(let i=2;i<n;i+=4)o.push((s[i-2]+2*s[i]+s[i+2])/4,(s[i-1]+2*s[i+1]+s[i+3])/4,s[i+2],s[i+3]);return o};
+/* Linie aus dem Index, Druck von der Seite: mit dem Lasso verschobene oder vergrößerte Teile stehen nur im Index an der richtigen Stelle */
+function place(c,q){const a=curve(c),n=a.length/2;if(n!==q.p.length/3)return q.p;const e=(v,k)=>{let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(let i=0;i<v.length;i+=k){x0=Math.min(x0,v[i]);x1=Math.max(x1,v[i]);y0=Math.min(y0,v[i+1]);y1=Math.max(y1,v[i+1])}return x1-x0+y1-y0},A=e(a,2),B=e(q.p,3),k=B>1&&Math.abs(A/B-1)>.02?A/B:1,o=[];for(let i=0;i<n;i++)o.push(a[2*i],a[2*i+1],q.p[3*i+2]*k);return o}
+/* GoodNotes-Datei → Wörter [{lab, cand, s, p, z, ids, pg}]: s = Linien [x,y,…], p = dieselben mit Radius [x,y,r,…] (nur Füller, sonst null), z = Reihenfolge des Schreibens */
+async function fromGoodnotes(buf){const z=await unzip(buf),out=[],sw=[],ls=[],rad={},ord={},has=new Set(z.names),P=GN.parse;
   /* Linienabstand des Papiers (Papier-Ereignis 2, Feld 7) */
-  try{const P=GN.parse;for(const r of GN.recs(await z.get('index.events.pb')))for(const[fn,wt,v]of P(r))if(fn===2&&wt===2)for(const[f,w,x]of P(v))if(f===7&&w===1){const d=new DataView(x.buffer,x.byteOffset,8).getFloat64(0,true);if(d>8&&d<120)ls.push(d)}}catch(e){}
-  const rad={},ord={};for(const n of z.names)if(/^notes\//.test(n)){try{for(const r of GN.recs(await z.get(n))){const t=GN.parse(r);if(t.length!==1||t[0][0]!==7||t[0][1]!==2)continue;let id='',blob=null,zo=0;
-    for(const[f,w,x]of GN.parse(t[0][2])){if(f===1&&w===2)id=td.decode(x);if(f===2&&w===2)blob=x;if(f===7&&w===2)try{const a=GN.parse(x).find(e=>e[0]===1&&e[1]===2),b=a&&GN.parse(a[2]).find(e=>e[0]===1&&e[1]===0);if(b)zo=Number(b[2])}catch(e){}}if(id&&zo)ord[id]=zo;if(id&&blob){try{const rr=fRad(alz4(blob));if(rr)rad[id]=rr}catch(e){}}}}catch(e){}}
+  try{for(const r of GN.recs(await z.get('index.events.pb')))for(const[fn,wt,v]of P(r))if(fn===2&&wt===2)for(const[f,w,x]of P(v))if(f===7&&w===1){const d=new DataView(x.buffer,x.byteOffset,8).getFloat64(0,true);if(d>8&&d<120)ls.push(d)}}catch(e){}
+  const sig=c=>c.length+':'+Math.round((c[c.length-2]-c[0])*20)+':'+Math.round((c[c.length-1]-c[1])*20);
+  for(const n of z.names)if(/^search\//.test(n)){let ws;try{ws=words(await z.get(n),sw)}catch(e){continue}if(!ws.length)continue;
+    /* die Striche derselben Seite: über die Kennung, bei neueren Dateien (gekürzte, teils doppelte Kennungen) über die Form */
+    const pg={},key=new Map(),nf='notes/'+n.slice(7);if(has.has(nf))try{for(const r of GN.recs(await z.get(nf)))try{const t=P(r);if(t.length!==1||t[0][0]!==7||t[0][1]!==2)continue;let id='',blob=null,zo=0;
+      for(const[f,w,x]of P(t[0][2])){if(f===1&&w===2)id=td.decode(x);if(f===2&&w===2)blob=x;if(f===7&&w===2)try{const a=P(x).find(e=>e[0]===1&&e[1]===2),b=a&&P(a[2]).find(e=>e[0]===1&&e[1]===0);if(b)zo=Number(b[2])}catch(e){}}
+      if(!id)continue;if(zo)ord[id]=zo;const q=blob&&fPath(alz4(blob));if(q){q.id=id;q.z=zo||undefined;pg[id]=q;const r=[];for(let i=2;i<q.p.length;i+=6)r.push(q.p[i]);rad[id]=r}}catch(e){}}catch(e){}
+    for(const id in pg){const k=sig(pg[id].c),l=key.get(k);if(l)l.push(pg[id]);else key.set(k,[pg[id]])}
+    for(const w of ws){w.pg=n;w.p=[];w.z=[];
+      w.ids=w.ids.map((id,i)=>{let q=pg[id];if(!q){const s=w.s[i];let bd=1e9;for(const c of key.get(sig(s))||[]){const e=Math.hypot(c.c[0]-s[0],c.c[1]-s[1]);if(e<bd){bd=e;q=c}}}w.p.push(q?place(w.s[i],q):null);w.z.push(q?q.z:ord[id]);return q?q.id:id});
+      const keep=w.ids.map((id,i)=>w.ids.indexOf(id)===i||!w.p[i]);if(keep.includes(false))for(const f of['s','p','z','ids'])w[f]=w[f].filter((_,i)=>keep[i]);w.s=w.s.map(curve);out.push(w)}}
   out.sw=sw;out.ls=md(ls);out.rad=rad;out.ord=ord;return out}
-/* Apple-LZ4 entpacken und Füller-Radien (Druck) lesen */
+/* Apple-LZ4 entpacken und Füllerstriche der Seite lesen */
 function lz4d(src,size){const out=new Uint8Array(size);let i=0,o=0;while(i<src.length){const t=src[i++];let l=t>>4;if(l===15){let c;do{c=src[i++];l+=c}while(c===255)}out.set(src.subarray(i,i+l),o);i+=l;o+=l;if(i>=src.length)break;
   const off=src[i]|src[i+1]<<8;i+=2;let m=t&15;if(m===15){let c;do{c=src[i++];m+=c}while(c===255)}m+=4;for(let k=0;k<m;k++,o++)out[o]=out[o-off]}return out.subarray(0,o)}
 function alz4(b){const d=new DataView(b.buffer,b.byteOffset,b.byteLength),parts=[];let i=0;
@@ -2712,9 +2752,12 @@ function alz4(b){const d=new DataView(b.buffer,b.byteOffset,b.byteLength),parts=
     if(m==='bv41'){const raw=d.getUint32(i+4,true),cs=d.getUint32(i+8,true);parts.push(lz4d(b.subarray(i+12,i+12+cs),raw));i+=12+cs}
     else if(m==='bv4-'){const raw=d.getUint32(i+4,true);parts.push(b.subarray(i+8,i+8+raw));i+=8+raw}else throw new Error('lz4')}
   let n=0;for(const x of parts)n+=x.length;const o=new Uint8Array(n);n=0;for(const x of parts){o.set(x,n);n+=x.length}return o}
-function fRad(raw){if(raw[0]!==116||raw[1]!==112)return null;const d=new DataView(raw.buffer,raw.byteOffset,raw.byteLength);let e=8;while(raw[e])e++;
-  if(!td.decode(raw.subarray(8,e)).startsWith('vA(v)A(u)A(u)'))return null;let o=e+3;o+=4+d.getUint32(o,true)*2;const n2=d.getUint32(o,true);o+=4;const r0=d.getFloat32(o+8,true);o+=4*n2;
-  const n3=d.getUint32(o,true);o+=4;const r=[r0];for(let i=0;i+5<n3;i+=6)r.push(d.getFloat32(o+4*(i+5),true));return r}
+/* Füllerstrich: c = Kontrollvieleck wie im Suchindex, p = Mittellinie mit Radius [x,y,r,…], je Stück Mitte und Ende */
+function fPath(raw){if(raw[0]!==116||raw[1]!==112)return null;const d=new DataView(raw.buffer,raw.byteOffset,raw.byteLength);let e=8;while(raw[e])e++;
+  if(!td.decode(raw.subarray(8,e)).startsWith('vA(v)A(u)A(u)'))return null;let o=e+3;const nf=d.getUint32(o,true);o+=4;const fo=o;o+=2*nf;const n2=d.getUint32(o,true);o+=4;const st=o;o+=4*n2;const n3=d.getUint32(o,true);o+=4;const F=(b,i)=>d.getFloat32(b+4*i,true);
+  let gi=0,p=null,c=null;for(let k=0;k<nf;k++){const f=d.getUint16(fo+2*k,true),ex=f&4?1:0;if(!(f&1)){if(p)break;p=[F(st,0),F(st,1),F(st,2)];c=p.slice(0,2)}
+    else{if(!p)return null;const n=p.length,x=p[n-3],y=p[n-2],r=p[n-1],a=[0,1,2,3,4,5].map(i=>F(o,gi+i));gi+=6+3*ex;p.push((x+2*a[0]+a[3])/4,(y+2*a[1]+a[4])/4,(r+2*a[2]+a[5])/4,a[3],a[4],a[5]);c.push(a[0],a[1],a[3],a[4])}}
+  return p?{p,c}:null}
 
 const bb=ss=>{let a=1e9,b=-1e9,c=1e9,d=-1e9;for(const s of ss)for(let i=0;i<s.length;i+=2){a=Math.min(a,s[i]);b=Math.max(b,s[i]);c=Math.min(c,s[i+1]);d=Math.max(d,s[i+1])}return[a,b,c,d]};
 const md=a=>{if(!a.length)return null;a=[...a].sort((x,y)=>x-y);return a[a.length>>1]};
@@ -2797,6 +2840,277 @@ return{fromGoodnotes,extract,unzip,words,alz4};
 })();
 
 
+/* ---------- Echte Wörter in Buchstaben zerlegen ----------
+   Klassische Statistik, keine KI: Aus den Wörtern der Hefte lernt die App, wie jeder Buchstabe dieser Hand aussieht (Mittelwert und Streuung der Strichrichtungen),
+   sucht für jedes Wort die beste Aufteilung der Striche und wiederholt das ein paar Mal. Wer in ZL etwas ändert, sollte Erkennung und Aufteilung an echten Heften nachmessen. */
+/* häufige Wörter als Lesehilfe (kleingeschrieben) */
+const DWORDS='a ab aber able about absatz abschnitt acht adjektiv african after again against ago air all alle allein alleine allem allen aller allerdings alles almost already als also alt alte alten alter although always am american an and andere anderen anderer anderes anders anfang angst another answer antwort any anything arbeit arbeiten arbeitet arbeitsplätze are argument argumente arm around art article artist artists artwork as ask asked at auch auf aufgabe aufgaben augen aus aussage author auto autor autorin autos außerdem außerhalb away back bad bahn bald bauen baut be became because become bedeuten bedeutet bedeutung been before began begin beginnen beginnt bei beide beiden beim being beispiel beispielsweise bekannt bekommen bekommt believe bereich bereits berg beschreiben beschreibt beschreibung beschrieben besonders besser best beste besten betrachtet better between bevor bevölkerung bezeichnet bezug big bild billig bin bis bist bitte black bleiben bleibt blue boden book both boy brauchen braucht bring bringen bringt brought bruder buch but by bzw bücher call called came can case change changed child children city clear come comes could country create created culture da dabei dadurch dafür dagegen daher damit danach danke dann daran darauf daraus darf dargestellt darin dark darstellung darum darüber das dass davon davor day days dazu dein deine deinen dem den denen denken denkt denn dennoch der deren des describe described describes deshalb dessen deswegen deutsche deutschen deutschland diagramm dich did die dies diese diesem diesen dieser dieses different dir direkt do doch does doing done dort down drei dritte dritten du durch durfte during dürfen each early earth eben eher eigene eigenen eigentlich eight ein eine einem einen einer eines einfach einige einigen einmal eins einwohner else eltern end ende ended endet energie english enough entlang entstehen entsteht entweder entwickeln entwickelt entwicklung epoche er erde erhalten erhält erklären erklärt erst erste ersten erster erstes es etc etwa etwas euch euer eure euro europa even every everything example examples export eyes face fact fahren fall falls falsch false familie family fand fast father feel feeling feels fehlt felt few figur film find finden findet firma first five flugzeug fluss folge folgen food for form found four frage fragen fragt frau frauen free frei freund freunde freundin frieden friend friends from früh fährt fühlen fühlt führen führt fünf für gab ganz ganze ganzen gar gave gebaut geben gedicht gedichte gefunden gefühl gefühle gegangen gegeben gegen gehen geht gehört gekommen geld gelten gemacht genannt genau genug genutzt gerade german gerne gesagt geschichte geschrieben gesehen gesellschaft gesellschaftlich gesellschaftliche gesetz gesetze gestern get getan gets gewesen gewinnen gewinnt gezeigt gibt gilt ging girl give given gives glauben glaubt gleich gleichen go goes going gone good got government great green group groß große großen großer grund größer größte gründe gut gute guten guter günstig habe haben had halten hand handel handlung has hast hat hatte hatten haus have having he head hear heard heart heißen heißt held helfen help helped her here herz heute hier high hilft him himmel hin hinter his history hoch hoffnung hohe hohen hoher hold home house how however hundert hält hätte hätten häufig höher hören hört i ich if ihm ihn ihnen ihr ihre ihrem ihren ihrer ihres im image immer import important in indem indirekt industrie inhalt innerhalb ins instead into is ist it its ja jahr jahre jahren jahres jahrhundert je jede jedem jeden jeder jedes jedoch jemand jene jetzt jung junge jungen junger just kalt kam kann kannst karte kaufen kauft kaum keep kein keine keinem keinen keiner kept kind kinder kindern klar klasse klein kleine kleinen kleiner klima knew know known knows kommen kommst kommt konnte konnten kopf kosten krieg kurz kurze können könnte könnten land lang lange langen langsam language large lassen last late law least leave leben lebt lebte left legen legt lehrer leicht leider lernen lernt lesen leser less let letzte letzten leute liebe lieber liegen liegt liest life light like liked likes line linie little live lived lives long look looked looks love low luft länder ländern länger lässt lösung lösungen machen macht machte made mag make makes making mal man manche manchmal mann many markt may maybe me mean means meant meer mehr mein meine meinem meinen meiner meinung meist meisten men menge mensch menschen metrum mich might mind mindestens minuten mir mit mitte monat money month more morgen morning most mother move moved much music muss musste mussten must mutter my männer möchte möchten möglich möglichkeit möglichkeiten müssen müsste nach nachdem nacht nah nahe nahm name namen natur nature natürlich neben need needs negativ nehmen nein nennen nennt neu neue neuen neuer neues neun never new next nicht nichts nie niedrig niedrige niedriger night nimmt nine no noch nomen nor not nothing now number nun nur nutzen nutzt nötig ob obwohl oder of off oft often ohne old on one only onto or ort other our out over own paar page part partei parteien parts peace people person personen pflanze pflanzen picture place platz play played please point politik politisch politische positiv possible power preis preise pro problem probleme problems produkt produkte produktion punkt punkte put question quite rather raum read reader real really reason reasons recht rechte red regierung reich reim represent represents richtig right rights rolle sagen sagt sagte sah said same satz saw say says schlecht schlechte schließlich schnell schneller schon school schreiben schreibt schrieb schule schutz schwach schwer schwester schwierig schön schüler schützen schützt sechs second see seen sees seh sehen sehr sei seid sein seine seinem seinen seiner seines seit seite seiten selber selbst set setzen setzt seven shall she short should show showed shown shows sich sicher side sie sieben siehe sieht since sind sinken sinkt six small so sobald society sogar solange solche solcher soll sollen sollte sollten solution some someone something sometimes sondern sonne sonst sorgen sorgt sort sowie sowohl sozial soziale sozialen spielen spielt sprache sprachlich sprachliche sprechen sprecher spricht spät später spätestens staat staaten stadt stand stark starke starken start started state statt stehen steht steigen steigt stellen stellt stil still story straße strom strong strophe strophen student students stunde stunden städte stärker such sure system szene sätze tabelle tag tage tagen take taken takes tausend teacher teil teile teilt tell ten teuer text texte textes than that the their them thema then there therefore these they thing things think thinks third this those though thought three through tief tier tiere time times titel to today together told too took tragen treffen tried trifft trotz trotzdem true try trägt tun turn turned tut two um umwelt und under uns unser unsere unseren unserer unter unternehmen unterricht until up ursache ursachen us use used uses using usw vater verb verbindet verbraucht verbunden vergleich vergleichen vergleicht verkaufen verkauft verkaufte verlieren verliert vers verschieden verschiedene verschiedenen verse versen versuchen versucht verwenden verwendet very verändert viel viele vielen vieler vieles vielleicht vier vom von vor wachsen wald wann want wants war waren warm warum was wasser water way ways we weder week weg wegen weil weise weit weite weiter weitere weiteren weiterer weiß welche welchen welcher welches well welt wem wen wenig wenige weniger wenn went wer werde werden were wessen what when where which while white who whole whom whose why wichtig wichtige wichtigen wichtiger wie wieder wieso will wir wird wirken wirklich wirkt wirkung wirtschaft wirtschaftlich wissen with without wo woche wodurch wofür woher wohin wohl wollen wollte wollten woman women womit word worden words work worked works world worse wort would write written wrote wurde wurden wusste wächst während wäre wären wörter würde würden year years yes yet you young your zahl zehn zeigen zeigt zeile zeilen zeit ziehen zieht ziel ziele zu zudem zuerst zum zunächst zur zurück zusammen zwar zwei zweimal zweite zweiten zwischen über überhaupt überschrift';
+/* Musterbuchstaben für den Lernstart (Hershey Fonts, siehe README): je Zeile eine Schrift, je Punkt zwei Zeichen */
+const MUSTER='a;];F ;W8Z5]0]-Z*W(S(O*K-H0F5F8H;K\tb(h(F (W+Z.]3]6Z9W;S;O9K6H3F.F+H(K\tc;W8Z5]0]-Z*W(S(O*K-H0F5F8H;K\td;h;F ;W8Z5]0]-Z*W(S(O*K-H0F5F8H;K\te(S;S;V9Y8Z5]0]-Z*W(S(O*K-H0F5F8H;K\tf5h1h.f-b-F (]3]\tg;];C9>8=5;0;-= ;W8Z5]0]-Z*W(S(O*K-H0F5F8H;K\th(h(F (V-Z0]5]8Z9V9F\ti(h*f+h*j(h *]*F\tj.h0f1h0j.h 0]0A.=+;(;\tk(h(F 8](L .S9F\tl(h(F\tm(](F (V-Z0]5]8Z9V9F 9V>ZA]F]IZKVKF\tn(](F (V-Z0]5]8Z9V9F\to0]-Z*W(S(O*K-H0F5F8H;K<O<S;W8Z5]0]\tp(](; (W+Z.]3]6Z9W;S;O9K6H3F.F+H(K\tq;];; ;W8Z5]0]-Z*W(S(O*K-H0F5F8H;K\tr(](F (S*W-Z0]5]\ts9W8Z3].]*Z(W*T-S5Q8O9L9K8H3F.F*H(K\tt-h-L.H1F5F (]3]\tu(](L*H-F1F5H9L 9]9F\tv(]1F ;]1F\tw(].F 5].F 5];F A];F\tx(]9F 9](F\ty*]3F <]3F0@-=*;(;\tz9](F (]9] (F9F\tß(F/F4H5I7L7Q5T4V/W\tA5h(F 5hAF -Q<Q\tB(h(F (h6h;f<e>b>_<Z;Y6W (W6W;V<T>Q>L<I;H6F(F\tC@`>c;f8h1h.f+c*`(Z(S*N+K.H1F8F;H>K@N\tD(h(F (h3h8f;c<`>Z>S<N;K8H3F(F\tE(h(F (h<h (W5W (F<F\tF(h(F (h<h (W5W\tG@`>c;f8h1h.f+c*`(Z(S*N+K.H1F8F;H>K@N@S 8S@S\tH(h(F >h>F (W>W\tI(h(F\tJ8h8N6I5H1F.F+H*I(N(Q\tK(h(F >h(Q 0Y>F\tL(h(F (F;F\tM(h(F (h5F Ah5F AhAF\tN(h(F (h>F >h>F\tO1h.f+c*`(Z(S*N+K.H1F8F;H>K@NASAZ@`>c;f8h1h\tP(h(F (h6h;f<e>b>]<Y;W6V(V\tQ1h.f+c*`(Z(S*N+K.H1F8F;H>K@NASAZ@`>c;f8h1h 6L@C\tR(h(F (h6h;f<e>b>_<Z;Y6W(W 3W>F\tS>c;f6h0h+f(c(`*]+Z.Y8V;T<S>O>K;H6F0F+H(K\tT3h3F (h>h\tU(h(O*K-H1F5F9H<K>O>h\tV(h5F Ah5F\tW(h0F 8h0F 8h@F Gh@F\tX(h>F >h(F\tY(h5W5F Ah5W\tZ>h(F (h>h (F>F\na>U<Z7]2]-Z*W(R(M*H/F4F9H<M@]>P>H@FCFHHJKOR\tb(R-Z4g7l9s9x7z2x/s-i*W*H-F/F4H9M<U<]>R@PEPJR\tc9W9Z7]2]-Z*W(R(M*H/F7F>KCR\td>U<Z7]2]-Z*W(R(M*H/F4F9H<MJz @]>P>H@FCFHHJKOR\te*K/M2P4U4Z2]/]*Z(U(M*H/F4F9H<K@R\tf4R>_CgElHsHxEz@x>s9_2H*7(0(+*)/+224H7F<F@HCKHR\tg>U<Z7]2]-Z*W(R(M*H/F4F9H<K @]<K20/+*)(+(0*72?9D>FEKMR\th(R-Z4g7l9s9x7z2x/s-i*Z(F (F*M-R2Z7]<]>Z>U<M<H>F@FEHHKMR\ti/i/g2g2i/i (R-](M(H*F-F2H4K9R\tjCiCgEgEiCi ;R@]20/+*)(+(0*72?9D>FEKMR\tk(R-Z4g7l9s9x7z2x/s-i*Z(F (F*M-R2Z7]<]>Z>U9R2R 2R7P9H<F>FCHEKJR\tl(R-Z4g7l9s9x7z2x/s-i*W*H-F/F4H7K<R\tm(R-Z2]4Z4W2M/F 2M4R9Z>]C]EZEWCM@F CMERJZO]T]VZVUTMTHVFYF_HaKfR\tn(R-Z2]4Z4W2M/F 2M4R9Z>]C]EZEUCMCHEFHFMHOKTR\to7]2]-Z*W(R(M*H/F4F9H<K>P>U<Z7]4Z4U7P<MCMHPJR\tp2R7Z9_7U() 7U9Z>]C]HZJUJPHKEH@F 7H<FCFJHOKVR\tq>U<Z7]2]-Z*W(R(M*H/F4F9H @]>U9H27/0/+2)7+929D>FEKMR\tr(R-Z/_/Z7Z9W9R7K7H9F<F@HCKHR\ts(R-Z/_/Z4R7M7H2F (H-F7F<H>KCR\tt(R-Z2d 9z*M*H-F2F7H9K>R *g<g\tu(R-](M(H*F/F4H9M>U @]<M<H>F@FEHHKMR\tv(R-]*P*H-F/F7H<M>U>] >]@RCPHPMR\tw/]*W(P(K*F/F4H9M >]9M9H<F@FEHJMMUM] M]ORQPVP[R\tx(R-Z2]7]9Z9H<FCFJKOR HZE]@]>Z4H2F-F*H\ty(R-](M(H*F/F4H9M>U @]20/+*)(+(0*72?9D>FEKMR\tz(R-Z2]7]<W<R9M4H-F2D4?4720/+*)(+(0*72?9DCKJR\tß;P;P<P<P<O=O>N?MBJCIDIDHEHFGFGGGHFHFIFJFKFMFOFOFPFQFRGTGTHUHUHUHXKZPZWX]U_NbUdZg^i`n`s^xXzPzPzPzPzOzOzMyKyJxIxHwFwEvDuCtBs@r?q?p>o=m;k;j:i:h:h9g8f8e8d8c7b6`6_6^6]6]6]5]5Y4W4U4S3Q3P3O3M3M3L2K2K2J2I2H1H1G0G0F/E/D.C-B,A,?*=);(8(9(9)9):*;*<+=,>.A/D1F1G2H2I2J3L4P5R5S5T5U5U6U6U\tA(F-H4P<ZElMzMFJMEU@Z9_4_2]2W4R9M@HHFTF\tB@uCsCl@b>Z<U7M2H-F*F(H(P*]-d/i4q9u>xEzMzRxTsTnRiOgJdCb @bCbJ_M]OWOPMKJHEF>F9H7M\tC>l>i@gEgJiMnMsJxEz>z7x2s-l*g(](R*K-H2F7F>HCMER\tDJzExCs@i>Z<R9M4H/F*F(H(M*P/P4M9H@FHFOHTMYW[d[nYuVxRzJzEuEqHiMbR]YW_U\tECqCnElJlMnMsJxCz9z2x/s/l2g4d<b4b-_*](W(P*K-H4F<FCHHMJR\tF>l9l4n2s4x<zCzMxTxYz MxHgCW>M9H4F/F*H(M(R*U/U4R <bQb\tG(F-H7R>_@gCqCx@z>z<x9s9l<g@dJdQgTiVnV_TRQMMHEF<F4H/M-R-W\tH7i2l/q/s2x7z9z>x@s@n>d9U4K/F*F(H(M 7]MdQgYl_qauax_z[zVuQlM]JPJHMFOFTHVK[R\tIHRCW>_<d9l9s<x>zCzExHsHlE_@R>M9H4F/F*H(M(R*U/U4R\tJ>?9F4R2b2q4x9z>z@xCqCi@]9F4720/+*)(+(0*7/?4D<HEM\tK7i2l/q/s2x7z9z>x@s@n>d9U4K/F*F(H(M asax_z[zVxQsMlHgCd>d CdE_EMHHJFMFQHTKYR\tL2]7]@_HdMiOnOuMzHzExCs@g>Z<R9M4H/F*F(H(M*P/P4M<HCFHFOHTM\tM/i*l(q(s*x/z2z7x9s9n7b4W/F 4W;l@uCxHzJzOxQsQnObMWHF MWTlYu[xazdzhxksknhbdPdHfFhFmHpKuR\tN/i*l(q(s*x/z2z7x9s9n7b4W/F 4W;l@uCxHzMzQxTsTnQbMPMHOFQFVHYK_R\tO>z7x2s-l*g(](R*K-H2F7F>HCMHUJZMdMnJuHxCz>z9u9n<g@_EZMURR\tP@uCsCl@b>Z<U7M2H-F*F(H(P*]-d/i4q9u>xEzRzVxYu[q[iYdVbR_J_EbCd\tQHlEgCd>b9b7g7l9s>xEzMzQxTsTiQbMZCP<K7H/F*F(H(M*P/P4M<HCFJFQHVM\tR@uCsCl@b>Z<U7M2H-F*F(H(P*]-d/i4q9u>xEzOzTxVuYqYiVdTbO_H_@bC_EZEMHHMFRHTKYR\tS(F-H2M9W>_CiEqExCz@z>x<s<n>iCdJ_OZQUQPOKMHEF<F4H/M-R-W\tT>l9l4n2s4x<zCzMxTxYz MxHgCW>M9H4F/F*H(M(R*U/U4R\tU/i*l(q(s*x/z2z7x9s9n7d4]2R2M4H9F>FCHEKJUQiVz QiO_MPMHOFQFVHYK_R\tV/i*l(q(s*x/z2z7x9s9n7d4]2R2K4F9F>HEPJWObQiTsTxQzOzMxJsJnMgQbV_\tW/i*l(q(s*x/z2z7x9s9l7F Oz7F OzJF mzhxaqYgQWJF\tX9l4l2n2s4x9z>zCxEsEl@U@MCHHFMFQHTMTRQUMU _s_x[zVzQxMsHl>U9M4H/F*F(H(M\tY/i*l(q(s*x/z2z7x9s9n7d4]2R2M4H7F;F@HEMJUMZQi VzQiJPEA@5;+7)4+4077;?CFJKVR\tZCl@g>d9b4b2g2l4s9x@zHzMxOsOiMbHW@P7H2F*F(H(M*P2P7M9K;F;?97722+-)*+*0-72?9F@KOR';
+/* ---------- Wörter aus echten Notizen in Buchstaben zerlegen ----------
+   Was da steht, weiß GoodNotes ungefähr (Suchindex, bis zu fünf Lesungen je Wort). Gesucht ist, welches Strichstück zu welchem Buchstaben gehört:
+   1. Striche an den Umkehrpunkten in kleinste Teile schneiden
+   2. jede Gruppe benachbarter Teile beschreiben: Bild in vier Richtungen, dazu Lage und Größe zur Zeile
+   3. bewerten, wie gut die Gruppe zu jedem Buchstaben passt (lineare Trennung, reine Statistik), und die beste Aufteilung des Worts suchen
+   4. aus den gefundenen Buchstaben neu lernen, Grundlinie und x-Höhe nachschätzen, ein paar Runden lang
+   Los geht es mit Wörtern, deren Buchstaben getrennt stehen. Bei verbundener Schrift gibt es davon wenige: Dann helfen beim Start Musterbuchstaben
+   und die übliche Breite der Buchstaben. Jedes Wort beurteilt am Ende ein Modell, das dieses Wort nicht kennt: so fällt auf, was falsch gelesen oder unleserlich ist. */
+const ZL=(()=>{
+const hyp=Math.hypot,N=12,M=N+2,ND=256,KM=8,CUTP=.8,BETA=.6,NG=-1e9,XE=.37;
+const med=a=>{if(!a.length)return 0;const b=[...a].sort((x,y)=>x-y),n=b.length>>1;return b.length%2?b[n]:(b[n-1]+b[n])/2},mean=a=>a.reduce((x,y)=>x+y,0)/(a.length||1);
+const LET=/[\p{L}\p{N}]/u,ISL=/\p{L}/u,WORD=/^\p{L}{2,15}$/u,DOT=new Set('iäöüÄÖÜjé'),XL=new Set('acenmorsuvwz'),DSC=new Set('gjpqyßfF');
+const box=S=>{let a=1e9,b=-1e9,c=1e9,d=-1e9;for(const s of S)for(let i=0;i<s.length;i+=3){if(s[i]<a)a=s[i];if(s[i]>b)b=s[i];if(s[i+1]<c)c=s[i+1];if(s[i+1]>d)d=s[i+1]}return[a,b,c,d]};
+/* Strich [x,y,r,…] gleichmäßig abtasten */
+function dens(P,st){const n=P.length/3;if(n<2)return P.slice();const c=new Float64Array(n);for(let i=1;i<n;i++)c[i]=c[i-1]+hyp(P[3*i]-P[3*i-3],P[3*i+1]-P[3*i-2]);const L=c[n-1];
+  if(L<st)return[P[0],P[1],P[2],P[3*n-3],P[3*n-2],P[3*n-1]];
+  const m=Math.floor(L/st)+2,o=new Array(3*m);let j=1;for(let i=0;i<m;i++){const t=L*i/(m-1);while(j<n-1&&c[j]<t)j++;const a=j-1,q=c[j]>c[a]?(t-c[a])/(c[j]-c[a]):0;for(let k=0;k<3;k++)o[3*i+k]=P[3*a+k]+(P[3*j+k]-P[3*a+k])*q}return o}
+/* Höhenband mit der meisten Tinte: [oben, unten] der kleinen Buchstaben */
+function core(S,g){const ys=[];for(const s of S){const q=dens(s,g*.05);for(let i=1;i<q.length;i+=3)ys.push(q[i])}
+  let lo=1e9,hi=-1e9;for(const y of ys){if(y<lo)lo=y;if(y>hi)hi=y}lo-=g;hi+=g;const bw=g*.08,n=Math.ceil((hi-lo)/bw)+1,h0=new Float64Array(n);for(const y of ys)h0[Math.floor((y-lo)/bw)]++;
+  const h=Array.from(h0,(v,i)=>.25*(h0[i-1]||0)+.5*v+.25*(h0[i+1]||0)),c=[0];for(let i=0;i<n;i++)c.push(c[i]+h[i]);
+  const k=Math.max(3,Math.floor(.5*g/bw)),th=.42*[...h].sort((a,b)=>b-a).slice(0,k).reduce((a,b)=>a+b,0)/k,a0=Math.floor(.55*g/bw),a1=Math.floor(1.7*g/bw);let B=null;
+  for(let i=0;i<n;i++)for(let j=i+a0;j<=Math.min(n-1,i+a1);j++){const v=c[j]-c[i]-th*(j-i);if(!B||v>B[0])B=[v,lo+i*bw,lo+j*bw]}
+  return B?[B[1],B[2]]:[lo+g,hi-g]}
+/* mögliche Trennstellen in einem Strich (Anteil der Länge): Umkehrpunkte beim Schreiben nach rechts */
+function cuts(P,x){const Q=dens(P,.06*x),n=Q.length/3;let a=1e9,b=-1e9;for(let i=0;i<n;i++){a=Math.min(a,Q[3*i]);b=Math.max(b,Q[3*i])}if(n<8||b-a<.75*x)return[];
+  const X=i=>Q[3*i],Y=i=>Q[3*Math.max(0,Math.min(n-1,i))+1],y=[];for(let i=0;i<n;i++)y.push((Y(i-2)+Y(i-1)+Y(i)+Y(i+1)+Y(i+2))/5);
+  const ex=[];let last=-9;for(let i=3;i<n-3;i++){if(X(Math.min(n-1,i+2))-X(Math.max(0,i-2))<=0)continue;let mx=-1e9,mn=1e9;for(let j=i-3;j<=i+3;j++){mx=Math.max(mx,y[j]);mn=Math.min(mn,y[j])}if((y[i]===mx||y[i]===mn)&&i-last>=3){ex.push(i);last=i}}
+  const all=new Set(ex);for(let i=1;i<ex.length;i++){const p=ex[i-1],q=ex[i];if(q-p>7&&X(q)-X(p)>.25*x&&y[p]>y[q])all.add((p+q)>>1)}
+  const r=[];for(const i of[...all].sort((p,q)=>p-q)){if(i<4||i>n-5||(r.length&&i-r[r.length-1]<3))continue;r.push(i)}return r.map(i=>i/(n-1))}
+function split(P,ts){const n=P.length/3,c=new Float64Array(n);for(let i=1;i<n;i++)c[i]=c[i-1]+hyp(P[3*i]-P[3*i-3],P[3*i+1]-P[3*i-2]);const L=c[n-1],out=[];let cur=[],k=0;
+  for(let i=0;i<n;i++){while(k<ts.length&&c[i]>=ts[k]*L&&i>0){const t=ts[k]*L,q=c[i]>c[i-1]?(t-c[i-1])/(c[i]-c[i-1]):0,p=[0,1,2].map(j=>P[3*i-3+j]+(P[3*i+j]-P[3*i-3+j])*q);cur.push(...p);out.push(cur);cur=[...p];k++}cur.push(P[3*i],P[3*i+1],P[3*i+2])}
+  out.push(cur);return out}
+function units(S,x){const U=[];S.forEach((s,j)=>{const t=cuts(s,x);if(t.length>40)t.length=40;
+  (t.length?split(s,t):[s]).forEach((p,n)=>{let sx=0;for(let i=0;i<p.length;i+=3)sx+=p[i];const b=box([p]);U.push({j,n,p,in:n>0,cx:sx/(p.length/3),x0:b[0],x1:b[1]})})});return U}
+/* Reihenfolge der Teile: nach Zeit, und eine zweite und dritte, in der Nachträge (i-Punkte, Querstriche) an ihrer Stelle stehen, auch mitten in einem durchgeschriebenen Strich.
+   Punkte sitzen gern etwas weiter rechts: die dritte Reihenfolge sucht ihren Platz weiter links */
+function orders(U,x){const A=U.map((_,i)=>i),st=[...new Set(U.map(u=>u.j))],R=[A],seen=new Set([A.join()]);
+  for(const d of[.1,-.35]){const o=[];for(const j of st){const us=A.filter(i=>U[i].j===j),cx=mean(us.map(i=>U[i].cx)),wd=Math.max(...us.map(i=>U[i].x1))-Math.min(...us.map(i=>U[i].x0));
+      if(o.length&&wd<1.6*x&&cx<Math.max(...o.map(i=>U[i].cx))-.45*x){let p=-1;o.forEach((i,n)=>{if(U[i].cx<=cx+d*x)p=n});o.splice(p+1,0,...us)}else o.push(...us)}
+    const k=o.join();if(!seen.has(k)){seen.add(k);R.push(o)}}
+  return R}
+/* Beschreibung einer Gruppe: 5×49 Bildwerte (vier Richtungen und Summe), 11 Werte zu Lage und Größe in x-Höhen */
+const I=new Float64Array(5*M*M),T=new Float64Array(M*M),GW=.55;
+function feat(gr,b,x){const A=gr.map(s=>dens(s,.05*x)),[x0,x1,y0,y1]=box(A);let sy=0,n=0;for(const s of A)for(let i=1;i<s.length;i+=3){sy+=s[i];n++}
+  const w=x1-x0,h=y1-y0,m=Math.max(w,h,.12*x),kx=(N-2)/Math.max(w,.55*m,.1*x),ky=(N-2)/Math.max(h,.55*m,.1*x),cx=(x0+x1)/2,cy=(y0+y1)/2;I.fill(0);let ink=0;
+  for(const s of A){const k=s.length/3;for(let i=0;i<k;i++){const a=3*Math.max(0,i-1),c=3*Math.min(k-1,i+1),q=c>a?3/(c-a):1;let dx=(s[c]-s[a])*q,dy=(s[c+1]-s[a+1])*q;if(k<2)dx=dy=1e-3;const L=hyp(dx,dy)/x*8,th=Math.atan2(dy,dx),u=(s[3*i]-cx)*kx+N/2+.5,v=(s[3*i+1]-cy)*ky+N/2+.5,iu=Math.floor(u),iv=Math.floor(v),fu=u-iu,fv=v-iv;if(i)ink+=hyp(s[3*i]-s[3*i-3],s[3*i+1]-s[3*i-2]);
+    for(let ch=0;ch<4;ch++){const t=2*(th-ch*Math.PI/4),g=Math.abs(Math.atan2(Math.sin(t),Math.cos(t)))/2,z=Math.max(0,1-g/(Math.PI/4))*L;if(!z)continue;const o=ch*M*M+iv*M+iu;I[o]+=z*(1-fu)*(1-fv);I[o+1]+=z*fu*(1-fv);I[o+M]+=z*(1-fu)*fv;I[o+M+1]+=z*fu*fv}}}
+  for(let i=0;i<M*M;i++)I[4*M*M+i]=I[i]+I[M*M+i]+I[2*M*M+i]+I[3*M*M+i];
+  const f=new Float32Array(ND);let nn=0;
+  for(let c=0;c<5;c++){const o=c*M*M;for(let r=0;r<M;r++)for(let q=0;q<M;q++)T[r*M+q]=.5*I[o+r*M+q]+.25*((q?I[o+r*M+q-1]:0)+(q<M-1?I[o+r*M+q+1]:0));
+    for(let r=0;r<M;r++)for(let q=0;q<M;q++)f[c*49+(r>>1)*7+(q>>1)]+=.5*T[r*M+q]+.25*((r?T[r*M-M+q]:0)+(r<M-1?T[r*M+M+q]:0))}
+  for(let i=0;i<245;i++){f[i]=Math.sqrt(Math.max(0,f[i]));nn+=f[i]*f[i]}nn=4/(Math.sqrt(nn)+1e-9);for(let i=0;i<245;i++)f[i]*=nn;
+  const s0=A[0],s1=A[A.length-1],e=s1.length-3,g=[(b-y0)/x,(b-y1)/x,w/x,h/x,Math.log(ink/x+.1),gr.length,(s0[0]-x0)/x,(b-s0[1])/x,(s1[e]-x0)/x,(b-s1[e+1])/x,(b-sy/n)/x];
+  for(let i=0;i<11;i++)f[245+i]=Math.max(-4,Math.min(6,g[i]))*GW;return f}
+/* alle Gruppen eines Worts; geschnitten wird nur einmal, die Beschreibung folgt Grundlinie und x-Höhe */
+function groups(w){if(!w.U){w.U=units(w.S,w.x);w.Os=orders(w.U,w.x)}const U=w.U,FC=new Map();
+  return w.Os.map(O=>{const m=O.length,G=new Map(),C=new Map();
+    for(let i=0;i<m;i++){const gr=[];let pj=null,a=1e9,b=-1e9,key='';for(let k=1;k<=Math.min(KM,m-i);k++){const u=U[O[i+k-1]];if(pj&&u.j===pj.j&&u.n===pj.n+1)gr[gr.length-1]=gr[gr.length-1].concat(u.p.slice(3));else gr.push(u.p);pj=u;a=Math.min(a,u.x0);b=Math.max(b,u.x1);if(b-a>3.4*w.x&&k>1)break;key+=','+O[i+k-1];let f=FC.get(key);if(!f)FC.set(key,f=feat(gr,w.b,w.x));G.set(i*16+k,f);C.set(i*16+k,(a+b)/2)}}
+    return{O,G,U,C,in:O.map((o,n)=>U[o].in&&n>0&&U[O[n-1]].j===U[o].j)}})}
+/* lineare Trennung: Mittelwert je Buchstabe, gemeinsame Streuung (mit lam zur Mitte gezogen); dazu die übliche Lage, Breite und Tintenmenge je Buchstabe */
+const GF=[0,1,2,4],GS=[.13,.13,.13,.16];
+function train(X,y,lam){const cl=[...new Set(y)],ix=new Map(cl.map((c,i)=>[c,i])),C=cl.length,mu=cl.map(()=>new Float64Array(ND)),n=new Float64Array(C),by=cl.map(()=>[]);
+  X.forEach((f,i)=>{const c=ix.get(y[i]),m=mu[c];n[c]++;by[c].push(f);for(let k=0;k<ND;k++)m[k]+=f[k]});mu.forEach((m,c)=>{for(let k=0;k<ND;k++)m[k]/=n[c]});
+  const S=new Float64Array(ND*ND),d=new Float64Array(ND);X.forEach((f,i)=>{const m=mu[ix.get(y[i])];for(let k=0;k<ND;k++)d[k]=f[k]-m[k];for(let a=0;a<ND;a++){const v=d[a];if(!v)continue;const o=a*ND;for(let b=0;b<=a;b++)S[o+b]+=v*d[b]}});
+  const q=1/Math.max(1,X.length-C);let tr=0;for(let a=0;a<ND;a++)tr+=S[a*ND+a]*q;tr/=ND;
+  for(let a=0;a<ND;a++)for(let b=0;b<=a;b++)S[a*ND+b]=S[a*ND+b]*q*(1-lam)+(a===b?lam*tr:0);
+  for(let a=0;a<ND;a++)for(let b=0;b<=a;b++){let s=S[a*ND+b];for(let k=0;k<b;k++)s-=S[a*ND+k]*S[b*ND+k];S[a*ND+b]=a===b?Math.sqrt(Math.max(s,1e-9)):s/S[b*ND+b]}
+  const W=new Float64Array(C*ND),B=new Float64Array(C),Q=new Float64Array(C*4),Z=new Float64Array(C*4),z=new Float64Array(ND);for(let c=0;c<C;c++){for(let a=0;a<ND;a++){let s=mu[c][a];for(let k=0;k<a;k++)s-=S[a*ND+k]*z[k];z[a]=s/S[a*ND+a]}
+    for(let a=ND-1;a>=0;a--){let s=z[a];for(let k=a+1;k<ND;k++)s-=S[k*ND+a]*z[k];z[a]=s/S[a*ND+a]}let s=0;for(let k=0;k<ND;k++){W[c*ND+k]=z[k];s+=z[k]*mu[c][k]}B[c]=-.5*s;
+    if(cl[c]!=='∅')GF.forEach((g,k)=>{const v=by[c].map(f=>f[245+g]/GW),m=med(v),s=1.48*med(v.map(x=>Math.abs(x-m)));Q[4*c+k]=m;Z[4*c+k]=1/Math.max(GS[k],(n[c]*s+9.6*GS[k])/(n[c]+6))})}
+  return{cl,ix,W,B,Q,Z,n,le:cl.map(c=>LET.test(c))}}
+/* wie gut passt die Beschreibung zu jedem Buchstaben? 0 = sicher, -9 = gar nicht */
+function lp(K,f){/* fl: kein Buchstabe schwebt über der Zeile, ein i ist mehr als sein Punkt */
+  const C=K.cl.length,o=new Float32Array(C),fl=Math.max(0,Math.min(6,8*(f[246]/GW-.55)));let mx=-1e9;for(let c=0;c<C;c++){let s=K.B[c];const q=c*ND;for(let k=0;k<ND;k++)s+=K.W[q+k]*f[k];s*=BETA;o[c]=s;if(s>mx)mx=s}
+  let z=0;for(let c=0;c<C;c++)z+=Math.exp(o[c]-mx);z=mx+Math.log(z);
+  for(let c=0;c<C;c++){let p=0;for(let k=0;k<4;k++){const d=Math.abs(f[245+GF[k]]/GW-K.Q[4*c+k])*K.Z[4*c+k]-2.2;if(d>0)p+=d}o[c]=Math.max(-9,o[c]-z-Math.min(7,.35*p)-(K.le[c]?fl:0))}return o}
+const lps=(w,K)=>w.G.map(R=>{const L=new Map();for(const[k,f]of R.G)L.set(k,lp(K,f));return L});
+/* übliche Breite je Buchstabe (x-Höhen, mit Abstand): daraus die ungefähre Lage im Wort. Nur für den Lernstart bei verbundener Schrift */
+const EW={a:1.15,b:1.1,c:.9,d:1.15,e:.95,f:.75,g:1.1,h:1.1,i:.5,j:.5,k:1,l:.5,m:1.75,n:1.15,o:1.1,p:1.1,q:1.1,r:.8,s:.9,t:.75,u:1.15,v:1,w:1.5,x:1,y:1.05,z:.95,'ß':1.1,I:.8,J:1,M:1.9,W:1.9},ew=c=>EW[c]||EW[c.normalize('NFD')[0]]||(/\p{Lu}/u.test(c)?1.45:LET.test(c)?1:.4);
+function spots(w,lab){const v=lab.map(ew),T=v.reduce((a,b)=>a+b,0),W=w.bx[1]-w.bx[0];let s=0;return v.map(q=>{s+=q;return w.bx[0]+W*(s-q/2)/T})}
+/* beste Aufteilung der Teile auf die Buchstaben lab */
+function vit(lab,R,L,ix,pr){const n=lab.length,m=R.O.length;if(m<n||!n)return null;const B=new Float64Array((n+1)*(m+1)).fill(NG),T=new Uint8Array((n+1)*(m+1)),ci=lab.map(c=>ix.has(c)?ix.get(c):-1);B[0]=0;
+  for(let j=0;j<n;j++)for(let i=j;i<=m-(n-j);i++){const b=B[j*(m+1)+i];if(b<=NG/2)continue;for(let k=1;k<=KM;k++){const l=L.get(i*16+k);if(!l)break;const e=i+k;if(m-e<n-j-1)break;const v=b+(ci[j]<0?-4.5:l[ci[j]])*(1+.3*(k-1))-(e<m&&R.in[e]?CUTP:0)-(pr?pr.l*Math.min(6,((R.C.get(i*16+k)-pr.c[j])/pr.x)**2):0),q=(j+1)*(m+1)+e;if(v>B[q]){B[q]=v;T[q]=k}}}
+  if(B[n*(m+1)+m]<=NG/2)return null;const p=[];let e=m;for(let j=n;j>0;j--){const k=T[j*(m+1)+e];p.push([e-k,k]);e-=k}p.reverse();return{s:B[n*(m+1)+m],p,L:lab,q:p.map(([i,k],j)=>ci[j]<0?-4.5:L.get(i*16+k)[ci[j]])}}
+function solve(w,K,lab,la){if(K.F)K=K.F[w.f];if(!w.G)w.G=groups(w);if(!w.LP)w.LP=lps(w,K);let B=null;w.G.forEach((R,r)=>{const v=vit(lab,R,w.LP[r],K.ix,la?{l:la,c:spots(w,lab),x:w.x}:null);if(v){v.s-=.3*r;v.r=r;if(!B||v.s>B.s)B=v}});if(B)B.m=mean(B.q);return B}
+const drop=w=>{w.G=w.LP=null};
+/* GoodNotes hängt einzelne Striche manchmal ans Nachbarwort (der Stamm vom t in „mit“ gehört dann zum nächsten Wort): über Zeit und Lage zurückholen */
+function mend(o,x){const by={};let n=0;o.forEach(w=>(by[w.pg]=by[w.pg]||[]).push(w));for(const p in by){const own=new Map();for(const w of by[p])w.z.forEach(z=>{if(z!==undefined&&!own.has(z))own.set(z,w)});
+    for(const w of by[p])for(let i=w.S.length-1;i>=0&&w.S.length>1;i--){const z=w.z[i];if(z===undefined)continue;const c=box([w.S[i]]),cx=(c[0]+c[1])/2,r=box(w.S.filter((_,k)=>k!==i)),far=Math.max(r[0]-cx,cx-r[1]),A=own.get(z-1),C=own.get(z+1);
+      const B=[A,C].find(v=>v&&v!==w&&LET.test(v.lab)&&cx>v.bx[0]-.4*x&&cx<v.bx[1]+.6*x&&c[3]>v.bx[2]-.6*x&&c[2]<v.bx[3]+.6*x);
+      if(!B||!(far>.5*x||A===B&&C===B&&far>0))continue;let j=B.z.findIndex(t=>t>z);if(j<0)j=B.z.length;for(const k of['S','id','z'])B[k].splice(j,0,w[k].splice(i,1)[0]);w.bx=box(w.S);B.bx=box(B.S);own.set(z,B);n++}}
+  return n}
+/* Ansatz und Auslauf der Striche hängen am Stift, der in GoodNotes eingestellt war. Mischt jemand Hefte mit verschiedenen Stiften, werden sie an die Mehrheit angeglichen, sonst sähe jedes Wort nach einem anderen Stift aus */
+const TA=[0,.5,.03,.64,.06,.77,.1,.85,.17,.94,.2,1],TE=[0,.46,.02,.69,.04,.85,.06,.94,.08,1];
+function tips(files){const T=files.map(W=>{const a=[],e=[];for(const w of W)for(const p of w.p||[]){if(!p||p.length<24)continue;let m=0;for(let i=2;i<p.length;i+=3)m=Math.max(m,p[i]);if(m>0){a.push(p[2]/m);e.push(p[p.length-1]/m)}}return a.length>20?{a:med(a),e:med(e),n:a.length}:null}),k=T.filter(Boolean);if(!k.length)return T;
+  const pick=f=>{const l=[...k].sort((x,y)=>x[f]-y[f]);let n=0;const h=k.reduce((q,t)=>q+t.n,0)/2;for(const t of l){n+=t.n;if(n>=h)return t[f]}},A=pick('a'),E=pick('e');
+  return T.map(t=>{if(!t)return null;const a=Math.log(A/t.a)/Math.log(TA[1]),e=Math.log(E/t.e)/Math.log(TE[1]);return Math.abs(a)>.2||Math.abs(e)>.2?[a,e]:null})}
+const lin=(T,x)=>{for(let i=2;i<T.length;i+=2)if(x<T[i])return T[i-1]+(T[i+1]-T[i-1])*(x-T[i-2])/(T[i]-T[i-2]);return T[T.length-1]};
+function taper(p,em,[ea,ee]){const n=p.length/3;let L=0;for(let i=1;i<n;i++)L+=hyp(p[3*i]-p[3*i-3],p[3*i+1]-p[3*i-2]);if(L<.12*em)return p;const k=em*Math.min(1,L/(.4*em)),o=[];let l=0;const put=(x,y,r,t)=>o.push(x,y,r*lin(TA,t/k)**ea*lin(TE,(L-t)/k)**ee);put(p[0],p[1],p[2],0);
+  for(let i=1;i<n;i++){const a=3*i-3,b=3*i,d=hyp(p[b]-p[a],p[b+1]-p[a+1]),m=l<.2*k||l+d>L-.1*k?Math.ceil(d/(.04*k)):1;for(let j=1;j<=m;j++){const f=j/m;put(p[a]+(p[b]-p[a])*f,p[a+1]+(p[b+1]-p[a+1])*f,p[a+2]+(p[b+2]-p[a+2])*f,l+d*f)}l+=d}return o}
+/* W: Wörter einer Datei (EX.fromGoodnotes) → Arbeitsfassung mit erster Schätzung von Grundlinie b und x-Höhe x */
+function prep(W,rp){const o=[],hs=[];
+  for(const w of W){const S=w.s.map((s,i)=>{let p=w.p&&w.p[i];if(!p){p=[];for(let j=0;j<s.length;j+=2)p.push(s[j],s[j+1],0)}return{p,z:w.z?w.z[i]:undefined,id:w.ids?w.ids[i]:i}}).filter(s=>s.p.length>=3);if(!S.length)continue;
+    if(S.every(s=>s.z!==undefined))S.sort((a,b)=>a.z-b.z);const bx=box(S.map(s=>s.p));
+    o.push({lab:w.lab,cand:w.cand&&w.cand.length?w.cand:(w.alt||[w.lab]).map((t,k)=>[t,k?.01:1,k?.01:1,k?.01:1]),pg:w.pg||'',S:S.map(s=>s.p),id:S.map(s=>s.id),z:S.map(s=>s.z),bx});if(/^\p{L}{3,}$/u.test(w.lab))hs.push(bx[3]-bx[2])}
+  const g=W.ls?W.ls*.43:(med(hs)||30)*.45;mend(o,g/1.18);
+  /* Satzzeichen bekommen im Suchindex manchmal Striche des Nachbarworts dazu */
+  const own=new Set();for(const w of o)if(LET.test(w.lab))for(const i of w.id)own.add(w.pg+i);
+  for(const w of o)if(!LET.test(w.lab)){const k=w.id.map(i=>!own.has(w.pg+i));if(k.includes(false)){for(const f of['S','id','z'])w[f]=w[f].filter((_,i)=>k[i]);if(w.S.length)w.bx=box(w.S)}}
+  const ws=o.filter(w=>w.S.length),xs=[];
+  for(const w of ws)if(/^\p{L}{3,}$/u.test(w.lab)){const t=core(w.S,g);xs.push(t[1]-t[0])}const dx=(med(xs)||g)/1.18;
+  for(const w of ws){const[t,b]=core(w.S,dx*1.25);w.x=Math.max(.75*dx,Math.min(1.35*dx,.6*dx+.4*(b-t)/1.18));w.b=LET.test(w.lab)?b-.03*dx:w.bx[3];w.dx=dx;if(rp)w.S=w.S.map(p=>taper(p,dx/XE,rp))}
+  /* Überschriften und andere viel zu groß geschriebene Wörter bleiben draußen */
+  for(const w of ws)if(LET.test(w.lab)){const up=/[\p{Lu}\p{N}bdfhkltß]/u.test(w.lab),dn=/[gjpqyJQ]/.test(w.lab);if((w.bx[3]-w.bx[2])/dx>((up?2.75:1.25)+(dn?1.1:0))*1.42)w.big=1}
+  for(let i=ws.length-1;i>=0;i--)if(ws[i].big)ws.splice(i,1);
+  /* Nachbarn in derselben Zeile */
+  const by={};ws.forEach(w=>(by[w.pg]=by[w.pg]||[]).push(w));for(const w of ws)w.nb=by[w.pg].filter(v=>v!==w&&Math.abs(v.b-w.b)<.8*dx&&Math.min(Math.abs(v.bx[0]-w.bx[1]),Math.abs(w.bx[0]-v.bx[1]))<14*dx&&ISL.test(v.lab)&&v.lab.length>2);
+  const b2=ws.map(w=>w.nb.length>1?.65*w.b+.35*med(w.nb.map(v=>v.b)):w.b);ws.forEach((w,i)=>{w.b=b2[i]});return ws}
+/* Strichstücke je Buchstabe einer Aufteilung, dazu der Kasten des Rumpfs (ohne Punkte) */
+function parts(w,v){const U=w.U,O=w.Os[v.r];return v.p.map(([a,k],j)=>{const g=[];let pj=null;for(let i=a;i<a+k;i++){const u=U[O[i]];if(pj&&u.j===pj.j&&u.n===pj.n+1){const l=g[g.length-1];l.p=l.p.concat(u.p.slice(3));l.e=u.n}else g.push({j:u.j,n:u.n,e:u.n,p:u.p});pj=u}
+    const c=v.L[j],B=g.map(e=>box([e.p]));let body=g.map((_,i)=>i);if(DOT.has(c)&&g.length>1){const up=/[ÄÖÜ]/.test(c)?1.55:.8,d=body.filter(i=>w.b-B[i][3]>up*w.x&&B[i][1]-B[i][0]<1.1*w.x&&B[i][3]-B[i][2]<1.3*w.x);if(d.length<body.length)body=body.filter(i=>!d.includes(i))}
+    const b=box(body.map(i=>g[i].p));return{c,q:v.q[j],g,x0:b[0],x1:b[1],t:b[2],b:b[3]}})}
+/* Grundlinie und x-Höhe jedes Worts aus seinen Buchstaben (w.O): Nachbarn der Zeile als Halt, Ausreißer zählen wenig */
+function geo(ws,it=6){const mu={},db={},sm={},sd={},wm=(l,p,r,s)=>{const m=med(l.map(a=>a[0]));let a=p*r,b=p;for(const[v,w]of l){const k=w/(1+((v-m)/s)**2);a+=k*v;b+=k}return a/b};
+  for(let n=0;n<it;n++){const T={},B={};for(const w of ws)for(const a of w.O){if(a.q<-2.5)continue;(T[a.c]=T[a.c]||[]).push((w.b-a.t)/w.x);(B[a.c]=B[a.c]||[]).push((w.b-a.b)/w.x)}
+    for(const c in T){mu[c]=Math.max(.2,med(T[c]));db[c]=med(B[c]);sm[c]=Math.max(.06,1.48*med(T[c].map(v=>Math.abs(v-mu[c]))));sd[c]=Math.max(.06,1.48*med(B[c].map(v=>Math.abs(v-db[c]))))}
+    let s=0,k=0;for(const c in T)if(XL.has(c)){s+=mu[c]*T[c].length;k+=T[c].length}s=k>20?s/k:1;for(const c in mu){mu[c]/=s;db[c]/=s}for(const w of ws)w.x*=s;
+    const lx=med(ws.map(w=>Math.log(w.x/w.dx))),nb=ws.map(w=>{const l=w.nb.filter(v=>v.O);return{b:l.length>1?med(l.map(v=>v.b)):null,x:l.length>2?med(l.map(v=>Math.log(v.x))):lx+Math.log(w.dx)}}),up=[];
+    ws.forEach((w,i)=>{const y=[],h=[],r=nb[i];for(const a of w.O){const c=a.c;if(!ISL.test(c)||a.q<-3||!mu[c])continue;const s=sd[c]*(DSC.has(c)?1.6:1);y.push([a.b+db[c]*w.x,1/s**2/w.x**2]);const q=(w.b-a.t)/w.x/mu[c];if(q>.4&&q<2.2)h.push([Math.log(q*w.x),(mu[c]/sm[c])**2*.6])}
+      up.push([y.length?wm(y,1/((r.b==null?.5:.14)*w.x)**2,r.b??med(y.map(a=>a[0])),.2*w.x):w.b,h.length?Math.exp(wm(h,100,r.x,.2)):w.x])});ws.forEach((w,i)=>{[w.b,w.x]=up[i]})}
+  return{mu,db}}
+/* Wörter ohne eigene Schätzung (Satzzeichen, Zahlen, Übergangenes) richten sich nach ihren Nachbarn */
+function rest(all){const ok=all.filter(w=>w.O),by={};for(const w of ok)(by[w.pg]=by[w.pg]||[]).push(w);const f=med(ok.map(w=>w.x/w.dx))||1;
+  for(const w of all){if(w.O)continue;const l=(by[w.pg]||[]).map(v=>({v,dx:Math.max(v.bx[0]-w.bx[1],w.bx[0]-v.bx[1],0)/v.x,dy:(v.b-(w.bx[2]+w.bx[3])/2)/v.x})).filter(e=>e.dx<12&&e.dy>-.6&&e.dy<1.9).sort((a,b)=>a.dx+1.5*Math.abs(a.dy-.6)-b.dx-1.5*Math.abs(b.dy-.6)).slice(0,3).map(e=>e.v);
+    w.nn=l.length;if(!l.length){w.x=f*w.dx;continue}const b=med(l.map(v=>v.b));w.x=med(l.map(v=>v.x));w.b=ISL.test(w.lab)?.5*w.b+.5*b:b}}
+/* Startwerte: Buchstaben der vorhandenen Schrift und Wörter, deren Striche genau so viele getrennte Gruppen bilden, wie sie Buchstaben haben */
+const PZ='.,-:;!?()„"';
+function seeds(gl){const X=[],y=[];for(const c in gl){const e=gl[c];if([...c].length!==1||!e||!e.v||!LET.test(c)&&!PZ.includes(c))continue;for(const v of e.v){const gr=v.s.filter(s=>s.length>=6).map(s=>s.map((n,i)=>i%3===1?-n:n));if(gr.length){X.push(feat(gr,0,.37));y.push(c)}}}return{X,y}}
+/* Musterbuchstaben in Druck- und Schreibschrift, je Punkt zwei Zeichen. Sie zählen nur in der ersten Runde und nur für Buchstaben, zu denen das Heft selbst
+   kaum getrennte Beispiele liefert. Formen: Hershey Fonts, ursprünglich von Dr. A. V. Hershey (U. S. National Bureau of Standards), Datenformat von James Hurt (Cognition, Inc.) */
+let MUC=null;function muster(){if(MUC)return MUC;const g={},n=c=>{const v=c.charCodeAt(0)-40;return v>52?v-1:v},k=XE/22;
+  for(const f of MUSTER.split('\n'))for(const e of f.split('\t')){const c=e[0],s=e.slice(1).split(' ').map(q=>{const o=[];for(let i=0;i<q.length;i+=2)o.push(n(q[i])*k,(n(q[i+1])-30)*k,1);return o}),put=(c,s)=>(g[c]=g[c]||{v:[]}).v.push({s});put(c,s);
+    const u={a:'ä',o:'ö',u:'ü',A:'Ä',O:'Ö',U:'Ü'}[c];if(u){let a=1e9,b=-1e9,t=-1e9;for(const q of s)for(let i=0;i<q.length;i+=3){a=Math.min(a,q[i]);b=Math.max(b,q[i]);t=Math.max(t,q[i+1])}
+      const m=(a+b)/2,y=t+.45*XE;put(u,[...s,...[-.2,.2].map(d=>[m+d*XE,y+.08*XE,1,m+(d-.03)*XE,y-.06*XE,1])])}}
+  return MUC=seeds(g)}
+function clus(w){const U=w.x*.42,cl=w.S.map((s,i)=>({i:[i],b:box([s])})),ov=(A,B)=>{const wa=A[1]-A[0],wb=B[1]-B[0],m=Math.min(wa,wb);if(m<U){const[sm,bg]=wa<wb?[A,B]:[B,A],cx=(sm[0]+sm[1])/2;return cx>=bg[0]-U*.4&&cx<=bg[1]+U*.4}return Math.min(A[1],B[1])-Math.max(A[0],B[0])>.35*m};
+  for(let ch=true;ch;){ch=false;for(let i=0;i<cl.length&&!ch;i++)for(let j=i+1;j<cl.length;j++)if(ov(cl[i].b,cl[j].b)){const a=cl[i],b=cl[j];a.i.push(...b.i);a.b=[Math.min(a.b[0],b.b[0]),Math.max(a.b[1],b.b[1]),Math.min(a.b[2],b.b[2]),Math.max(a.b[3],b.b[3])];cl.splice(j,1);ch=true;break}}
+  return cl.sort((a,b)=>a.b[0]+a.b[1]-b.b[0]-b.b[1])}
+function apart(ws,X,y){for(const w of ws){if(!WORD.test(w.lab)&&[...w.lab].length>1)continue;const L=[...w.lab],c=clus(w);if(c.length!==L.length)continue;c.forEach((g,j)=>{if(!LET.test(L[j])&&!PZ.includes(L[j]))return;g.i.sort((a,b)=>a-b);X.push(feat(g.i.map(i=>w.S[i]),w.b,w.x));y.push(L[j])})}}
+let RS=7;const rnd=()=>{RS=RS*16807%2147483647;return RS/2147483647};
+/* gute Zuordnungen als Lernstoff, dazu absichtlich falsche Gruppen (∅) */
+function stuff(ws,A,th){const X=[],y=[];ws.forEach((w,i)=>{const v=A[i];if(!v||v.m<th)return;const G=w.G[v.r].G,p=v.p;p.forEach(([a,k],j)=>{const f=G.get(a*16+k);if(f&&v.q[j]>-7){X.push(f);y.push(v.L[j])}});
+    const J=[];for(let j=1;j<p.length;j++){const a=p[j-1],b=p[j];J.push([a[0],a[1]+b[1]]);if(a[1]>1){if(rnd()<.5)J.push([a[0],a[1]-1]);J.push([a[0]+a[1]-1,b[1]+1])}if(b[1]>2)J.push([a[0],a[1]+(b[1]>>1)])}
+    for(const[a,k]of J){const f=G.get(a*16+k);if(f&&rnd()<.22){X.push(f);y.push('∅')}}});return{X,y}}
+/* je Runde: Anteil der schlechtesten Wörter, die nicht mitlernen · Linie und Größe nachschätzen · wie stark die übliche Lage im Wort zählt */
+const NF=4,QT=[.35,.22,.15,.1,.1],RG=[1,0,1,0,0],LA=[2,1,.5,.2,.1],LAM=.25;
+/* all: vorbereitete Wörter (mehrere Dateien möglich), gl: vorhandene Schrift, tick(Anteil): Fortschritt */
+async function learn(all,gl,tick,max=350){RS=7;const sd=seeds(gl||{});let use=all.filter(w=>WORD.test(w.lab));if(use.length>max){const st=use.length/max;use=Array.from({length:max},(_,i)=>use[Math.floor(i*st)])}
+  use.forEach((w,i)=>{w.f=i%NF});let q=0;for(const w of all)if(w.f===undefined)w.f=q++%NF;
+  const X0=[...sd.X],y0=[...sd.y];apart(all,X0,y0);if(use.length<8||new Set(y0).size<8)return null;
+  {const n={},mu=muster();for(const c of y0)n[c]=(n[c]||0)+1;mu.X.forEach((f,i)=>{if((n[mu.y[i]]||0)<3){X0.push(f);y0.push(mu.y[i])}})}
+
+  const n=use.length*(QT.length+3);let done=0;const step=async()=>{done++;if(tick)await tick(done/n)};
+  for(const w of use){w.G=groups(w);await step()}
+  let K=train(X0,y0,.5),A,E=null;
+  for(let it=0;it<QT.length;it++){A=[];for(const w of use){w.LP=null;A.push(solve(w,K,[...w.lab],LA[it]));await step()}
+    const s=A.filter(Boolean).map(v=>v.m).sort((a,b)=>a-b);if(s.length<8)return null;const th=s[Math.floor(s.length*QT[it])];
+    if(RG[it]){const ok=[];use.forEach((w,i)=>{w.O=A[i]&&A[i].m>=th?parts(w,A[i]):null;if(w.O)ok.push(w)});E=geo(ok);rest(all);for(const w of use){w.G=groups(w);await step()}}
+    const T=stuff(use,A,th);if(it<QT.length-1)K=train([...T.X,...sd.X],[...T.y,...sd.y],LAM);
+    else{const F=[];for(let f=0;f<NF;f++){const ix=use.map((_,i)=>i).filter(i=>use[i].f!==f),T=stuff(ix.map(i=>use[i]),ix.map(i=>A[i]),th);F.push(train([...T.X,...sd.X],[...T.y,...sd.y],LAM));if(tick)await tick(1)}K={F}}}
+  for(const w of all){drop(w);w.O=null}K.geo=E;return K}
+/* ---- Lesung wählen ---- */
+let DIC=null;const dic=()=>DIC||(DIC=new Set(DWORDS.split(' ')));
+const known=t=>{const s=t.replace(/^[„"'(]+|[.,:;!?)"'“”]+$/g,'').toLowerCase();return s.length>1&&dic().has(s)};
+/* leicht zu verwechselnde Buchstaben: führt der Tausch zu einem bekannten Wort, ist das eine weitere Lesung */
+const SWAP=['td','tf','fd','kt','ua','ae','ue','ur','uv','uo','rv','nm','nr','ec','ei','gy','gz','sg','lt','hb','hn','JF','JT','Tl','lb','jy','fh'];
+/* mögliche Lesungen [{t,p}]: alles, was GoodNotes anbietet (p = dessen Bewertung), dazu Tauschwörter. Die Gewichte sind an elf Heften mit geprüftem Text bestimmt */
+function reads(w){const o=[],has=new Set(),mx=Math.max(1e-9,...w.cand.map(c=>c[1])),add=(t,p)=>{if(!t||has.has(t)||/\s/.test(t)||[...t].length>26)return;has.add(t);o.push({t,p,k:known(t)})};
+  for(const c of w.cand)add(c[0],.89*Math.log(Math.max(c[1]/mx,1e-4)));
+  if(!known(w.lab)&&ISL.test(w.lab))for(const r of o.slice(0,3)){const a=[...r.t];for(let i=0;i<a.length;i++)for(const s of SWAP){const p=[...s],c=a[i]===p[0]?p[1]:a[i]===p[1]?p[0]:null;if(!c)continue;const b=[...a];b[i]=c;const u=b.join('');if(known(u))add(u,r.p-1.15)}}
+  return o}
+/* beste Lesung samt Aufteilung; pt = wie sicher der Text stimmt (0…1) */
+function choose(w,K,all){let B=null;const l=[];for(const r of reads(w)){const v=solve(w,K,[...r.t]);if(!v)continue;v.t=r.t;v.f=v.q.reduce((a,b)=>a+Math.max(b,-6),0);v.z=.48*v.f+r.p+(r.k?1.95:0);l.push(v);if(!B||v.z>B.z)B=v}
+  if(B){let s=0;for(const v of l)s+=Math.exp(v.z-B.z);const p=1/s;B.pt=1/(1+Math.exp(-(.95+.74*Math.log(p/(1-p+1e-4))+.27*Math.max(-6,Math.min(...B.q)))))}return all?l:B}
+/* ---- Aufnahmen bauen ---- */
+const r3=n=>Math.round(n*1000)/1000,r2=n=>Math.round(n*100)/100;
+/* überflüssige Punkte weg (Abweichung unter 0,002 em; gröber geht nicht, sonst wirkt die Linie glatter als echt), lange gerade Stücke behalten Zwischenpunkte */
+function thin(a,tol=.002){const n=a.length/3;if(n<3)return a;const keep=new Uint8Array(n);keep[0]=keep[n-1]=1;const st=[[0,n-1]];
+  while(st.length){const[i,j]=st.pop();if(j<=i+1)continue;const dx=a[3*j]-a[3*i],dy=a[3*j+1]-a[3*i+1],L=hyp(dx,dy);let m=-1,b=tol;for(let q=i+1;q<j;q++){const x=a[3*q]-a[3*i],y=a[3*q+1]-a[3*i+1],e=Math.max(L>1e-6?Math.abs(x*dy-y*dx)/L:hyp(x,y),Math.abs(a[3*q+2]-(a[3*i+2]+(a[3*j+2]-a[3*i+2])*(q-i)/(j-i)))*.1);if(e>b){b=e;m=q}}if(m>0){keep[m]=1;st.push([i,m],[m,j])}}
+  const o=[a[0],a[1],a[2]];let l=0;for(let q=1;q<n;q++){if(!keep[q])continue;const k=Math.floor(hyp(a[3*q]-a[3*l],a[3*q+1]-a[3*l+1])/.09);for(let t=1;t<=k;t++)for(let c=0;c<3;c++)o.push(a[3*l+c]+(a[3*q+c]-a[3*l+c])*t/(k+1));o.push(a[3*q],a[3*q+1],a[3*q+2]);l=q}return o}
+/* leicht zu verwechseln, aber für das Auge dasselbe Zeichen */
+const SAME=['cC','oO0','sS','uU','vV','wW','xX','zZ','kK','pP','lI1|','ij','üu','yY','äa','öo','tT','fF','jJ','mM','nN'],same=(a,b)=>a===b||SAME.some(s=>s.includes(a)&&s.includes(b)),TUP=/[iäöüÄÖÜjé.:;!?%"„“”]/;
+/* Aufnahme {t,v:{w,s,m,x,y,o}} aus Wort und Aufteilung: Striche in em (Grundlinie 0, x-Höhe .37), Strichbreite im Verhältnis zur Mitte des Worts */
+function make(w,v,K){const O=parts(w,v),k=XE/w.x,R=[],by=new Map(),bad=[],y=[],o=[],x0=w.bx[0];
+  O.forEach((a,i)=>a.g.forEach(e=>{for(let q=2;q<e.p.length;q+=3)R.push(e.p[q]);(by.get(e.j)||(by.set(e.j,[]),by.get(e.j))).push({i,...e})}));const rm=med(R);
+  /* versehentliche Tupfer in Buchstaben ohne Punkt weglassen */
+  O.forEach((a,i)=>{if(TUP.test(a.c)||a.g.length<2)return;const js=[...new Set(a.g.map(e=>e.j))],big=js.filter(j=>{const b=box(by.get(j).map(e=>e.p));return Math.max(b[1]-b[0],b[3]-b[2])*k>=.075});if(big.length)for(const j of js)if(!big.includes(j)&&by.get(j).every(e=>e.i===i))by.delete(j)});
+  const s=[],m=[];for(const j of[...by.keys()].sort((a,b)=>a-b)){let out=null,mm=[];for(const e of by.get(j).sort((a,b)=>a.n-b.n)){let q=[];for(let t=0;t<e.p.length;t+=3){const X=(e.p[t]-x0)*k,Y=(w.b-e.p[t+1])*k,l=q.length;if(l&&hyp(X-q[l-3],Y-q[l-2])<1e-5)continue;q.push(X,Y,rm>0?Math.max(-.35,Math.min(1.2,(e.p[t+2]/rm-.55)/.9)):.5)}q=thin(q);
+      if(!out){out=q;mm=[e.i]}else{const l=out.length;if(mm[mm.length-1]!==e.i)mm.push(l/3-1,e.i);out=out.concat(hyp(q[0]-out[l-3],q[1]-out[l-2])<1e-3?q.slice(3):q)}}
+    if(out.length===3)out=out.concat([out[0]+.004,out[1]+.002,out[2]]);s.push(out.map((n,t)=>t%3===2?r2(n):r3(n)));m.push(mm)}
+  if(!s.length)return null;let a=1e9,b=-1e9;for(const q of s)for(let t=0;t<q.length;t+=3){a=Math.min(a,q[t]);b=Math.max(b,q[t])}if(Math.abs(a)>1e-9)for(const q of s)for(let t=0;t<q.length;t+=3)q[t]=r3(q[t]-a);
+  /* x: nicht herauslösen, y: für sich kaum lesbar, o: etwas undeutlich */
+  const mg=[];if(K){const Kf=K.F?K.F[w.f]:K,L=w.LP[v.r];v.p.forEach(([i,n],j)=>{const c=v.L[j],l=L.get(i*16+n);if(!Kf.ix.has(c)){mg.push(null);if(LET.test(c))bad.push(j);return}let A=-99,B=-99;Kf.cl.forEach((d,t)=>{if(d==='∅'||!LET.test(d))return;if(same(c,d))A=Math.max(A,l[t]);else B=Math.max(B,l[t])});mg.push(A-B);const q=v.q[j];if(q<-2.5)bad.push(j);else if(LET.test(c)&&(q<-1.3||A-B<-.7))y.push(j);else if(LET.test(c)&&A<B)o.push(j)})}
+  const V={w:r3(Math.max(.02,b-a)),s,m};if(bad.length)V.x=bad;if(y.length)V.y=y;if(o.length)V.o=o;return{t:v.L.join(''),v:V,q:v.q,mg}}
+/* linker und rechter Rand in Bändern von .1 em, wie prof() in der App */
+function edge(S){const L=new Array(15).fill(null),R=new Array(15).fill(null);for(const s of S){const d=dens(s,.02);for(let i=0;i<d.length;i+=3){const b=Math.max(0,Math.min(14,Math.floor((d[i+1]+.45)/.1)));L[b]=L[b]===null?d[i]:Math.min(L[b],d[i]);R[b]=R[b]===null?d[i]:Math.max(R[b],d[i])}}return{L,R}}
+/* Striche der Buchstaben i…j-1 einer Aufnahme */
+function cut(v,i,j){const o=[];v.s.forEach((st,q)=>{const mm=v.m[q],e=st.length/3-1;let a=0,c=null;for(let t=0;t<mm.length;t+=2){const b=t+1<mm.length?mm[t+1]:e;if(mm[t]>=i&&mm[t]<j){if(c&&c[1]===a)c[1]=b;else{if(c)o.push(st.slice(3*c[0],3*c[1]+3));c=[a,b]}}a=b}if(c)o.push(st.slice(3*c[0],3*c[1]+3))});return o}
+const tied=(v,i)=>v.m.some(m=>{for(let t=2;t<m.length;t+=2)if((m[t-2]===i&&m[t]===i+1)||(m[t-2]===i+1&&m[t]===i))return true;return false});
+/* Lücken zwischen getrennt geschriebenen Nachbarn: Mittelwert plus Anteil je Buchstabe rechts und links (Ausgleichsrechnung) */
+function gaps(R){const T=[];for(const{t,v}of R){const a=[...t],E=a.map((_,i)=>edge(cut(v,i,i+1)));for(let i=0;i<a.length-1;i++){if(v.x&&(v.x.includes(i)||v.x.includes(i+1))||tied(v,i)||!LET.test(a[i])||!LET.test(a[i+1]))continue;let g=9;for(let p=0;p<15;p++){if(E[i].R[p]===null)continue;for(let q=Math.max(0,p-1);q<=Math.min(14,p+1);q++)if(E[i+1].L[q]!==null)g=Math.min(g,E[i+1].L[q]-E[i].R[p])}if(g<8)T.push([a[i],a[i+1],Math.max(-.12,Math.min(.38,g))])}}
+  if(T.length<60)return null;const m=med(T.map(d=>d[2])),A=[...new Set(T.map(d=>d[0]))],B=[...new Set(T.map(d=>d[1]))],n=A.length+B.length,H=Array.from({length:n},(_,i)=>{const r=new Float64Array(n+1);r[i]=4;return r});
+  for(const[a,b,g]of T){const i=A.indexOf(a),j=A.length+B.indexOf(b);H[i][i]++;H[j][j]++;H[i][j]++;H[j][i]++;H[i][n]+=g-m;H[j][n]+=g-m}
+  for(let i=0;i<n;i++)for(let k=i+1;k<n;k++){const f=H[k][i]/H[i][i];if(f)for(let j=i;j<=n;j++)H[k][j]-=f*H[i][j]}const c=new Float64Array(n);for(let i=n-1;i>=0;i--){let s=H[i][n];for(let j=i+1;j<n;j++)s-=H[i][j]*c[j];c[i]=s/H[i][i]}
+  let e=0;for(const[a,b,g]of T)e+=(g-m-c[A.indexOf(a)]-c[A.length+B.indexOf(b)])**2;const r={},l={};A.forEach((a,i)=>{if(Math.abs(c[i])>=.008)r[a]=r3(c[i])});B.forEach((b,i)=>{if(Math.abs(c[A.length+i])>=.008)l[b]=r3(c[A.length+i])});return{m:r3(m),s:r3(Math.sqrt(e/T.length)*.8),r,l,n:T.length}}
+/* Zahlen haben kein gelerntes Vorbild: nur wenn GoodNotes sich klar entschieden hat und jede Ziffer für sich steht */
+function digits(w,K){const nk=t=>t.replace(/[^\d]/g,''),a=[...w.lab],top=w.cand[0],o=Math.max(0,...w.cand.filter(c=>nk(c[0])!==nk(w.lab)).map(c=>c[1]));if(a.length>6||!top||top[0]!==w.lab||!(top[1]>3*o))return null;const c=clus(w);if(c.length!==a.length)return null;
+  const v=solve(w,K,a);if(!v)return null;const O=parts(w,v);if(!O.every((e,j)=>{const g=new Set(e.g.map(q=>q.j));return g.size===c[j].i.length&&c[j].i.every(i=>g.has(i))}))return null;v.q=v.q.map(()=>-.5);return v}
+/* Ganzer Ablauf für eine oder mehrere Dateien. files: Ergebnisse von EX.fromGoodnotes, gl: vorhandene Schrift, tick(Anteil,Text)
+   → {R:[{t,v,p,sure,…}], sp, r, dsc, x} oder null, wenn zu wenig da ist */
+async function run(files,gl,tick){const t0=async(f,s)=>{if(tick)await tick(f,s)};const all=[],T=tips(files);files.forEach((W,i)=>{for(const w of prep(W,T[i])){w.pg=i+'/'+w.pg;w.fi=i;all.push(w)}});
+  const K=await learn(all,gl,f=>t0(.6*f,'Buchstaben werden gelernt'));if(!K)return null;const ok=[];let n=0;
+  for(const w of all){if(LET.test(w.lab)){w.v=choose(w,K);if(w.v){w.O=parts(w,w.v);if(w.v.pt>=.8&&w.v.m>-1.5)ok.push(w);else w.O=null}}if(!(++n%4))await t0(.6+.33*n/all.length,'Wörter werden zerlegt')}
+  if(ok.length<8)return null;const E=geo(ok);rest(all);
+  for(const w of all)if(!LET.test(w.lab)&&w.nn){w.v=choose(w,K)}
+  const R=[];n=0;for(const w of all){if(!(++n%20))await t0(.93+.07*n/all.length,'Aufnahmen werden gebaut');if(/\d/.test(w.lab)&&!ISL.test(w.lab)){const v=digits(w,K);if(v){const r=make(w,v,null);if(r){r.p=.97;r.w=w;r.q=v.q;r.mg=v.q.map(()=>null);r.num=1;R.push(r)}continue}}
+    if(!w.v)continue;const r=make(w,w.v,K);if(!r)continue;r.p=w.v.pt;r.w=w;R.push(r)}
+  return{R,K,E,all}}
+/* Aus den Aufnahmen eine Schrift zusammenstellen: Wörter, die besten einzelnen Zeichen und die Maße der Hand (Profil) */
+const NS={':':[2,2],';':[2,2],'"':[2,2],'„':[2,2],'!':[2,3],'?':[2,3],'=':[2,2],'+':[2,2],'-':[1,1],'(':[1,1],')':[1,1],'/':[1,1],'.':[1,1],',':[1,1],'ä':[2,9],'ö':[2,9],'ü':[2,9],'Ä':[2,9],'Ö':[2,9],'Ü':[2,9]};
+/* Satzzeichen haben keine Vergleichsbuchstaben: Zahl der Striche, Größe und Lage müssen stimmen */
+function okSign(c,S){if(NS[c]&&(S.length<NS[c][0]||S.length>NS[c][1]))return false;const b=box(S),w=b[1]-b[0],h=b[3]-b[2],lo=b[2],hi=b[3];
+  if(c==='.')return Math.max(w,h)<.14&&lo>-.12&&hi<.16;if(c===',')return h<.32&&w<.24&&lo<.02&&hi<.2;if(c==='-')return h<.12&&w>.06&&w<.5&&lo>.02&&hi<.4;
+  if(c===':'||c===';'){const m=S.map(s=>mean(s.filter((_,i)=>i%3===1))).sort((a,b)=>a-b);return m[1]-m[0]>.13&&m[0]>-.1&&w<.2}
+  if(c==='!'||c==='?')return lo>-.1&&h>.5&&h<1.3;if(c==='('||c===')'||c==='/')return h>.5&&h<1.6&&w<.6;if(c==='"'||c==='„'||c==='“'||c==='”')return h<.35&&w<.4;if(c==='='||c==='+')return h<.6&&w<.6&&lo>-.05;return LET.test(c)||c==='%'||c==='€'||c==='&'}
+/* hat ein Stück die Größe und Lage, die man für dieses Zeichen erwartet? (em, x-Höhe .37) */
+function fits(c,S){const b=box(S),w=b[1]-b[0],up=/[\p{Lu}\p{N}bdfhkltß]/u.test(c),dn=/[gjpqyQ]/.test(c);return w>.02&&w<1.1&&(up?b[3]>.5&&b[3]<1.5:b[3]>(DOT.has(c)?.42:.2)&&b[3]<(DOT.has(c)?1.15:.68))&&(dn?b[2]>-.75&&(c==='Q'||b[2]<-.04):b[2]>-.22&&b[2]<.2)}
+function pack(R,min=.9){const words={},L={},rest=[];
+  for(const r of R){const a=[...r.t];if(a.length>1&&r.p>=min&&LET.test(r.t)&&(r.v.x||[]).filter(i=>LET.test(a[i])).length<=.34*a.length)(words[r.t]=words[r.t]||[]).push(r);
+    if(r.p<min&&LET.test(r.t))continue;a.forEach((c,i)=>{if(r.v.x&&r.v.x.includes(i)||r.v.y&&r.v.y.includes(i))return;const S=cut(r.v,i,i+1);if(!S.length||!okSign(c,S)||LET.test(c)&&!fits(c,S))return;const t=(i&&tied(r.v,i-1)?1:0)+(i<a.length-1&&tied(r.v,i)?1:0);
+      (L[c]=L[c]||[]).push({c,r,i,S,t,z:Math.min(0,r.q[i])+.12*Math.min(4,r.mg[i]||0)-(r.v.o&&r.v.o.includes(i)?1:0)-1.6*t-(a.length===1&&LET.test(c)?.6:0)})})}
+  /* seltene Zeichen (x, q, ß …), für die es kein gelerntes Vorbild gibt: ist das Wort sicher und passen die Nachbarn, ist der Rest der gesuchte Buchstabe */
+  const RL={};for(const r of R){const a=[...r.t];if(r.p<.95||a.length<2)continue;a.forEach((c,i)=>{if(L[c]||!LET.test(c)||[i-1,i+1].some(j=>a[j]&&LET.test(a[j])&&r.q[j]<-2.5))return;const S=cut(r.v,i,i+1);if(S.length&&okSign(c,S)&&fits(c,S))(RL[c]=RL[c]||[]).push({c,r,i,S,t:0,z:Math.max(-3,r.q[i])})})}
+  for(const c in RL)L[c]=RL[c];
+  for(const c in L)if(L[c].length>2&&L[c].every(e=>e.r.mg[e.i]===null)){const F=L[c].map(e=>feat(e.S.map(q=>q.map((n,i)=>i%3===1?-n:n)),0,XE)),d=F.map((f,i)=>med(F.map((g,j)=>j===i?null:Math.sqrt(f.reduce((q,n,k)=>q+(n-g[k])**2,0))).filter(x=>x!==null))),m=med(d);L[c]=L[c].filter((_,i)=>d[i]<1.35*m)}
+  const letters={};for(const c in L){let l=L[c].sort((a,b)=>b.z-a.z);const free=l.filter(e=>!e.t);if(free.length>=4)l=free;
+    /* Lage und Größe wie üblich für dieses Zeichen, Ausreißer weg */
+    const f=l.map(e=>{const b=box(e.S);return[b[2],b[3],b[1]-b[0]]}),m=[0,1,2].map(k=>med(f.map(v=>v[k]))),s=[0,1,2].map(k=>Math.max(.04,1.48*med(f.map(v=>Math.abs(v[k]-m[k])))));if(l.length>=5)l=l.filter((_,i)=>f[i].every((x,k)=>Math.abs(x-m[k])<(k===2&&x>m[k]?2.1:2.6)*s[k]));
+    letters[c]=l.slice(0,Math.max(12,Math.ceil(l.length*.7))).map(e=>{const b=box(e.S);return{w:r3(Math.max(.02,b[1]-b[0])),s:e.S.map(q=>q.map((n,i)=>i%3?n:r3(n-b[0]))),m:e.S.map(()=>[0]),z:e.z}})}
+  return{words,letters}}
+/* Maße dieser Hand für das Profil: Höhen je Buchstabe, Unterlängen, Lücken, Streuung der Wörter */
+/* Größe auf der Zeile, Wortabstand und Strichstärke, so wie auf dem Papier (Regler-Werte der App) */
+function look(res,R,LS){const z=[],g=[],t=[],by={};for(const w of res.all)(by[w.pg]=by[w.pg]||[]).push(w);const ok=new Set(R.map(r=>r.w));
+  for(const r of R){const w=r.w,ls=LS[w.fi];if(ls>0)z.push(w.x/ls);const q=[];for(const s of w.S)for(let i=2;i<s.length;i+=3)q.push(s[i]);const m=med(q);if(m>0)t.push(2*m/w.x*XE)}
+  for(const p in by){const l=by[p].filter(w=>w.b!==undefined&&w.x);for(const w of l){if(!ok.has(w))continue;let n=null;for(const v of l)if(v!==w&&Math.abs(v.b-w.b)<.7*w.x&&v.bx[0]>w.bx[1]-.2*w.x&&(!n||v.bx[0]<n.bx[0]))n=v;if(n&&LET.test(n.lab)&&n.bx[0]-w.bx[1]<6*w.x)g.push((n.bx[0]-w.bx[1])/w.x*XE)}}
+  return{xl:z.length>20?med(z):null,word:g.length>20?med(g):null,pen:t.length>20?med(t):null}}
+function hand(res,R){const{mu,db}=res.E,n={};for(const r of R)for(const c of r.t)n[c]=(n[c]||0)+1;const r={},A=[],C=[],D=[];for(const c in mu){if((n[c]||0)<4)continue;if(LET.test(c)&&!/[iäöüÄÖÜéj]/.test(c))r[c]=r2(Math.max(.5,Math.min(4,mu[c])));if('bdhkl'.includes(c))A.push(mu[c]);if(/[A-Z]/.test(c))C.push(mu[c]);if('gjpqy'.includes(c))D.push(-db[c])}
+  r.asc=r2(med(A)||2.1);r.cap=r2(med(C)||r.asc*1.05);const o={r},sp=gaps(R);if(D.length)o.dsc=r2(Math.max(.3,Math.min(1.6,med(D))));
+  if(sp){const y=[],z=[];for(const q of R){const w=q.w,l=w.nb.filter(v=>v.O);if(!w.O||l.length<2)continue;y.push((w.b-med(l.map(v=>v.b)))/w.x*XE);if(l.length>2)z.push(Math.log(w.x)-med(l.map(v=>Math.log(v.x))))}const sd=a=>1.48*med(a.map(v=>Math.abs(v-med(a))));
+    o.sp={m:sp.m,s:sp.s,g:.115,pn:.14,dy:y.length>30?r3(Math.max(.012,Math.min(.06,.72*sd(y)))):.032,sz:z.length>30?r3(Math.max(.015,Math.min(.09,.75*sd(z)))):.045,r:sp.r,l:sp.l,p:{'.':.14,',':.16,':':.19,';':.16,'!':.25,'?':.22,')':.14}}}
+  return o}
+const API={run,pack,hand,look,prep,learn,solve,choose,reads,parts,geo,rest,drop,groups,make,cut,tied,edge,gaps,thin,box,med,mean,dens,ISL,LET,known};return API
+})();
 /* Gemessenen Stil in Regler-Werte für die aktuelle Schrift umrechnen */
 function styleFor(st){
   const X=stats().X||.37,out={},cl=(v,a,b)=>Math.round(Math.max(a,Math.min(b,v))*100)/100;
@@ -2819,7 +3133,6 @@ function connFrom(W){const per={};const sc=c=>{if(per[c]!==undefined)return per[
   const r=[];for(const w of W){const a=Array.from(w.lab||'');if(a.length<3||a.length>14||!a.every(c=>/\p{L}/u.test(c)))continue;let ex=0,ok=true;for(const c of a){const k=sc(c);if(k==null){ok=false;break}ex+=k}if(!ok)continue;
     const real=w.s.filter(q=>q.length>=4).length;r.push(Math.max(0,Math.min(1,(ex-real)/(a.length-1))))}
   if(r.length<8)return null;r.sort((a,b)=>a-b);return{p:r[r.length>>1],mean:r.reduce((a,b)=>a+b,0)/r.length,n:r.length}}
-let LN=null;
 /* Eigenheiten in Worten */
 function habitText(p){const z=n=>String(Math.round(n*10)/10).replace('.',','),t=[];
   t.push(`Hohe Buchstaben (b, h, l) sind ${z(p.r.asc)}-mal so hoch wie ein kleines a, Großbuchstaben ${z(p.r.cap)}-mal`);
@@ -2831,26 +3144,113 @@ function habitText(p){const z=n=>String(Math.round(n*10)/10).replace('.',','),t=
   if(p.ramp)t.push('Striche setzen dünn an und werden dann kräftiger');
   return t}
 const LNF={size:v=>Math.round(v*100)+' %',wide:v=>Math.round(v*100)+' %',slant:v=>Math.round(v*57)+'°',thick:v=>v.toFixed(2).replace('.',','),gap:v=>v.toFixed(2).replace('.',','),wsp:v=>v.toFixed(2).replace('.',','),messy:v=>Math.round(v*100)+' %',conn:v=>v==='aus'?'aus':'an',connp:v=>Math.round(v*100)+' %'};
-$('#lnopen').onclick=()=>{$('#lnres').textContent='';overlay('lnsheet',true)};
-$('#lnclose').onclick=()=>overlay('lnsheet',false);
+/* ---------- Aus echten Notizen lernen ----------
+   Hefte lesen (EX), Wörter zerlegen (ZL), Unsicheres zeigen, in eine Schrift übernehmen. LN hält den laufenden Durchgang */
+let LN=null;const LNSTOP={},lnZ=n=>n.toLocaleString('de'),lnW=n=>n===1?'1 Wort':lnZ(n)+' Wörter',lnWd=n=>n===1?'1 Wort':lnZ(n)+' Wörtern';
+const lnOpen=()=>{if(!LN||!LN.busy){LN=null;$('#lnres').textContent=''}overlay('lnsheet',true)};
+$('#lnopen').onclick=lnOpen;$('#lnopen2').onclick=lnOpen;$('#lnopen3').onclick=lnOpen;
+$('#lnclose').onclick=()=>{if(LN){LN.stop=1;LN=null;$('#lnres').textContent=''}overlay('lnsheet',false)};
 $('#lnpick').onclick=()=>$('#lnfile').click();
-$('#lnfile').onchange=async e=>{const fl=e.target.files[0];e.target.value='';if(!fl)return;const box=$('#lnres');box.textContent='Notizen werden gelesen …';
-  try{const W=await EX.fromGoodnotes(await fl.arrayBuffer());
-    if(W.length<15){box.innerHTML='<p class="hint">Hier hat GoodNotes zu wenig Handschrift erkannt (mindestens ein paar Zeilen nötig). Öffne das Notizbuch in GoodNotes, warte, bis die Schrift durchsuchbar ist, und exportiere noch einmal.</p>';return}
-    const R0=EX.extract(W),o=styleFor(R0.style),cn=connFrom(W),pf=okProf(R0.prof)?R0.prof:null;
+$('#lnfile').onchange=async e=>{const fl=[...e.target.files];e.target.value='';if(!fl.length)return;if(LN)LN.stop=1;
+  const me=LN={busy:1},box=$('#lnres'),hint=t=>{box.textContent='';const p=document.createElement('p');p.className='hint';p.textContent=t;box.append(p)};
+  box.innerHTML='<div class="lnw"><p class="small" id="lnstep">Einen Moment …</p><div class="prog" id="lnprog" role="progressbar" aria-label="Fortschritt" aria-valuemin="0" aria-valuemax="100"><div id="lnbar"></div></div><div class="row"><button class="b" id="lnstop">Abbrechen</button></div></div>';
+  $('#lnpick').disabled=true;$('#lnstop').onclick=()=>{me.stop=1;$('#lnstep').textContent='Wird abgebrochen …'};
+  let last=0;const tick=async(f,t)=>{if(me.stop)throw LNSTOP;if(performance.now()-last<60)return;const p=Math.round(100*f);$('#lnbar').style.width=p+'%';$('#lnprog').setAttribute('aria-valuenow',p);$('#lnstep').textContent=`${t} … ${p} %`;await new Promise(r=>setTimeout(r));last=performance.now();if(me.stop)throw LNSTOP};
+  try{const F=[];let bad=0;
+    for(let i=0;i<fl.length;i++){last=0;await tick(.1*i/fl.length,fl.length>1?`Heft ${i+1} von ${fl.length} wird gelesen`:'Das Heft wird gelesen');
+      try{const W=await EX.fromGoodnotes(await fl[i].arrayBuffer());if(W.length)F.push(W)}catch(err){console.warn(err);bad++}}
+    if(!F.length&&bad){hint('Das ist keine lesbare GoodNotes-Datei. In GoodNotes: Teilen → Exportieren → Format „GoodNotes“.');return}
+    if(F.reduce((a,W)=>a+W.length,0)<15){hint('Hier hat GoodNotes zu wenig Handschrift erkannt (mindestens ein paar Zeilen nötig). Öffne das Heft in GoodNotes, warte, bis die Schrift durchsuchbar ist, und exportiere noch einmal.');return}
+    /* Schreibstil je Heft messen, dann der mittlere Wert nach Wortzahl. Die Eigenheiten kommen aus dem Heft mit dem meisten Text */
+    const M=[];for(const W of F){last=0;await tick(.1+.05*M.length/F.length,'Dein Schreibstil wird gemessen');M.push(EX.extract(W))}
+    me.st={};for(const k of['xhLS','gap','word','wx','slope','wob','stroke']){const l=M.map((r,i)=>[r.style[k],F[i].length]).filter(x=>x[0]!=null).sort((a,b)=>a[0]-b[0]),h=l.reduce((a,x)=>a+x[1],0)/2;let t=0;for(const x of l){t+=x[1];if(t>=h){me.st[k]=x[0];break}}}
+    me.hab=null;for(const i of F.map((_,i)=>i).sort((a,b)=>F[b].length-F[a].length))if(okProf(M[i].prof)){me.hab=M[i].prof;break}
+    me.F=F;me.bad=bad;me.LS=F.map(W=>W.ls);
+    /* erst ganz ohne Vorwissen, bei sehr wenig Text mit den Buchstaben der gewählten Schrift als Starthilfe */
+    const own={},go=gl=>ZL.run(F,gl,(f,t)=>tick(.15+.85*f,t));for(const c in G())if(clen(c)===1&&vars(c).length)own[c]={v:vars(c)};
+    me.res=await go({})||(Object.keys(own).length>20?await go(own):null);lnShow(me)
+  }catch(err){if(err===LNSTOP){if(LN===me){box.textContent='';LN=null}}else{console.error(err);if(LN===me)hint('Da ist etwas schiefgegangen. Probier es noch einmal, am besten mit weniger Heften auf einmal.')}}
+  finally{me.busy=0;$('#lnpick').disabled=false}};
+/* Was übernommen würde: {g: Zeichen und Wörter, style, pf, n: Wörter} */
+function lnBuild(me){const R=me.res.R.filter(r=>!me.off.has(r)&&!me.add.has(r)).concat([...me.add.values()]),P=ZL.pack(R),ok=R.filter(r=>r.p>=.9),g={},plain={'“':'"','”':'"','’':"'",'–':'-'};let n=0;
+  /* jedes Wort aus möglichst verschiedenen Heften, höchstens drei Fassungen mit unklaren Buchstaben */
+  for(const t in P.words){if(clen(t)>24)continue;const l=P.words[t].sort((a,b)=>Math.min(...b.q)-Math.min(...a.q)),by={},v=[];n+=l.length;for(const r of l)if(!r.v.x)(by[r.w.fi]=by[r.w.fi]||[]).push(r);
+    const q=Object.values(by);while(v.length<MAXV&&q.some(x=>x.length))for(const x of q)if(x.length&&v.length<MAXV)v.push(x.shift());
+    v.push(...l.filter(r=>r.v.x).slice(0,Math.min(3,MAXV-v.length)));if(v.length)g[t]={v:v.map(r=>r.v),w:1}}
+  for(const c in P.letters){const k=plain[c]||c;g[k]={v:[...(g[k]?g[k].v:[]),...P.letters[c].map(v=>({w:v.w,s:v.s}))].slice(0,MAXV)}}
+  let tp=0,tn=0;for(const r of ok){const a=[...r.t];for(let i=0;i<a.length-1;i++)if(isLet(a[i])&&isLet(a[i+1])){tn++;if(ZL.tied(r.v,i))tp++}}
+  const L=ZL.look(me.res,ok,me.LS),H=ZL.hand(me.res,ok),cl=(v,a,b)=>Math.round(Math.max(a,Math.min(b,v))*100)/100,o0=L.pen?null:styleFor(me.st),sz=L.xl?cl(L.xl*17.5/(.37*15),.7,1.4):S.size;
+  return{g,n,tie:tn?tp/tn:0,words:P.words,style:{size:sz,gap:.115,wsp:L.word?cl(L.word-.115,.18,1.1):1,wide:1,slant:0,thick:L.pen?cl(L.pen*15*sz,.4,2.5):o0.thick||S.thick,messy:.5,lift:.8},
+    pf:{...(me.hab||{v:1}),n:ok.length,r:H.r,...(H.dsc?{dsc:H.dsc}:{}),...(H.sp?{sp:H.sp}:{})}}}
+/* Wortbild zum Nachprüfen: immer ganz sichtbar, kurze Wörter nicht größer als lange */
+function drawWord(cv,v){const[x,w,h]=fitCanvas(cv);let a=1e9,b=-1e9,c=1e9,d=-1e9;for(const s of v.s)for(let i=0;i<s.length;i+=3){a=Math.min(a,s[i]);b=Math.max(b,s[i]);c=Math.min(c,s[i+1]);d=Math.max(d,s[i+1])}
+  const em=Math.min((w-20)/Math.max(b-a,.2),(h-14)/Math.max(d-c,.2),h*.72),ox=(w-(b-a)*em)/2-a*em,oy=(h+(d-c)*em)/2+c*em;x.strokeStyle='#1f3a93';for(const s of v.s)strokePath(x,s,q=>ox+q*em,q=>oy-q*em,()=>1.7)}
+const lnSure=r=>r.p+.012*Math.max(-9,Math.min(...r.q));
+function lnShow(me){const box=$('#lnres'),el=(t,c,x)=>{const n=document.createElement(t);if(c)n.className=c;if(x!==undefined)n.textContent=x;return n};box.textContent='';
+  me.off=new Set();me.add=new Map();me.B=me.res?lnBuild(me):null;const real=!!me.B&&me.B.n>=30,have=anyIn(S.font),ent=curF(),fn=ent&&ent.name||'Meine Schrift',nW=me.F.reduce((a,W)=>a+W.length,0);me.real=real;me.to=have?'cur':'new0';
+  const pf=real?me.B.pf:me.hab;
+  if(real){const cv=el('canvas','lnpv');cv.id='lnpv';cv.setAttribute('role','img');cv.setAttribute('aria-label','Probesatz in der neuen Schrift');box.append(cv);
+    const nz=Object.keys(me.B.g).filter(c=>clen(c)===1).length,miss=[...'abcdefghijklmnopqrstuvwxyzäöüßABCDEFGHIJKLMNOPQRSTUVWXYZÄÖÜ0123456789.,!?'].filter(c=>!me.B.g[c]&&!(have&&vars(c).length)),p=el('p','lnsum');
+    p.append(el('b',0,lnW(me.B.n)),' und ',el('b',0,nz+' Zeichen'),` aus ${me.F.length===1?'dem Heft':me.F.length+' Heften'} erkannt.`+(miss.length?` Nicht vorgekommen: ${miss.join(' ')}. Die schreibst du danach einfach selbst.`:'')+(me.bad?` ${me.bad===1?'Eine Datei war':me.bad+' Dateien waren'} nicht lesbar.`:''));box.append(p);
+    if(me.B.tie>.35)box.append(el('p','small lntie','Du schreibst viel in einem Zug. Einzelne Buchstaben sind dann aus Wörtern herausgeschnitten und nicht immer ganz sauber. Fällt dir einer auf, tippe das Wort unter „Erkannte Wörter“ weg oder schreib den Buchstaben unter „Schrift lernen“ selbst.'));
+    if(have){const sg=el('div','seg');sg.id='lnto';for(const[k,t]of[['cur','Zur aktuellen Schrift'],['new','Neue Schrift']]){const b=el('button',0,t);b.type='button';b.dataset.to=k;b.setAttribute('aria-pressed',k==='cur');b.onclick=()=>{me.to=k;sg.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));nm.hidden=k!=='new';hp.hidden=opt.hidden=k==='new'};sg.append(b)}
+      const nm=el('input','lnname');nm.id='lnname';nm.maxLength=30;nm.placeholder='Name der neuen Schrift';nm.setAttribute('aria-label','Name der neuen Schrift');nm.hidden=true;nm.autocomplete='off';const hp=el('p','small',`Die Wörter kommen zu „${fn}“ dazu. Alles, was schon drin ist, bleibt.`);hp.style.margin='8px 0 0';box.append(sg,hp,nm)}}
+  else box.append(el('p','small',`Gemessen aus ${lnZ(nW)} erkannten Wörtern. Für echte Wörter und Buchstaben war das noch zu wenig Text, aber dein Schreibstil lässt sich schon ablesen. Haken weg bei allem, was du nicht übernehmen willst.`));
+  /* Regler und Eigenheiten. Liegen in der Schrift schon echte Wörter, stimmen ihre Regler: dann nur auf Wunsch */
+  const opt=el('div');opt.id='lnopt';box.append(opt);const old=real&&recs().n>=30,o={};me.fresh=!old;
+  if(real)for(const k of['size','wsp','thick'])o[k]=me.B.style[k];
+  else{Object.assign(o,styleFor(me.st));const cn=connFrom(me.F.flat());
     /* hat die Schrift schon echte, in einem Zug geschriebene Gruppen, braucht sie keine gezeichneten Verbindungen */
     if(cn&&LIG2.filter(k=>vars(k).length).length<6){if(cn.mean>.12){o.conn='an';o.connp=Math.round(Math.max(.1,Math.min(1,cn.mean*1.15))*20)/20}else o.conn='aus'}
-    LN=o;const ks=Object.keys(o);if(!ks.length&&!pf){box.innerHTML='<p class="hint">Aus diesen Notizen ließ sich nichts Sicheres messen. Probier ein Notizbuch mit mehr Text.</p>';return}
-    const NM={...STN,conn:'Buchstaben verbinden',connp:'Wie oft verbinden'};
-    const jump=k=>typeof o[k]==='number'&&k!=='slant'&&S[k]>0&&(o[k]/S[k]>1.8||o[k]/S[k]<.55);
-    box.innerHTML=`<p class="small">Gemessen aus ${W.length} erkannten Wörtern. Haken weg bei allem, was du nicht übernehmen willst.</p><table>${ks.map(k=>`<tr><td><label class="chk"><input type="checkbox" data-k="${k}" ${jump(k)?'':'checked'}> ${NM[k]||k}${jump(k)?' <span class="small">(großer Sprung – erst ansehen)</span>':''}</label></td><td>${(LNF[k]||String)(S[k])} → <b>${(LNF[k]||String)(o[k])}</b></td></tr>`).join('')}</table>${pf?`<label class="chk" style="margin-top:10px"><input type="checkbox" id="lnpf" checked> Eigenheiten übernehmen</label><ul class="small" id="lnpfl" style="margin:4px 0 0;padding-left:30px">${habitText(pf).map(t=>`<li>${t}</li>`).join('')}</ul>`:''}<div class="row"><button class="b p" id="lnok">Übernehmen</button></div>`;
-    $('#lnok').onclick=()=>{const old={};for(const cb of box.querySelectorAll('input[data-k]'))if(cb.checked){const k=cb.dataset.k;old[k]=S[k];S[k]=LN[k]}
-      const usePf=pf&&$('#lnpf')&&$('#lnpf').checked,ft=curF(),pf0=ft&&ft.pf;if(!Object.keys(old).length&&!usePf){toast('Nichts ausgewählt.');return}
-      /* die gemessenen Verbindungen (jo) aus einer früheren Auswertung bleiben */
-      if(usePf&&ft){ft.pf={...(pf0||{}),...pf};old.own=S.own;S.own='an';gen++}
-      ls.set(KS,JSON.stringify(S));keepStyle();syncSet();schedule();overlay('lnsheet',false);
-      toast('Aus deinen Notizen übernommen.',()=>{Object.assign(S,old);if(usePf&&ft){if(pf0)ft.pf=pf0;else delete ft.pf;gen++}ls.set(KS,JSON.stringify(S));keepStyle();syncSet();schedule()})};
-  }catch(err){console.error(err);box.innerHTML='<p class="hint">Das ist keine lesbare GoodNotes-Datei. In GoodNotes: Teilen → Exportieren → Format „GoodNotes“.</p>'}};
+    if(!Object.keys(o).length&&!pf){box.textContent='';box.append(el('p','hint','Aus diesen Notizen ließ sich nichts Sicheres messen. Probier ein Heft mit mehr Text.'));return}}
+  me.o=o;const NM={...STN,conn:'Buchstaben verbinden',connp:'Wie oft verbinden'},jump=k=>!real&&typeof o[k]==='number'&&k!=='slant'&&S[k]>0&&(o[k]/S[k]>1.8||o[k]/S[k]<.55),tb=el('table');
+  for(const k in o){const tr=el('tr'),lb=el('label','chk'),cb=el('input');cb.type='checkbox';cb.dataset.k=k;cb.checked=!old&&!jump(k);lb.append(cb,' '+(NM[k]||k));if(jump(k))lb.append(' ',el('span','small','(großer Sprung, erst ansehen)'));const d=el('td'),v=el('td');d.append(lb);v.append((LNF[k]||String)(S[k])+' → ',el('b',0,(LNF[k]||String)(o[k])));tr.append(d,v);tb.append(tr)}
+  if(real&&have)opt.append(el('p','small',old?'Diese Schrift ist schon aus Notizen eingestellt. Nur anhaken, wenn du lieber die Werte aus den neuen Heften willst:':'So groß und so weit auseinander schreibst du in den Heften:'));opt.append(tb);
+  if(pf){const lb=el('label','chk'),cb=el('input'),ul=el('ul','small');lb.style.marginTop='10px';cb.type='checkbox';cb.id='lnpf';cb.checked=!old;lb.append(cb,' Eigenheiten übernehmen');ul.id='lnpfl';ul.style.cssText='margin:4px 0 0;padding-left:30px';for(const t of habitText(pf))ul.append(el('li',0,t));opt.append(lb,ul)}
+  if(real&&!have)opt.hidden=true;
+  if(real){lnLow(me,box,el);lnAll(me,box,el);box.append(el('p','small','Die Wörter liegen danach in deiner Schrift. Willst du sie später mit anderen teilen, nimm Namen und Privates vorher heraus.'))}
+  const row=el('div','row'),ok=el('button','b p');ok.id='lnok';ok.onclick=()=>lnApply(me);row.append(ok);box.append(row);lnCount(me);
+  if(real)requestAnimationFrame(()=>lnPrev(me))}
+function lnCount(me){const b=$('#lnok');if(!b)return;b.textContent=me.real?lnW(me.B.n-me.off.size+me.add.size)+' übernehmen':'Übernehmen'}
+/* Vorschau: ein Satz mit den neuen Strichen, nur mit Zeichen, die es schon gibt */
+function lnPrev(me){const cv=$('#lnpv');if(!cv)return;const g=me.B.g,t=['So sieht das jetzt aus, wenn die App für mich schreibt.','So sieht es aus, wenn die App das schreibt.','Das ist meine Schrift aus den Notizen','Das ist meine Schrift'].find(t=>[...t].every(c=>c===' '||g[c]))||Object.keys(me.B.words).filter(w=>clen(w)>2).slice(0,9).join(' ');
+  drawSample(cv,g,'ln',me.B.pf,t,{...me.B.style,own:'an',conn:'aus'})}
+/* Unsichere Wörter: antippen, was wirklich dasteht. Erst dann kommen sie dazu */
+function lnLow(me,box,el){const l=me.res.R.filter(r=>r.p<.9&&!r.num&&/\p{L}/u.test(r.t)&&clen(r.t)>1).sort((a,b)=>b.p-a.p);if(!l.length)return;
+  const d=el('details','card lnrev'),sm=el('summary'),bd=el('div'),gr=el('div','lnlow'),mo=el('button','b wmore');d.id='lnlow';sm.append('Kurz prüfen',el('span','small',l.length===1?'1 unsicheres Wort':lnZ(l.length)+' unsichere Wörter'));bd.append(el('p','small','Hier ist sich die App nicht sicher und lässt die Wörter erst einmal weg. Tipp auf den Text, der wirklich dasteht, dann kommt das Wort dazu. Überspringen geht auch.'),gr,mo);d.append(sm,bd);box.append(d);
+  let n=0;const more=()=>{for(const r of l.slice(n,n+18)){const c=el('div','lnc'),cv=el('canvas'),ch=el('div','lnch');c.append(cv,ch);gr.append(c);
+      const seen=new Set(),chip=t=>{const b=el('button',0,t);b.type='button';b.setAttribute('aria-pressed','false');b.onclick=()=>{const on=b.getAttribute('aria-pressed')==='true';if(on)me.add.delete(r);else{const v=ZL.solve(r.w,me.res.K,[...t]),q=v&&ZL.make(r.w,v,me.res.K);if(!q){toast('So viele Buchstaben passen nicht zu diesen Strichen.');return}q.p=1;q.w=r.w;me.add.set(r,q)}
+          ch.querySelectorAll('button[aria-pressed]').forEach(x=>x.setAttribute('aria-pressed',x===b&&!on));c.classList.toggle('on',!on);lnCount(me)};seen.add(t);return b};
+      const rd=(ZL.choose(r.w,me.res.K,true)||[]).sort((a,b)=>b.z-a.z).map(v=>v.t);for(const t of[r.t,...rd.slice(0,4),r.w.lab])if(!seen.has(t)&&seen.size<3&&/\p{L}/u.test(t))ch.append(chip(t));
+      const ed=el('button','lned','Anders …');ed.type='button';ed.onclick=()=>{const i=el('input');i.maxLength=24;i.setAttribute('aria-label','Was steht da?');i.autocapitalize='off';i.autocomplete='off';i.spellcheck=false;i.setAttribute('autocorrect','off');ed.replaceWith(i);i.focus();let done=0;const go=()=>{if(done++)return;const t=i.value.trim().replace(/\s+/g,'');i.replaceWith(ed);if(!t)return;const b=[...ch.querySelectorAll('button[aria-pressed]')].find(x=>x.textContent===t)||chip(t);if(!b.parentNode)ed.before(b);if(b.getAttribute('aria-pressed')!=='true')b.click()};i.onkeydown=ev=>{if(ev.key==='Enter')go()};i.onblur=go};ch.append(ed);
+      drawWord(cv,r.v)}
+    n+=18;mo.hidden=n>=l.length;mo.textContent=`Mehr zeigen (${lnZ(Math.max(0,l.length-n))})`};
+  mo.type='button';mo.onclick=more;d.ontoggle=()=>{if(d.open&&!n)more()}}
+/* Alle übernommenen Wörter, die wackligsten zuerst: antippen nimmt eins heraus */
+function lnAll(me,box,el){const l=Object.values(me.B.words).flat().sort((a,b)=>lnSure(a)-lnSure(b)),d=el('details','card lnrev'),sm=el('summary'),bd=el('div'),gr=el('div','exg w'),mo=el('button','b wmore');d.id='lnall';
+  sm.append('Erkannte Wörter',el('span','small',lnZ(l.length)+' ansehen'));bd.append(el('p','small','Rund 98 von 100 stimmen. Oben stehen die, bei denen sich die App am wenigsten sicher war. Passt der Text nicht zum Bild, tipp das Wort an, dann bleibt es draußen.'),gr,mo);d.append(sm,bd);box.append(d);
+  let n=0;const more=()=>{for(const r of l.slice(n,n+30)){const b=el('button','exi wd'),cv=el('canvas');b.type='button';b.setAttribute('aria-pressed','true');b.setAttribute('aria-label','Wort '+r.t);b.append(cv,el('span',0,r.t));b.onclick=()=>{const on=b.getAttribute('aria-pressed')==='true';if(on)me.off.add(r);else me.off.delete(r);b.setAttribute('aria-pressed',!on);lnCount(me)};gr.append(b);drawWord(cv,r.v)}
+    n+=30;mo.hidden=n>=l.length;mo.textContent=`Mehr zeigen (${lnZ(Math.max(0,l.length-n))})`};
+  mo.type='button';mo.onclick=more;d.ontoggle=()=>{if(d.open&&!n)more()}}
+function lnApply(me){const box=$('#lnres'),K0=[...STK,'own','conn','connp'],s0=Object.fromEntries(K0.map(k=>[k,S[k]])),f0=S.font,ent=curF(),pf0=ent&&ent.pf,st00=ent&&ent.st0,
+    fin=()=>{ls.set(KS,JSON.stringify(S));keepStyle();saveFonts();gen++;fontUI();buildGrid();select(sel);progress();syncSet();schedule();sp()};
+  const on={};for(const cb of box.querySelectorAll('input[data-k]'))if(cb.checked)on[cb.dataset.k]=me.o[cb.dataset.k];const usePf=!!($('#lnpf')&&$('#lnpf').checked);
+  if(!me.real){if(!Object.keys(on).length&&!usePf){toast('Nichts ausgewählt.');return}Object.assign(S,on);
+    /* die gemessenen Verbindungen (jo) aus einer früheren Auswertung bleiben */
+    if(usePf&&ent){ent.pf={...(pf0||{}),...me.hab};S.own='an'}fin();overlay('lnsheet',false);LN=null;box.textContent='';
+    toast('Aus deinen Notizen übernommen.',()=>{Object.assign(S,s0);if(ent){if(pf0)ent.pf=pf0;else delete ent.pf}fin()});return}
+  const B=me.off.size||me.add.size?lnBuild(me):me.B;if(!B.n){toast('Kein Wort ausgewählt.');return}
+  let undo,name;
+  if(me.to==='new'){name=($('#lnname').value.trim()||'Aus Notizen').slice(0,30);const fid=Date.now().toString(36);FONTS.list.push({id:fid,name,pf:B.pf,st:{...B.style},st0:{...B.style}});GS[fid]={};mergeFont(fid,B.g);S.own='an';S.conn='aus';saveFonts();setFont(fid);
+    undo=()=>{delete GS[fid];ls.del(lkey(fid));FONTS.list=FONTS.list.filter(x=>x.id!==fid);S.own=s0.own;S.conn=s0.conn;setFont(f0);saveFonts();toast('Die neue Schrift ist wieder weg.')}}
+  else{const fid=S.font,g0=JSON.stringify(GS[fid]||{});name=ent&&ent.name||'Meine Schrift';me.k=mergeFont(fid,B.g).k;
+    /* zum ersten Mal echte Wörter: Regler, die nur für gezeichnete Buchstaben gedacht sind, auf neutral */
+    if(me.fresh||me.to==='new0'){for(const k of['gap','wide','slant','messy','lift'])S[k]=B.style[k];S.conn='aus';S.own='an'}
+    if(me.to==='new0')Object.assign(S,B.style);else Object.assign(S,on);
+    if(ent&&(usePf||me.to==='new0'||me.fresh&&!(pf0&&pf0.sp))){ent.pf=usePf||me.to==='new0'?{...(pf0||{}),...B.pf}:{...(pf0||B.pf),...(B.pf.sp?{sp:B.pf.sp}:{})};S.own='an'}if(ent&&me.to==='new0')ent.st0={...B.style};fin();
+    undo=()=>{GS[fid]=JSON.parse(g0);saveLocal(fid);if(ent){if(pf0)ent.pf=pf0;else delete ent.pf;if(st00)ent.st0=st00;else delete ent.st0}if(S.font!==fid)setFont(fid);Object.assign(S,s0);fin();toast('Alles wieder wie vorher.')}}
+  $('#welcome').hidden=true;overlay('lnsheet',false);LN=null;box.textContent='';
+  toast(me.to==='cur'&&!me.k?'Diese Wörter hatte die Schrift alle schon.':`„${name}“ schreibt jetzt mit ${me.to==='cur'?(me.k===1?'1 neuen echten Probe':lnZ(me.k)+' neuen echten Proben'):lnWd(B.n)+' aus deinen Notizen'}.`,me.to==='cur'&&!me.k?undefined:undo)}
 const STN={messy:'Zeilen-Unruhe',size:'Größe',gap:'Buchstabenabstand',wsp:'Wortabstand',wide:'Breite',slant:'Neigung',thick:'Strichstärke'};
 function applyStyle(st){const o=styleFor(st);for(const k in o)S[k]=o[k];ls.set(KS,JSON.stringify(S));keepStyle();syncSet();schedule();sp();return Object.keys(o).length}
 let exR=null;
@@ -3276,22 +3676,25 @@ function slimStroke(a){const n=a.length/3;if(n<4)return a;const keep=new Uint8Ar
   const o=[a[0],a[1],a[2]];let l=0;for(let q=1;q<n;q++){if(!keep[q])continue;const x0=a[3*l],y0=a[3*l+1],p0=a[3*l+2],d=Math.hypot(a[3*q]-x0,a[3*q+1]-y0),k=Math.floor(d/.06);for(let t=1;t<=k;t++){const f=t/(k+1);o.push(r3(x0+(a[3*q]-x0)*f),r3(y0+(a[3*q+1]-y0)*f),r3(p0+(a[3*q+2]-p0)*f))}o.push(a[3*q],a[3*q+1],a[3*q+2]);l=q}
   return o.length<a.length?o:a}
 const slimV=v=>v.m?v:({...v,s:v.s.map(slimStroke)});
-const shapeSig=v=>{const o=[];for(const a of v.s){const r=a.length>=6?resample(a,10):[a[0],a[1],0];for(let i=0;i<r.length;i+=3)o.push(r[i],r[i+1])}return o};
-const sameShape=(a,b)=>{if(a.length!==b.length)return false;let d=0;for(let i=0;i<a.length;i++)d+=(a[i]-b[i])**2;return Math.sqrt(d/a.length)<.012};
+/* Aufnahmen aus Notizen werden unabhängig von ihrer Größe verglichen: dasselbe Heft zweimal eingelesen soll nichts verdoppeln */
+const shapeSig=v=>{const o=[];if(v.m){let y=0,n=0;for(const a of v.s){const r=a.length>=6?resample(a,10):[a[0],a[1],0];for(let i=0;i<r.length;i+=3){o.push(r[i]/Math.max(.05,v.w),r[i+1]/Math.max(.05,v.w));y+=r[i+1]/Math.max(.05,v.w);n++}}y/=n||1;for(let i=1;i<o.length;i+=2)o[i]-=y;return o}
+  for(const a of v.s){const r=a.length>=6?resample(a,10):[a[0],a[1],0];for(let i=0;i<r.length;i+=3)o.push(r[i],r[i+1])}return o};
+const sameShape=(a,b,t=.012)=>{if(a.length!==b.length)return false;let d=0;for(let i=0;i<a.length;i++)d+=(a[i]-b[i])**2;return Math.sqrt(d/a.length)<t};
 /* Kennung einer Probe: Breite und Anfang/Ende jedes Strichs (waagerecht). Bleibt beim Verschlanken und Ausrichten gleich.
    In einer überarbeiteten Schriftdatei steht unter old, welche Proben die früheren Fassungen hatten: die ersetzt die neue Fassung, alles andere gehört dem Nutzer */
 const varId=v=>{let h=2166136261;const f=n=>{h^=Math.round(n*1000)&0xffff;h=Math.imul(h,16777619)};f(v.w);for(const q of v.s){f(q[0]);f(q[q.length-3]);f(7)}return(h>>>0).toString(36)};
 function mergeFont(fid,glyphs,old){
-  const L=GS[fid]||(GS[fid]={}),now=Date.now(),had=new Set(Object.keys(L).filter(c=>L[c]&&L[c].v&&L[c].v.length)),real=new Set([...had].filter(c=>L[c].v.some(v=>v.m))),gone=new Set();let k=0,c0=0,nw=0;
-  if(typeof old==='string'&&old){const O=new Set(old.split(' '));for(const c in L){const e=L[c];if(!e||!e.v)continue;const v=e.v.filter(x=>{const id=varId(x);if(!O.has(id))return true;gone.add(c+' '+id);return false});if(v.length<e.v.length){e.v=v;e.t=now;if(!v.length){delete e.w;if(!glyphs[c])queueDb(fid,c)}}}}
+  const L=GS[fid]||(GS[fid]={}),now=Date.now(),had=new Set(Object.keys(L).filter(c=>L[c]&&L[c].v&&L[c].v.length)),real=new Set([...had].filter(c=>L[c].v.some(v=>v.m))),gone={};let k=0,c0=0,nw=0,rf=0;
+  if(typeof old==='string'&&old){const O=new Set(old.split(' '));for(const c in L){const e=L[c];if(!e||!e.v)continue;const v=e.v.filter(x=>{if(!O.has(varId(x)))return true;(gone[c]=gone[c]||[]).push(shapeSig(x));return false});if(v.length<e.v.length){e.v=v;e.t=now;if(!v.length){delete e.w;if(!glyphs[c])queueDb(fid,c)}}}}
   alignG(L);{const m={};for(const c in glyphs){const e=glyphs[c];m[c]=e&&valid(e.v)?{...e,v:e.v.slice()}:e}alignG(m,L);glyphs=m}
   for(const c in glyphs){const e=glyphs[c];if(!(clen(c)>=1&&clen(c)<=24&&e&&valid(e.v)))continue;
     const old=((L[c]&&L[c].v)||[]).map(slimV),sg=old.map(shapeSig);if(L[c])L[c].v=old;
     const add=e.v.filter(v=>{const q=shapeSig(v);if(sg.some(o=>sameShape(o,q)))return false;sg.push(q);return true}).slice(0,Math.max(0,MAXV-old.length)).map(slimV);
     if(!add.length){if(e.w&&L[c]&&!L[c].w){L[c].w=1;queueDb(fid,c)}continue}
-    /* nur ersetzte Proben (gone) zählen nicht als neu */
-    if(!had.has(c))c0++;if(e.w&&!real.has(c)&&add.some(v=>v.m)&&!e.v.some(v=>v.h))nw++;L[c]={t:now,v:[...old,...add],...((e.w||(L[c]&&L[c].w))?{w:1}:{})};queueDb(fid,c);k+=add.filter(v=>!gone.has(c+' '+varId(v))).length}
-  saveLocal(fid);gen++;return{k,c0,nw}}
+    /* dieselbe Probe in genauerer Fassung zählt nicht als neu (rf) */
+    const og=gone[c]||[],nn=add.filter(v=>{const q=shapeSig(v);return!og.some(o=>sameShape(o,q,.05))}).length;rf+=add.length-nn;k+=nn;
+    if(!had.has(c))c0++;if(e.w&&!real.has(c)&&add.some(v=>v.m)&&!e.v.some(v=>v.h))nw++;L[c]={t:now,v:[...old,...add],...((e.w||(L[c]&&L[c].w))?{w:1}:{})};queueDb(fid,c)}
+  saveLocal(fid);gen++;return{k,c0,nw,rf}}
 /* ---------- Schriften mit Passwort ----------
    Die Datei in fonts/ ist mit AES-256-GCM verschlüsselt, der Schlüssel entsteht aus dem Passwort (PBKDF2, SHA-256).
    Lesbar bleiben nur Name und Prüfsumme (ver), damit die App neue Versionen auch ohne Passwort erkennt.
@@ -3380,12 +3783,12 @@ async function loadGallery(force){
       if(upd){galUpd.add(f.file);galDot();info.textContent+=' · neue Version!';card.classList.add('upd');b.textContent='Aktualisieren';
         b.onclick=()=>{const fid=tk.fid,ei=()=>FONTS.list.findIndex(x=>x.id===fid),old={g:JSON.stringify(GS[fid]||{}),e:JSON.stringify(FONTS.list[ei()]),s:Object.fromEntries(STK.map(k=>[k,S[k]])),v:tk.ver};
           const r=mergeFont(fid,one.glyphs,one.old);setTook2(f.file,fid,ver);if(S.font!==fid)setFont(fid);else{fontUI();buildGrid();select(sel);progress();sp()}
-          const sty=one.style&&typeof one.style==='object'?one.style:null,setAll=o=>{for(const k of STK)if(typeof o[k]==='number')S[k]=o[k];ls.set(KS,JSON.stringify(S));keepStyle();syncSet();schedule();sp()};
+          const p0=(FONTS.list[ei()]||{}).st0,sty0=one.style&&typeof one.style==='object'?one.style:null,sty=sty0&&p0&&STK.every(k=>typeof sty0[k]!=='number'||Math.abs(sty0[k]-p0[k])<.005)?null:sty0,setAll=o=>{for(const k of STK)if(typeof o[k]==='number')S[k]=o[k];ls.set(KS,JSON.stringify(S));keepStyle();syncSet();schedule();sp()};
           {const ent=FONTS.list[ei()];if(ent&&okProf(one.prof)){ent.pf=one.prof;if(sty)ent.st0={...sty}}if(ent&&typeof one.writing==='string'&&typeof ent.ws!=='string')ent.ws=one.writing.slice(0,4000)}
-          /* Die Regler gehören zur Schrift: neue Fassung, neue Werte. Rückgängig holt Proben und Regler zurück */
+          /* Die Regler gehören zur Schrift: bringt die neue Fassung andere Werte mit, gelten die. Sonst bleibt, was man selbst eingestellt hat. Rückgängig holt Proben und Regler zurück */
           const moved=!!sty&&STK.some(k=>typeof sty[k]==='number'&&Math.abs(sty[k]-S[k])>.005);if(sty)setAll(sty);saveFonts();gen++;syncSet();schedule();
           const done=()=>{b.textContent='Aktuell';b.classList.remove('p');b.disabled=true;card.classList.remove('upd');info.textContent=info.textContent.replace(' · neue Version!','');galUpd.delete(f.file);galDot()};done();
-          toast(`„${fname(fid)}“ aktualisiert${r.k?`: ${r.k===1?'eine neue Probe':r.k.toLocaleString('de')+' neue Proben'}${r.nw?`, darunter ${r.nw===1?'ein echtes Wort':r.nw.toLocaleString('de')+' echte Wörter'}`:''}`:''}.${moved?' Größe, Abstände und Strichstärke stehen jetzt wie in den Notizen.':''} Eigene Varianten sind geblieben.`,()=>{
+          toast(`„${fname(fid)}“ aktualisiert${r.rf>9&&r.rf>5*r.k?': Die Striche sind jetzt feiner und näher am Original':r.k?`: ${r.k===1?'eine neue Probe':r.k.toLocaleString('de')+' neue Proben'}${r.nw?`, darunter ${r.nw===1?'ein echtes Wort':r.nw.toLocaleString('de')+' echte Wörter'}`:''}`:''}.${moved?' Größe, Abstände und Strichstärke stehen jetzt wie in den Notizen.':''} Eigene Varianten sind geblieben.`,()=>{
             GS[fid]=JSON.parse(old.g);saveLocal(fid);const e0=JSON.parse(old.e),q=ei();if(q>=0)FONTS.list[q]=e0;setTook2(f.file,fid,old.v);gen++;setAll(old.s);if(S.font===fid){fontUI();buildGrid();select(sel);progress()}saveFonts();
             b.textContent='Aktualisieren';b.classList.add('p');b.disabled=false;card.classList.add('upd');galUpd.add(f.file);galDot();toast('Die frühere Fassung ist wieder da.')},'Rückgängig')}}
       else{b.textContent=has?'Aktuell ✓':'Übernehmen';if(has){b.classList.remove('p');b.disabled=true}
@@ -3395,16 +3798,18 @@ async function loadGallery(force){
 }
 /* aus mehreren Fassungen eines Worts die deutlichste, für Überschriften und die Vorschau */
 function clearWord(wd,em,...sd){CLR=6;try{let w=buildWord(wd,hash(...sd),em,0);if(w.z!==undefined)for(let t=1;t<9;t++){const q=buildWord(wd,hash(...sd,t),em,0);if(q.z<w.z)w=q}return w}finally{CLR=0}}
-function drawSample(cv,glyphs,id,prf){
+function drawSample(cv,glyphs,id,prf,txt='Hallo! Das ist meine Handschrift, schön oder?',sty=null){
   const map={};for(const c in glyphs)if(glyphs[c]&&valid(glyphs[c].v))map[c]={t:0,v:glyphs[c].v,...(glyphs[c].w?{w:1}:{})};
-  GO={map,id:'g'+id,prof:okProf(prf)?prf:null};gen++;
+  GO={map,id:'g'+id,prof:okProf(prf)?prf:null};gen++;const S0={};if(sty)for(const k in sty){S0[k]=S[k];S[k]=sty[k]}
+  /* Strichstärke wie auf der Seite im Verhältnis zur Schriftgröße */
+  if(sty&&sty.thick)S.thick=sty.thick*19/(15*sty.size);
   try{const cw=cv.clientWidth||320,k=Math.max(1.2,Math.min(2,cw/330)),em=19,LS=28,Wpt=cw/k-12;
     const [c]=fitCanvas(cv);c.scale(k,k);c.fillStyle='#d0d2d3';for(let i=1;i<=3;i++)c.fillRect(0,LS*i-1,cw/k,.5);
     c.strokeStyle='#1f3a93';c.lineCap='round';c.lineJoin='round';let x=0,line=0,wi=0;
-    for(const wd of splitWords(parseInline('Hallo! Das ist meine Handschrift, schön oder?'))){if(!wd.length)continue;wi++;const w=clearWord(wd,em,5,wi);if(x&&x+w.width>Wpt){line++;x=0}if(line>2)break;
+    for(const wd of splitWords(parseInline(txt))){if(!wd.length)continue;wi++;const w=clearWord(wd,em,5,wi);if(x&&x+w.width>Wpt){line++;x=0}if(line>2)break;
       const out=[];for(const it of w.items)inkGlyph(out,it.v,6+x+it.gx,LS*(line+1)-1.8+it.dy,w.em,it.s,it.r,it.wp);
-      for(const r of out){c.lineWidth=r.w;c.beginPath();c.moveTo(r.p[0],r.p[1]);for(let j=2;j<r.p.length;j+=2)c.lineTo(r.p[j],r.p[j+1]);c.stroke()}x+=w.width+em*(GO.prof?.75:.34)}
-  }finally{GO=null;gen++}
+      for(const r of out){c.lineWidth=r.w;c.beginPath();c.moveTo(r.p[0],r.p[1]);for(let j=2;j<r.p.length;j+=2)c.lineTo(r.p[j],r.p[j+1]);c.stroke()}x+=w.width+em*(sty?sty.wsp:GO.prof?.75:.34)}
+  }finally{Object.assign(S,S0);GO=null;gen++}
 }
 $('#galre').onclick=()=>loadGallery(true);
 /* Beim Start still prüfen, ob übernommene Schriften auf GitHub neu sind */
@@ -3679,7 +4084,7 @@ $('#tplg').onclick=e=>{const b=e.target.closest('button');if(!b)return;const t=T
 
 /* ---------- Einführung beim ersten Start ---------- */
 const INTRO=[
- ['✍️','Deine Schrift','Schreib jedes Zeichen ein paar Mal mit dem Apple Pencil – oder übernimm eine Schrift, die jemand geteilt hat. Je mehr Varianten, desto echter wirkt es.'],
+ ['✍️','Deine Schrift','Am ähnlichsten wird sie, wenn die App aus deinen GoodNotes-Notizen lernt. Du kannst auch jedes Zeichen ein paar Mal mit dem Apple Pencil schreiben oder eine geteilte Schrift übernehmen.'],
  ['📄','Dein Text','Tipp oder füg Text ein. Er kommt auch direkt aus ChatGPT: dort auf Teilen tippen und diese App wählen. Für den Anfang helfen die Vorlagen.'],
  ['🪄','Anpassen','Unter „Anpassen“ stellst du Größe, Neigung und Verbindungen ein. Mit „Bearbeiten“ verschiebst und löschst du Wörter direkt auf der Seite. Hell oder dunkel, Sicherung und Schrift-Dateien findest du oben unter „Einstellungen“.'],
  ['📤','Weitergeben','Unten wählst du GoodNotes, OneNote, Notability, Samsung Notes oder PDF. Bei GoodNotes kannst du auch auf einer Seite weiterschreiben, die du schon hast.']];
