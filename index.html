@@ -1676,9 +1676,27 @@ function recs(){const g=G();let r=recC.get(g);if(r&&r.gen===gen)return r;const m
       /* einzeln in der App geschriebene Zeichen: stehen als ganzes „Wort“ zur Wahl, raw = noch auf Größe zu bringen */
       if(!v.m){if(L===1)add(k,{v,i:0,j:1,L,a,raw:1});continue}
       n++;if(n%3===1)for(let i=0;i<L-1;i++)if(isLet(a[i])&&isLet(a[i+1])){tn++;if(tied(v,i))tp++}
-      const bad=v.x;for(let i=0;i<L;i++){let t='';for(let j=i+1;j<=L&&j-i<=RECL;j++){if(bad&&bad.includes(j-1))break;t+=a[j-1];add(t,{v,i,j,L,a})}}}}
+      const bad=v.x&&v.x.length?v.x:null;
+      /* unklar getrennte Buchstaben: ausschneiden darf man sie nicht, das ganze Wort bleibt aber echt und lesbar */
+      if(bad&&L<=RECL&&bad.length<=L/2)add(k,{v,i:0,j:L,L,a,x:.2+.9*bad.length/L});
+      for(let i=0;i<L;i++){let t='';for(let j=i+1;j<=L&&j-i<=RECL;j++){if(bad&&bad.includes(j-1))break;t+=a[j-1];add(t,{v,i,j,L,a})}}}}
   /* tie: Anteil der Nachbarn an einem Strich, ab etwa einem Drittel ist es Schreibschrift */
-  r={gen,n,m,tie:tn>40?tp/tn:0};recC.set(g,r);return r}
+  r={gen,n,m,tie:tn>40?tp/tn:0,lt:null};recC.set(g,r);return r}
+/* Maße je Buchstabe einer Aufnahme: Breite, Höhe, Fuß, Strichlänge, Strichbreite (Mitte) */
+const msC=new WeakMap();
+function msr(v,L){let r=msC.get(v);if(r)return r;r=Array.from({length:L},()=>({a:1e9,b:-1e9,f:1e9,t:-1e9,l:0,p:[]}));
+  v.s.forEach((st,q)=>{const mm=v.m?v.m[q]||[0]:[0];let p=0;for(let t=0;t<mm.length;t+=2){const b=t+1<mm.length?mm[t+1]:st.length/3-1,o=r[mm[t]];if(o)for(let k=p;k<=b;k++){const x=st[3*k],y=st[3*k+1];if(x<o.a)o.a=x;if(x>o.b)o.b=x;if(y<o.f)o.f=y;if(y>o.t)o.t=y;if(k>p)o.l+=Math.hypot(x-st[3*k-3],y-st[3*k-2]);o.p.push(.55+.9*st[3*k+2])}p=b}});
+  r=r.map(o=>o.p.length?{w:o.b-o.a+.08,h:Math.max(.05,o.t-o.f),f:o.f,l:o.l+.05,p:med(o.p)}:null);msC.set(v,r);return r}
+/* Wie weit ein Buchstabe aus der Reihe fällt (0 = üblich): doppelt nachgefahren, verrutscht, viel zu groß, klein, breit oder dick.
+   Solche Proben kommen seltener dran, solange es andere gibt */
+const oddC=new WeakMap();
+function odd(v,a,raw){const R=recs();if(!R.lt){const T={},g=G();for(const k in g){const e=g[k],b=Array.from(k);if(!e||!e.v)continue;for(const u of e.v){if(!u.m&&b.length>1)continue;msr(u,b.length).forEach((o,i)=>{if(o&&!(u.x&&u.x.includes(i)))(T[b[i]]=T[b[i]]||[]).push(u.m?o:{...o,raw:1})})}}
+    R.lt={};for(const c in T){const l=T[c];if(l.length<5)continue;const r=l.filter(o=>!o.raw),q=r.length>4?r:l;R.lt[c]={w:med(l.map(o=>o.w/o.h)),l:med(l.map(o=>o.l/o.h)),h:med(q.map(o=>o.h)),f:med(q.map(o=>o.f)),p:r.length>4?med(r.map(o=>o.p)):0}}}
+  const hit=oddC.get(v);if(hit&&hit.R===R)return hit.o;
+  const ex=(x,t)=>Math.max(0,Math.abs(x)-t),ln=Math.log,dot=/[iäöüÄÖÜéè]/;
+  const o=msr(v,a.length).map((o,i)=>{const M=R.lt[a[i]];if(!o||!M||v.x&&v.x.includes(i)||!/[\p{L}\p{N}]/u.test(a[i]))return 0;let z=dot.test(a[i])?0:ex(ln(o.w/o.h/M.w),.5)+1.3*Math.max(0,ln(o.l/o.h/M.l)-.3);
+    if(!raw){z+=1.6*ex((o.f-M.f)/.37,.32)+(M.p?.8*ex(ln(o.p/M.p),.22):0);if(!dot.test(a[i]))z+=ex(ln(o.h/M.h),.28)}return Math.max(0,Math.min(1.2,z*1.6)-.25)*1.26});
+  oddC.set(v,{R,o});return o}
 /* hängen die Buchstaben i und i+1 dieser Aufnahme an einem Strich? */
 const tied=(v,i)=>v.m.some(m=>{for(let t=2;t<m.length;t+=2)if((m[t-2]===i&&m[t]===i+1)||(m[t-2]===i+1&&m[t]===i))return true;return false});
 /* Teilstück i…j-1 einer Aufnahme als eigene Probe (Buchstaben neu gezählt) */
@@ -1691,8 +1709,14 @@ function piece(c){if(c.raw)return null;const{v,i,j}=c;let M=pcC.get(v);if(!M)pcC
 const evC=new WeakMap(),HANG=/[gjpqyßfQJ,;()"'„“”*^²³°\-–_=+·<>\/]/;
 function even(v,u){let r=evC.get(v);if(r)return r;const R=(eig()||{}).r||{},lo=[],hi=[],ex=(x,t)=>x>t?x-t:x<-t?x+t:0;
   v.s.forEach((st,q)=>{const mm=v.m[q]||[0];let p=0;for(let t=0;t<mm.length;t+=2){const b=t+1<mm.length?mm[t+1]:st.length/3-1,i=mm[t];for(let k=p;k<=b;k++){const y=st[3*k+1];if(!(lo[i]<=y))lo[i]=y;if(!(hi[i]>=y))hi[i]=y}p=b}});
-  let h=0,w=0,f=0,n=0;Array.from(u).forEach((c,i)=>{if(lo[i]===undefined||HANG.test(c))return;if(isLet(c)||/\d/.test(c)){f+=lo[i]/.37;n++;if(R[c]&&!/[iäöüÄÖÜé]/.test(c)){const g=R[c]>1.3?2:1;h+=g*Math.log(Math.max(.3,Math.min(3,(hi[i]-lo[i])/.37/R[c])));w+=g}}});
-  r={k:w?Math.exp(-.8*ex(h/w+.055,.12)):1,y:n?.75*.37*ex(f/n-.055,.11):0};evC.set(v,r);return r}
+  let h=0,w=0,f=0,n=0;Array.from(u).forEach((c,i)=>{if(lo[i]===undefined)return;if(R[c]&&'gpqy'.includes(c)){h+=.7*Math.log(Math.max(.3,Math.min(3,hi[i]/.37/R[c])));w+=.7;return}if(HANG.test(c))return;if(isLet(c)||/\d/.test(c)){f+=lo[i]/.37;n++;if(R[c]&&!/[iäöüÄÖÜé]/.test(c)){const g=R[c]>1.3?2:1;h+=g*Math.log(Math.max(.3,Math.min(3,(hi[i]-lo[i])/.37/R[c])));w+=g}}});
+  r={k:w?Math.exp(-.85*ex(h/w+.03,.04)):1,y:n?.8*.37*ex(f/n-.055,.07):0};evC.set(v,r);return r}
+/* Strichbreite angleichen: jede Aufnahme wurde etwas anders aufgedrückt. Das Stück kommt nah an die übliche Breite, einzelne Striche nur, wenn sie deutlich abweichen.
+   Der Verlauf innerhalb eines Strichs (Ansatz, Auslauf, Druck) bleibt, wie er war */
+const evK=new WeakMap();
+function evInk(v){const e=S.evenp??1;if(!e)return v;let r=evK.get(v);if(r&&r.e===e)return r.v;const W=st=>{const a=[];for(let i=2;i<st.length;i+=3)a.push(.55+.9*st[i]);return a},al=v.s.map(W),m=med(al.flat())||1,k0=Math.exp(-.85*e*(x=>x>0.14?x-0.14:x<-0.14?x+0.14:0)(Math.log(m))),q=x=>x>0.32?x-0.32:x<-0.32?x+0.32:0;
+  const o={...v,s:v.s.map((st,j)=>{const k=k0*(st.length>18?Math.exp(-.8*e*q(Math.log(med(al[j])/m))):1);if(Math.abs(k-1)<.01)return st;return st.map((n,i)=>i%3===2?((.55+.9*n)*k-.55)/.9:n)})};
+  evK.set(v,{e,v:o});return o}
 /* dickerer Stift als in den Notizen: Buchstaben innerhalb des Stücks auseinanderrücken */
 function spread(v,d){if(!(d>.002))return v;let mx=0;const s=v.s.map((st,q)=>{const mm=v.m[q]||[0],o=st.slice();let a=0;for(let t=0;t<mm.length;t+=2){const b=t+1<mm.length?mm[t+1]:st.length/3-1;for(let k=t?a+1:a;k<=b;k++)o[3*k]+=mm[t]*d;mx=Math.max(mx,mm[t]);a=b}return o});return{w:v.w+mx*d,s,m:v.m,oe:v.oe,os:v.os}}
 const isLet=c=>!!c&&/\p{L}/u.test(c);
@@ -1703,8 +1727,9 @@ function recPick(C,a,i,j,rng,mem,tie){const n=a.length,N=C.length,k=Math.min(N,j
   for(let t=0;t<k;t++,q=(q+st)%N){const c=C[q];let z=rng()*.3;
     if(c.s===undefined){c.s=c.i===0||!isLet(c.a[c.i-1]);c.e=c.j===c.L||!isLet(c.a[c.j]);
       /* Schnitt durch einen durchgehenden Strich; flüchtig geschriebene Buchstaben versteht man nur im ganzen Wort (y: kaum, o: etwas undeutlich) */
-      c.c=c.raw?.1:(!c.s&&tied(c.v,c.i-1)?.4:0)+(!c.e&&tied(c.v,c.j-1)?.4:0);const cnt=l=>l?l.reduce((n,b)=>n+(b>=c.i&&b<c.j?1:0),0):0;c.y=.45*cnt(c.v.y)+.28*cnt(c.v.o)}
-    z+=c.c+c.y*(c.j-c.i===c.L&&j-i===n?.35*Math.max(1,cl):1)*cl;
+      c.c=c.raw?.1:(!c.s&&tied(c.v,c.i-1)?.4:0)+(!c.e&&tied(c.v,c.j-1)?.4:0);const cnt=l=>l?l.reduce((n,b)=>n+(b>=c.i&&b<c.j?1:0),0):0;c.y=.45*cnt(c.v.y)+.28*cnt(c.v.o);
+      c.o=0;const od=odd(c.v,c.a,c.raw);for(let b=c.i;b<c.j;b++)c.o+=od[b]||0;c.o=Math.min(1.5,c.o*(c.L>1&&c.j-c.i===c.L?.6:1))+(c.x||0)}
+    z+=c.c+c.o+c.y*(c.j-c.i===c.L&&j-i===n?.35*Math.max(1,cl):1)*cl;
     if(s0!==c.s)z+=.12;else if(!s0&&a[i-1]===c.a[c.i-1])z-=.12;else if(!s0&&tie>.35&&HIGH.has(a[i-1])!==HIGH.has(c.a[c.i-1]))z+=.4;
     if(e0!==c.e)z+=.12;else if(!e0&&a[j]===c.a[c.j])z-=.12;
     const u=mem&&mem.u.get(c.v);if(u)z+=1.2*u.c*Math.exp((u.t-mem.t)/(j-i>1?40:12));
@@ -1730,7 +1755,7 @@ function buildRec(chars,seed,em,fat,R){
   const T=S.tempo??.35,fT=.4+1.7*T,hx=Math.max(0,T-.35),rng=mulberry(seed),N=()=>(rng()+rng()+rng()-1.5)*2,mm=S.messy*2*(1+fat)*fT,q=S.vary/.6*fT,items=[],miss=[];em*=1+.07*fat;
   const txt=chars.map(c=>c.c).join(''),bold=chars.some(c=>c.b),hl=chars.some(c=>c.hl),pf=eig(),sp=pf&&pf.sp||SP0,pwb=bold?1+(BOLDK-1)*.68:1,ex=Math.max(0,penEm(em,pwb)-(sp.pn||.13)),dg=S.gap-(sp.g??.115);
   /* das Wort als Ganzes: Höhe über der Linie, Größe, Steigung, Schräglage (Streuung wie gemessen) */
-  const wdy=capS(N()*(sp.dy??.032)*mm,.1)*em,wsc=1+capS(N()*(sp.sz??.04)*mm,.1),wt0=capS(N()*mm,2.4),wsl=capS(N()*.025*q,.07)+.07*fat+S.slant+.2*hx,wpw=1+capS(N()*.042*q,.11);
+  const wdy=capS(N()*(sp.dy??.032)*mm,.1)*em,wsc=1+capS(N()*(sp.sz??.04)*mm*.6,.07),wt0=capS(N()*mm,2.4),wsl=capS(N()*.025*q,.07)+.07*fat+S.slant+.2*hx,wpw=1+capS(N()*.025*q,.06);
   const a=Array.from(txt).flatMap(c=>R.m.has(c)?[c]:expand(c)),mem=VMEM&&(VMEM.get('#')||(VMEM.set('#',{t:0,u:new Map()}),VMEM.get('#')));if(mem)mem.t++;
   /* selbst in der App geschriebene Wörter gehen vor */
   const mt=txt.match(/^([^\p{L}\p{N}]*)([\p{L}\p{N}](?:[\p{L}\p{N}-]*[\p{L}\p{N}])?)([^\p{L}\p{N}]*)$/u),hand=mt&&G()[mt[2]]&&G()[mt[2]].w?vars(mt[2]).filter(v=>!v.m):[];let own=null;
@@ -1741,9 +1766,9 @@ function buildRec(chars,seed,em,fat,R){
     else if(p.c&&(v=piece(p.c))){rec=true;g={v,src:p.c.v}}
     else if(p.c&&p.c.raw){v=norm(clean(p.c.v,u),u);if(pf)v=dotify(v,u,pf,rng);g={v,src:p.c.v}}
     else{g=pick(u,rng,prev,0,1);if(!g){miss.push(u);const l=items[items.length-1];if(l)l.gapAfter=1;prev=null;continue}v=g.v}
-    if(ex&&rec)v=spread(v,ex*(bold?1.3:.9));
+    const v0=v;if(rec)v=evInk(v);if(ex&&rec)v=spread(v,ex*(bold?1.3:.9));
     const hr=ex&&loopN(u)?holes(v)[loopN(u)-1]||0:0,fx=ex?Math.min(.3,Math.max((bold?3:1.6)*ex,hr>.025?(penEm(em,pwb)*.5+.025)/hr-1:0)):0,l=items[items.length-1],k=rec?1:2.2;
-    const E=rec?even(v,u):{k:1,y:0},s=wsc*E.k*(1-.06*hx)*(1+capS(N()*.012*k*mm,.05)),r=wtl+capS(N()*.006*k*mm,.03),sl=wsl+capS(N()*.012*k*q,.05);
+    const E=rec?even(v0,u):{k:1,y:0},s=wsc*E.k*(1-.06*hx)*(1+capS(N()*.012*k*mm,.05)),r=wtl+capS(N()*.006*k*mm,.03),sl=wsl+capS(N()*.012*k*q,.05);
     const wp={rec,dd:0,dy2:0,sx:capS(N()*.018*k*q,.08)+(S.wide-1)+.12*hx+fx,sy:capS(N()*.014*k*q,.06),sl,A:rec?0:.01*q*rng(),f:1+rng()*2,ph:rng()*6.283,pw:wpw*(rec?1:1+(rng()-.5)*.09*q)*pwb,el:S.shapev>0?elast(rng,S.shapev*(rec?.32:.7)):null,tl:g.src&&g.src.a,ms:g.src&&g.src.ms,ex,fy:Math.min(.2,1.4*ex),um:/[ÄÖÜ]/.test(u)?1:0,cp:nl===1&&/[\p{Lu}\p{N}]/u.test(u)?1:0};
     let x=0;
     if(l){const c0=Array.from(l.ch).pop(),c1=Array.from(u)[0],ls=l.s*(1+l.wp.sx),cs=s*(1+wp.sx);
