@@ -22,9 +22,16 @@ die Schrift bleibt auf dem eigenen Gerät.
   App Satzlänge, Satzanfänge, Verbindungswörter und Kommas aus und schreibt daraus einen kurzen Steckbrief mit
   Beispielen. Das passiert auf dem Gerät, ohne KI.
 * **Arbeitsblatt ausfüllen:** PDF oder Foto öffnen, an eine Stelle tippen, Text eingeben – er erscheint dort
-  in der eigenen Schrift. Speichern als PDF oder als GoodNotes-Datei mit dem Arbeitsblatt als Papier.
-* **In GoodNotes weiterschreiben:** eine exportierte `.goodnotes`-Datei wählen, der Text wird unter die letzte
-  beschriebene Zeile geschrieben, weitere Seiten werden angehängt.
+  in der eigenen Schrift und rastet auf den Linien des Blatts ein. Speichern als PDF oder als GoodNotes-Datei mit dem
+  Arbeitsblatt als Papier.
+* **GoodNotes-Heft bearbeiten:** eine exportierte `.goodnotes`-Datei unter „Arbeitsblatt“ öffnen. Die App zeigt das
+  Heft mit Papier, Bildern und Tinte. Ein Wort antippen, um es zu ändern oder zu löschen (der Rest der Zeile rückt mit),
+  oder an eine freie Stelle tippen und schreiben. Größe, Strichstärke, Farbe und Zeilenlage richten sich nach dem Heft.
+  Gespeichert wird eine neue `.goodnotes`-Datei, das Original bleibt unverändert.
+* **In GoodNotes weiterschreiben:** eine exportierte `.goodnotes`-Datei wählen, der Text aus dem Editor wird unter die
+  letzte beschriebene Zeile geschrieben, weitere Seiten werden angehängt.
+* **GoodNotes-Export mit eigenem Papier:** kariert, A5, Querformat, Ränder und Farbe der Vorschau kommen als Papier mit.
+* **Xournal++:** Export als `.xopp` mit echter Tinte für Windows, Mac und Linux.
 * **Aus echten Notizen lernen:** eigene `.goodnotes`-Hefte auswählen, die App baut daraus eine Schrift aus echten
   Wörtern und Buchstaben (siehe [unten](#aus-echten-notizen-lernen)).
 * **Handschrift → Text:** liest GoodNotes' eigene Schrifterkennung aus einer `.goodnotes`-Datei und ordnet sie

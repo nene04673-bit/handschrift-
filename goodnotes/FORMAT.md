@@ -193,6 +193,20 @@ Die Seitendatei ist ein **Objekt-Log**: Datensätze mit Längenpräfix, immer
 }
 ```
 
+**Verschiebung (`f6`)**: Nach dem Verschieben mit dem Lasso bleibt die
+Geometrie alt, `f6` enthält den Versatz `{1: dx, 2: dy}`. Geprüft an über 1000
+verschobenen Strichen: Geometrie + `f6` trifft den Punkt im Suchindex genau.
+
+**Vektorformen (`f9`)** haben oft leere Geometrie, die Maße stehen in `f9`:
+`1` = Linienzug `{1: {x, y}, 1: …}` (auch Rechteck mit fünf Ecken),
+`2` = Bogen `{1: Anfang, 2: Kontrollpunkt, 3: Ende}`,
+`3` = Rechteck `{1: Mitte, 2: Größe}`, `15` = Linienbreite. Die Füllung (Art 9)
+trägt dieselbe Form in `f4`.
+
+**Bild (Art 1)**: `f3` = `{1: Mitte, 2: Größe}`, `f4` = Anhang-ID.
+**Textobjekt (Art 21)**: Lage in `f20.1` (links oben), Breite/Höhe in `f32.2`,
+Text im LZ4-Blob `f32.1.2` (Feld 1 → Feld 1), Schriftgröße in `f32.5.1.40`.
+
 In den eigenen Dateien ist die gesamte Handschrift Füller (`f3 = 1`) in der
 Farbe `(0,1176; 0,1059; 0,1059; 1)` = `#1E1B1B`. Dazu kommen zwei
 Vektorformen (`Deutsch_3/4`), ein Foto und einige gelöschte Formen (`Deutsch`).
@@ -276,7 +290,17 @@ Strichen: Die Bögen schließen lückenlos an die Kurven an (Median-Abstand
 0,00001 Einheiten). Füllt man diese Umrisse, entsteht exakt das Schriftbild
 aus dem GoodNotes-Vorschaubild.
 
-Gelöschte Striche: alle Arrays leer, Kopf `f3 = 1`, Körper `f14 = 1`.
+Gelöschte Striche: alle Arrays leer, Kopf `f3 = 1`, Körper `f14 = 1`. Kopf `f2`
+und Körper `f15` bekommen dieselbe neue Version (Zähler + 1). Die leere Geometrie
+ist die normale Signatur mit lauter Nullen als Anzahl (Version `2` vorn; beim
+Kugelschreiber Breite `0` und Endwert `1`, beim neuen Druckstift Breite `-1`).
+So nachgebaut stimmt sie bei allen 5177 gelöschten Strichen der Proben Byte für Byte.
+
+### 5.3b Neuer Druckstift (`vuA(v)A(u)A(u)…`)
+
+Wert 1 ist die Standardbreite. Ob ein Knoten eine eigene Breite hat, sagt
+Flag-Bit 1: Startpunkt `x, y` (mit Bit: `x, y, r`), Kurve `cx, cy, ex, ey`
+(mit Bit: `cx, cy, ex, ey, cr, er`).
 
 ### 5.4 Kugelschreiber / Marker
 

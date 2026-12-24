@@ -403,9 +403,15 @@ textarea:focus-visible{outline:0;border-color:var(--ink);box-shadow:0 0 0 1px va
 .wspages{display:flex;flex-direction:column;gap:22px;max-width:920px;margin:0 auto;padding-bottom:40px}
 .wspg{position:relative;width:100%;background:#fff;box-shadow:0 0 0 1px rgba(60,50,30,.10),0 3px 10px -4px rgba(60,50,30,.25)}
 .wspg canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-.wspg canvas+canvas{touch-action:pinch-zoom;cursor:text}
+.wspg canvas+canvas{touch-action:pan-y pinch-zoom;cursor:text}
 .wsed{position:absolute;z-index:4;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px;width:min(360px,92%);box-shadow:0 14px 30px -14px rgba(30,20,10,.45)}
-.wsed textarea{min-height:76px;font-size:16px}
+.wsed textarea{min-height:62px;font-size:16px}
+.wsedh{font-weight:600;font-size:14px;margin:0 2px 6px}.wsedr{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:6px}
+.wschk{display:inline-flex;align-items:center;gap:7px;font-size:14px}.wssz{display:inline-flex;align-items:center;gap:8px;font-size:14px;flex:1 1 150px}.wssz input{flex:1;min-width:70px}.wsbar .grow{flex:1}.wsstat{max-width:920px;margin:0 auto 12px;min-height:1.4em}
+#ws.on #wsopen{background:var(--card);color:var(--ink);border-color:var(--line)}
+@media (max-width:700px){.wsbar{gap:6px;flex-wrap:nowrap}.wsbar .lg{display:none}.wsbar .b{padding-left:11px;padding-right:11px;font-size:14px}#ws:not(.on) .wsbar{flex-wrap:wrap}}
+#ws:not(.on) .wstool{display:none}.wstool[hidden]{display:none!important}
+.wsintro{text-align:left;max-width:640px;margin:0 auto}.wsintro h2{margin:0 0 8px;color:var(--ink)}.wsintro p{margin:0 0 10px}.wsintro ul{margin:0;padding-left:20px;display:grid;gap:8px}
 .excard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px 12px;margin:0 0 10px}
 .gncrow{align-items:center;gap:8px;margin:10px 0 8px}.gncrow select{min-height:40px;border-radius:9px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 8px;font-size:15px}
 .gncwrap{max-height:52vh;overflow:auto;border:1px solid var(--line);border-radius:10px;background:#fff}
@@ -416,6 +422,7 @@ textarea:focus-visible{outline:0;border-color:var(--ink);box-shadow:0 0 0 1px va
 .exrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;padding:6px 0 10px}
 .exrow p{flex-basis:100%;margin:2px 2px 0}
 .exrow[hidden],.exrow .lockx[hidden]{display:none}
+.exgrp{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;flex:1 1 100%}.exlab{font-size:13px;color:var(--mute);min-width:118px}.expap{display:inline-flex;align-items:center;gap:6px;margin-left:4px}@media (max-width:700px){.exlab{flex-basis:100%;min-width:0;margin-top:4px}.expap{margin-left:0}}
 .exrow .b{min-height:38px;font-size:14px;padding:0 12px}
 .menu{position:absolute;left:0;top:calc(100% + 6px);z-index:12;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px;display:flex;flex-direction:column;min-width:min(320px,86vw);box-shadow:0 18px 40px -18px rgba(30,20,10,.45);animation:rise .2s}
 .menu button{border:0;background:none;color:var(--ink);text-align:left;font:500 15px -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;min-height:44px;padding:0 12px;border-radius:8px;cursor:pointer}
@@ -774,11 +781,13 @@ details.fmt .md{margin:4px 0 8px}
     <section class="excard" aria-label="Exportieren und teilen">
       <div class="exhead"><span>Wohin damit?</span><div class="seg" id="exapp" role="tablist"><button data-a="gn" role="tab">GoodNotes</button><button data-a="on" role="tab">OneNote</button><button data-a="sn" role="tab">Samsung Notes &amp; Co.</button><button data-a="mehr" role="tab">Weitere</button></div></div>
       <div class="exrow" data-a="gn">
+        <div class="exgrp"><span class="exlab">Neu</span><button class="b" id="gnb">GoodNotes-Datei (echte Tinte)</button>
         <button class="b" id="pdf">PDF</button>
-        <button class="b" id="gnb">GoodNotes-Datei (echte Tinte)</button>
-        <button class="b" id="gncont">In Datei weiterschreiben …</button>
-        <button class="b" id="gnread">Handschrift → Text …</button>
-        <p class="small">„GoodNotes-Datei“ macht deine Schrift zu echter Tinte, die du radieren und verschieben kannst. Mit „weiterschreiben“ kommt der Text unter das, was schon auf einer Seite steht.</p></div>
+        <label class="small expap">Papier <select id="gnpap" aria-label="Papier in GoodNotes"><option value="auto">wie in der Vorschau</option><option value="gn">GoodNotes, liniert</option></select></label></div>
+        <div class="exgrp"><span class="exlab">Vorhandenes Heft</span><button class="b" id="gncont">Weiterschreiben …</button>
+        <button class="b" id="gnedit">Wörter ändern …</button>
+        <button class="b" id="gnread">Handschrift → Text …</button></div>
+        <p class="small">„Echte Tinte“ heißt: In GoodNotes kannst du alles radieren, verschieben und weiterschreiben. Ein vorhandenes Heft bringst du mit Teilen → Exportieren → Format „GoodNotes“ hierher.</p></div>
       <div class="exrow" data-a="on" hidden>
         <button class="b" id="onclip">Bild kopieren → in Seite einfügen</button>
         <button class="b" id="onb">Durchsichtiges Bild (PNG)</button>
@@ -791,6 +800,7 @@ details.fmt .md{margin:4px 0 8px}
         <p class="small">Für Samsung Notes, Notability, Noteshelf, Flexcil, Xodo und andere: neue Seiten als PDF, oder „Bild kopieren“ und in eine vorhandene Notiz einfügen.</p></div>
       <div class="exrow" data-a="mehr" hidden>
         <button class="b" id="svgb">SVG (Vektor)</button>
+        <button class="b" id="xoppb">Xournal++ (echte Tinte)</button>
         <button class="b" id="plotb">Plotter &amp; Cricut</button>
         <button class="b" id="anib">Animiertes SVG</button>
         <button class="b" id="ttfb">Meine Schrift als .ttf</button>
@@ -805,17 +815,26 @@ details.fmt .md{margin:4px 0 8px}
 </section>
 
 <section id="ws" hidden>
-  <div class="bar">
-    <button class="b p" id="wsopen">PDF oder Foto öffnen</button>
-    <label class="small" for="wssize">Schriftgröße</label><input type="range" id="wssize" min="0.5" max="2.2" step="0.05" value="1" style="width:150px">
-    <button class="b" id="wspdf" disabled>Als PDF speichern</button>
-    <button class="b" id="wsgn" disabled>Als GoodNotes-Datei</button>
-    <span class="small" id="wsstat" aria-live="polite"></span>
+  <div class="bar wsbar">
+    <button class="b p" id="wsopen">PDF, Foto oder GoodNotes-Heft öffnen</button>
+    <button class="b wstool" id="wsundo" aria-label="Rückgängig" hidden disabled>↶<span class="lg">&nbsp;Rückgängig</span></button>
+    <button class="b wstool" id="wsadd" hidden>+ Seite</button>
+    <span class="grow"></span>
+    <button class="b wstool" id="wspdf" aria-label="Als PDF speichern" disabled><span class="lg">Als&nbsp;</span>PDF<span class="lg">&nbsp;speichern</span></button>
+    <button class="b wstool" id="wsgn" aria-label="Als GoodNotes-Datei speichern" disabled><span class="lg">Als&nbsp;</span>GoodNotes<span class="lg">-Datei</span></button>
   </div>
-  <input type="file" id="wsfile" accept="application/pdf,.pdf,image/*" hidden>
-  <div id="wsempty" class="empty">Arbeitsblatt ausfüllen: Öffne ein PDF oder ein Foto. Tipp dann auf die Stelle, an der du schreiben willst, und gib den Text ein. Er erscheint dort in deiner Handschrift. Geschriebenes kannst du antippen zum Ändern oder mit dem Finger verschieben.</div>
+  <p class="small wsstat" id="wsstat" aria-live="polite"></p>
+  <input type="file" id="wsfile" hidden>
+  <div id="wsempty" class="empty wsintro">
+    <h2>Arbeitsblatt oder Heft ausfüllen</h2>
+    <p>Öffne eine Datei und tipp auf die Stelle, an der etwas stehen soll. Dein Text erscheint dort in deiner Handschrift, auf Linien rastet er ein.</p>
+    <ul><li><b>PDF oder Foto:</b> Arbeitsblatt ausfüllen, Lücken und Zeilen beschreiben.</li><li><b>GoodNotes-Heft:</b> Wörter antippen und in deiner Schrift ändern oder löschen, dazwischen und darunter weiterschreiben. In GoodNotes: Teilen → Exportieren → Format „GoodNotes“.</li></ul>
+  </div>
   <div id="wspages" class="wspages"></div>
-  <div id="wsed" class="wsed" hidden><textarea id="wsta" aria-label="Text an dieser Stelle" placeholder="Text eingeben …"></textarea><div class="row" style="margin-top:6px"><button class="b p" id="wsok">Fertig</button><button class="b warn" id="wsdel">Löschen</button></div></div>
+  <div id="wsed" class="wsed" hidden><div id="wsedh" class="wsedh" hidden></div><textarea id="wsta" aria-label="Text an dieser Stelle" placeholder="Text eingeben …"></textarea>
+    <div class="wsedr"><label class="wssz">Größe <input type="range" id="wssize" min="0.5" max="2.2" step="0.05" value="1" aria-label="Schriftgröße"></label><label class="wschk" id="wssnapl"><input type="checkbox" id="wssnap" checked> auf der Linie</label></div>
+    <div id="wsedr" class="wsedr" hidden><label class="wschk"><input type="checkbox" id="wspush" checked> Rest der Zeile rückt mit</label><button class="b" id="wsplus">+ nächstes Wort</button></div>
+    <div class="row" style="margin-top:6px"><button class="b p" id="wsok">Fertig</button><button class="b warn" id="wsdel">Löschen</button></div></div>
 </section>
 
 <section id="gal" hidden>
@@ -1005,7 +1024,8 @@ details.fmt .md{margin:4px 0 8px}
     <div class="row gncrow"><label for="gncpg" class="small">Schreiben auf</label><select id="gncpg"></select>
       <span class="small" id="gncline"></span><button class="b" id="gncauto" hidden>Automatisch</button></div>
     <div class="gncwrap"><canvas id="gnccv" aria-label="Vorschau der Seite: antippen, um die Startzeile zu wählen"></canvas></div>
-    <p class="small" style="margin:6px 0 0">Grau: was schon auf der Seite steht. Tipp auf eine Zeile, um dort anzufangen.</p>
+    <p class="small" style="margin:6px 0 8px">Gelb: die erste Zeile. Tipp auf eine andere Zeile, um dort anzufangen.</p>
+    <label class="wschk"><input type="checkbox" id="gncpen" checked> Stift wie im Heft (Stärke und Farbe)</label>
     <div class="row"><button class="b p" id="gncgo">Datei erstellen</button></div>
   </div>
   <p class="hint" id="gncres" aria-live="polite"></p>
@@ -2481,7 +2501,7 @@ function drawPage(cv,pg,g){
   x.lineCap='round';x.lineJoin='round';inkRuns(x,pg.ink);
 }
 function inkRuns(x,ink){const ic=inkC();for(const r of ink){x.strokeStyle=r.k?shC(r.c||ic,r.k):r.c||ic;x.lineWidth=r.w;x.beginPath();x.moveTo(r.p[0],r.p[1]);for(let i=2;i<r.p.length;i+=2)x.lineTo(r.p[i],r.p[i+1]);x.stroke()}}
-const NEEDT=['#pdf','#gnb','#onb','#onclip','#pngs','#svgb','#plotb','#anib','#gncont'];
+const NEEDT=['#pdf','#gnb','#onb','#onclip','#pngs','#svgb','#plotb','#anib','#gncont','#xoppb'];
 function renderPreview(){
   playStop();const L=layout();lastL=L;const box=$('#pages');
   const anyG=Object.values(G()).some(e=>e.v&&e.v.length);
@@ -2880,7 +2900,7 @@ function readDoc(F){
   for(const r of ev)for(const[fn,wt,v]of parse(r)){if(fn===1||wt!==2)continue;let f;try{f=parse(v)}catch(e){continue}
     for(const[,b,x]of f)if(b===0&&x>=10n**12n&&x<10n**13n&&x>hlc)hlc=x;
     if(fn===30){docId=str(get(f,1));const d=get(f,13);if(typeof d==='bigint')dev=d}
-    else if(fn===2){const lid=str(get(f,2)),L=layers[lid]||(layers[lid]={});L.rec=r;const a=get(f,4);if(a)L.att=str(a);
+    else if(fn===2){const lid=str(get(f,2)),L=layers[lid]||(layers[lid]={});L.rec=r;const a=get(f,4);if(a)L.att=str(a);const pn=get(f,5);if(typeof pn==='bigint')L.pn=Number(pn);
       const sz=get(f,8);if(sz){const q=parse(sz),fl=k=>{const u=get(q,k);return u?new DataView(u.buffer,u.byteOffset,4).getFloat32(0,true):0};L.cv=[fl(1),fl(2)]}
       const l7=get(f,7);if(l7&&l7.length===8)L.ls=new DataView(l7.buffer,l7.byteOffset,8).getFloat64(0,true)}
     else if(fn===54||fn===55){const pid=str(get(f,2)),P=pages[pid]||(pages[pid]={pid,o:n++,key:'',kv:-1,lay:'',lv:-1});if(fn===54)P.rec=r;
@@ -2888,7 +2908,7 @@ function readDoc(F){
     else if(fn===56)del.add(str(get(f,2)))}
   const nf=[...F.keys()].filter(k=>k.startsWith('notes/')).map(k=>k.slice(6));
   const out=Object.values(pages).filter(P=>!del.has(P.pid)&&P.rec).map(P=>{const L=layers[P.lay]||{};let nid=nf.find(x=>x.slice(0,35)===P.pid.slice(0,35)&&x!==P.pid);
-    if(!nid&&H.indexOf(P.pid[35])<15)nid=P.pid.slice(0,35)+H[H.indexOf(P.pid[35])+1];return{...P,nid,cv:L.cv||[1059.96,1511.4],ls:L.ls,att:L.att,layRec:L.rec}}).filter(P=>P.nid);
+    if(!nid&&H.indexOf(P.pid[35])<15)nid=P.pid.slice(0,35)+H[H.indexOf(P.pid[35])+1];return{...P,nid,cv:L.cv||[1059.96,1511.4],ls:L.ls,att:L.att,pn:L.pn||1,layRec:L.rec}}).filter(P=>P.nid);
   out.sort((a,b)=>a.key<b.key?-1:a.key>b.key?1:a.o-b.o);
   if(!dev)for(const k of F.keys())if(k.startsWith('notes/')){try{for(const r of recs(F.get(k))){const d=get(parse(r),8);if(typeof d==='bigint'&&d>(1n<<32n)){dev=d;break}}}catch(e){}if(dev)break}
   return{ev,pages:out,docId,dev:dev||DEV,hlc}}
@@ -2898,31 +2918,103 @@ function noteState(b,alz){let seq=0,z=0,h14=5381,maxY=-1,hdr=null;
   for(const r of recs(b||new Uint8Array(0))){let t;try{t=parse(r)}catch(e){continue}
     if(t.length===1&&t[0][1]===2){const kind=t[0][0];let body;try{body=parse(t[0][2])}catch(e){continue}
       try{const zz=get(body,ZF[kind]);if(zz){const c=get(parse(get(parse(zz),1)),1);if(typeof c==='bigint'&&Number(c)>z)z=Number(c)}}catch(e){}
-      if(kind===7&&!(hdr&&get(hdr,3)===1n)&&get(body,14)!==1n){try{const y=inkBottom(alz(get(body,2)));if(y>maxY)maxY=y}catch(e){}}hdr=null}
+      if(kind===7&&!(hdr&&get(hdr,3)===1n)&&get(body,14)!==1n){try{const y=inkBottom(alz(get(body,2)));if(y>=0&&y+xy(get(body,6))[1]>maxY)maxY=y+xy(get(body,6))[1]}catch(e){}}hdr=null}
     else{hdr=t;const q=get(t,9);if(typeof q==='bigint'&&Number(q)>seq)seq=Number(q);const h=get(t,14);if(typeof h==='bigint')h14=Number(h)}}
   return{seq,z,h14,maxY}}
 function inkBottom(raw){const d=new DataView(raw.buffer,raw.byteOffset,raw.byteLength);let e=8;while(raw[e])e++;const sig=td8.decode(raw.subarray(8,e));let o=e+1,m=-1;const fy=(o2,n,st,ys)=>{for(let i=0;i<n;i+=st)for(const k of ys)m=Math.max(m,d.getFloat32(o2+4*(i+k),true))};
   if(sig.startsWith('vA(v)A(u)A(u)')){o+=2;o+=4+d.getUint32(o,true)*2;let n=d.getUint32(o,true);o+=4;fy(o,n,3,[1]);o+=4*n;n=d.getUint32(o,true);o+=4;fy(o,n,6,[1,4])}
   else if(sig.startsWith('vuA(v)A(S(uu))A(S(uuuu))')){o+=6;o+=4+d.getUint32(o,true)*2;let n=d.getUint32(o,true);o+=4;fy(o,2*n,2,[1]);o+=8*n;n=d.getUint32(o,true);o+=4;fy(o,4*n,2,[1])}
   return m}
+/* ---------- alles, was auf einer Seite zu sehen ist, in Zeichenreihenfolge ---------- */
+const flo=v=>v instanceof Uint8Array&&v.length===4?new DataView(v.buffer,v.byteOffset,4).getFloat32(0,true):0;
+function xy(v){if(!(v instanceof Uint8Array)||!v.length)return[0,0];try{const q=parse(v);return[flo(get(q,1)),flo(get(q,2))]}catch(e){return[0,0]}}
+const sigOf=raw=>{let e=8;while(raw[e])e++;return[td8.decode(raw.subarray(8,e)),e+1]};
+/* Mittellinien aller Stifte: Teilstriche [x,y,r,…] in Canvas-Einheiten (r = halbe Breite) */
+function geom(raw){const[sig,o0]=sigOf(raw),d=new DataView(raw.buffer,raw.byteOffset,raw.byteLength),F=i=>d.getFloat32(i,true),subs=[];let o=o0+2,p=null,R=0;
+  const arr=sz=>{const c=d.getUint32(o,true),a=o+4;o=a+c*sz;return a};
+  const quad=(cx,cy,cr,ex,ey,er)=>{const n=p.length,x=p[n-3],y=p[n-2],r=p[n-1],m=Math.max(2,Math.min(10,Math.ceil((Math.hypot(cx-x,cy-y)+Math.hypot(ex-cx,ey-cy))/8)));
+    for(let i=1;i<=m;i++){const t=i/m,u=1-t;p.push(u*u*x+2*u*t*cx+t*t*ex,u*u*y+2*u*t*cy+t*t*ey,u*u*r+2*u*t*cr+t*t*er)}};
+  const fueller=sig.startsWith('vA(v)A(u)A(u)'),neu=sig.startsWith('vuA(v)A(u)A(u)'),kuli=sig.startsWith('vuA(v)A(S(uu))A(S(uuuu))'),blei=sig.startsWith('vuA(v)A(S(uuuuu))A(S(uuuuuuuuuuu))');
+  if(!fueller&&!neu&&!kuli&&!blei)return null;
+  if(!fueller){R=F(o);o+=4;R=neu?R*.55:R*11/24}
+  const fo=arr(2),nf=d.getUint32(fo-4,true);let so=arr(blei?20:kuli?8:4),go=arr(blei?44:kuli?16:4);
+  for(let k=0;k<nf;k++){const f=d.getUint16(fo+2*k,true),mv=!(f&1);
+    if(mv){if(p)subs.push(p);p=[F(so),F(so+4),fueller?F(so+8):neu&&f&2?F(so+8):R];so+=blei?20:kuli?8:fueller?12:f&2?12:8}
+    else{if(!p)return null;if(fueller){quad(F(go),F(go+4),F(go+8),F(go+12),F(go+16),F(go+20));go+=24+(f&4?12:0)}
+      else if(neu){const w=f&2;quad(F(go),F(go+4),w?F(go+16):R,F(go+8),F(go+12),w?F(go+20):R);go+=w?24:16}
+      else if(kuli){quad(F(go),F(go+4),R,F(go+8),F(go+12),R);go+=16}
+      else{quad(F(go),F(go+4),R,F(go+20),F(go+24),R);go+=44}}}
+  if(p)subs.push(p);return subs.length?subs:null}
+/* Formen (Linie, Bogen, Rechteck, Ellipse) haben oft keine eigene Geometrie, nur ihre Maße */
+function shape(v,w){const q=parse(v),r=w*11/24,s=[];let g;
+  if(g=get(q,1))for(const[n,,p]of parse(g)){if(n===1){const[x,y]=xy(p);s.push(x,y,r)}}
+  else if(g=get(q,2)){const f=parse(g),[a,c,e]=[1,2,3].map(n=>xy(get(f,n)));for(let i=0;i<=16;i++){const t=i/16,u=1-t;s.push(u*u*a[0]+2*u*t*c[0]+t*t*e[0],u*u*a[1]+2*u*t*c[1]+t*t*e[1],r)}}
+  else if(g=get(q,3)||get(q,4)){const el=!get(q,3),f=parse(g),c=xy(get(f,1)),z=xy(get(f,2)),a=flo(get(f,3)),put=(x,y)=>s.push(c[0]+x*Math.cos(a)-y*Math.sin(a),c[1]+x*Math.sin(a)+y*Math.cos(a),r);
+    if(el)for(let i=0;i<=40;i++)put(z[0]/2*Math.cos(i*Math.PI/20),z[1]/2*Math.sin(i*Math.PI/20));else for(const[x,y]of[[-1,-1],[1,-1],[1,1],[-1,1],[-1,-1]])put(x*z[0]/2,y*z[1]/2)}
+  return s.length?[s]:null}
+const rgba=v=>{if(!(v instanceof Uint8Array))return[0,0,0,1];const q=parse(v);return[flo(get(q,1)),flo(get(q,2)),flo(get(q,3)),get(q,4)?flo(get(q,4)):0]};
+/* k: 'ink' (subs, col, mk), 'img' (att, x,y,w,h), 'fill' (pts, col), 'txt' (t, x,y,w,fs) */
+function objs(b,alz){const R=recs(b||new Uint8Array(0)),out=[];let hdr=null;
+  const zOf=v=>{try{const c=get(parse(get(parse(v),1)),1);return typeof c==='bigint'?Number(c):0}catch(e){return 0}};
+  for(let i=0;i<R.length;i++){let t;try{t=parse(R[i])}catch(e){hdr=null;continue}
+    if(!(t.length===1&&t[0][1]===2)){hdr=t;continue}
+    const kind=t[0][0];let f;try{f=parse(t[0][2])}catch(e){hdr=null;continue}
+    const dead=(hdr&&get(hdr,3)===1n)||get(f,14)===1n;hdr=null;if(dead)continue;const id=str(get(f,1));
+    try{
+      if(kind===7){const v9=get(f,9);let subs=geom(alz(get(f,2)));if(!subs&&v9&&v9.length)subs=shape(v9,flo(get(parse(v9),15))||2.6);if(!subs)continue;const[dx,dy]=xy(get(f,6));let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9,rs=0,n=0;
+        for(const s of subs)for(let j=0;j<s.length;j+=3){s[j]+=dx;s[j+1]+=dy;x0=Math.min(x0,s[j]);x1=Math.max(x1,s[j]);y0=Math.min(y0,s[j+1]);y1=Math.max(y1,s[j+1]);rs+=s[j+2];n++}
+        out.push({k:'ink',id,z:zOf(get(f,7)),subs,col:rgba(get(f,4)),mk:get(f,5)===1n,fu:get(f,3)===1n,form:!!(v9&&v9.length),b:[x0,y0,x1,y1],r:rs/n})}
+      else if(kind===1){const q=parse(get(f,3)),c=xy(get(q,1)),s=xy(get(q,2)),a=flo(get(q,3));out.push({k:'img',id,z:zOf(get(f,5)),att:str(get(f,4)),x:c[0]-s[0]/2,y:c[1]-s[1]/2,w:s[0],h:s[1],a})}
+      else if(kind===9){const sh=shape(get(f,4),1);if(!sh)continue;const pts=[];for(let j=0;j<sh[0].length;j+=3)pts.push([sh[0][j],sh[0][j+1]]);const[dx,dy]=xy(get(f,6));out.push({k:'fill',id,z:zOf(get(f,3)),pts:pts.map(p=>[p[0]+dx,p[1]+dy]),col:rgba(get(f,7))})}
+      else if(kind===21){const q=parse(get(f,32)),tx=parse(alz(get(parse(get(q,1)),2))),c=xy(get(parse(get(f,20)),1)),s=xy(get(q,2));let fs=0;try{fs=flo(get(parse(get(parse(get(q,5)),1)),40))}catch(e){}
+        out.push({k:'txt',id,z:zOf(get(f,7)),t:str(get(parse(get(tx,1)),1)),x:c[0],y:c[1],w:s[0],h:s[1],fs:fs||24})}
+    }catch(e){}}
+  return out.map((o,i)=>[o,i]).sort((a,b)=>a[0].z-b[0].z||a[1]-b[1]).map(x=>x[0])}
+/* Neue Dokument-ID, damit GoodNotes die Datei als eigenes Notizbuch importiert */
+function freshId(F,D){if(!(D.docId&&D.docId.length===36))return;const nw=uuid(),A=te.encode(D.docId),B=te.encode(nw);
+  for(const[k,b]of F)if(k.endsWith('.pb')||k.startsWith('notes/')||k.startsWith('search/'))for(let i=0;i+36<=b.length;i++){if(b[i]!==A[0])continue;let ok=true;for(let q=1;q<36;q++)if(b[i+q]!==A[q]){ok=false;break}if(ok){b.set(B,i);i+=35}}}
+/* leere Seiten hinter Seite ti anlegen (gleiches Papier), gibt die Notiz-IDs zurück */
+function grow(D,n,ti,tick,j0=0){const last=D.pages[ti],li=parse(get(parse(last.layRec),2)),pi=parse(get(parse(last.rec),54)),out=[];
+  for(let j=j0;j<j0+n;j++){const nid=newNid(),pid=pidOf(nid),lid=uuid(),key=last.key+KA[(j/62|0)%62]+KA[j%62];
+    D.ev.push(enc([[1,2,lid],[2,2,restamp(li,{2:lid},tick)]]));
+    const fix={2:pid};for(const[fn]of pi){if(fn===3)fix[3]=enc([[1,2,lid],[2,2,ver(1)]]);if(fn===4)fix[4]=enc([[1,2,key],[2,2,ver(1)]])}
+    D.ev.push(enc([[1,2,pid],[54,2,restamp(pi,fix,tick)]]));out.push(nid)}
+  return out}
+/* leere Geometrie wie bei Strichen, die in GoodNotes gelöscht wurden */
+function leer(raw){const[sig]=sigOf(raw),parts=[],neu=sig.startsWith('vuA(v)A(u)');let i=0,vs=0;
+  while(i<sig.length){const c=sig[i];if(c==='A'){let d=0,j=i+1;do{if(sig[j]==='(')d++;if(sig[j]===')')d--;j++}while(d);i=j;parts.push(['a',[]])}else{i++;if(c==='v')parts.push(['v',vs++?1:raw[sig.length+9]|raw[sig.length+10]<<8]);else parts.push(['f',neu?-1:0])}}
+  return tpl(sig,parts)}
+/* vorhandene Seiten ändern. E.pages[i] = {del:Set(Strich-ID), mv:Map(ID → [dx,dy]), add:[Striche]}, E.extra = [[Striche], …] neue Seiten am Ende */
+async function edit(F,D,E,alz){
+  let hlc=D.hlc||BigInt(Date.now());const tick=()=>++hlc,idx=recs(F.get('index.notes.pb')||new Uint8Array(0)).map(r=>r.slice()),known=new Set(idx.map(r=>str(get(parse(r),1))));
+  const reg=nid=>{if(!known.has(nid)){idx.push(enc([[1,2,nid],[2,2,'notes/'+nid]]));known.add(nid)}};
+  const put=(f,n,wt,v)=>{const i=f.findIndex(x=>x[0]===n);if(i>=0){f[i]=[n,wt,v];return}let j=f.findIndex(x=>x[0]>n);if(j<0)j=f.length;f.splice(j,0,[n,wt,v])};
+  D.pages.forEach((P,pi)=>{const m=E.pages[pi];if(!m||!(m.del.size||m.mv.size||m.add.length))return;const p='notes/'+P.nid,old=F.get(p)||new Uint8Array(0),st=noteState(old,alz),R=recs(old),gone=[];
+    if(m.del.size||m.mv.size)for(let i=0;i<R.length;i++){let t;try{t=parse(R[i])}catch(e){continue}if(t.length!==1||t[0][0]!==7||t[0][1]!==2)continue;const f=parse(t[0][2]),id=str(get(f,1)),del=m.del.has(id),mv=m.mv.get(id);if(!del&&!mv)continue;
+      const h=i>0?parse(R[i-1]):null;if(!h||str(get(h,1))!==id||get(h,3)===1n)continue;
+      const c=Number(get(parse(get(h,2)),1)||1n)+1,v=ver(c),raw=alz(get(f,2)),[dx,dy]=xy(get(f,6));put(h,2,2,v);put(h,9,0,++st.seq);
+      if(del){const g=geom(raw);if(g)gone.push([g[0][0]+dx,g[0][1]+dy]);put(h,3,0,1);put(f,2,2,lz4(leer(raw)));put(f,6,2,'');put(f,14,0,1)}
+      else put(f,6,2,cat([vEnc(13),f32(dx+mv[0]),vEnc(21),f32(dy+mv[1])]));
+      put(f,15,2,v);R[i-1]=enc(h);R[i]=enc([[7,2,enc(f)]])}
+    F.set(p,cat([wrecs(R),notes(m.add,{seq:st.seq,z:st.z,h14:st.h14,dev:D.dev})]));reg(P.nid);
+    /* gelöschte Wörter auch aus dem Suchindex nehmen */
+    const s=F.get('search/'+P.nid);if(s&&gone.length)try{const hit=(x,y)=>gone.some(q=>Math.abs(q[0]-x)<.6&&Math.abs(q[1]-y)<.6);
+      F.set('search/'+P.nid,enc(parse(s).filter(([fn,wt,v])=>{if(fn!==6||wt!==2)return true;const w=parse(v).filter(x=>x[0]===7&&x[1]===2);if(!w.length)return true;
+        return!w.every(x=>{const a=get(parse(x[2]),4);if(!a)return false;const[X,Y]=xy(a);return hit(X,Y)})})))}catch(e){}});
+  if(E.extra&&E.extra.length)grow(D,E.extra.length,D.pages.length-1,tick).forEach((nid,i)=>{reg(nid);F.set('notes/'+nid,notes(E.extra[i],{dev:D.dev}))});
+  F.set('index.events.pb',wrecs(D.ev));F.set('index.notes.pb',wrecs(idx));if(E.thumb)F.set('thumbnail.jpg',E.thumb);
+  freshId(F,D);return zip([...F])}
 /* Striche an das Dokument anhängen: pages[0] auf die letzte Seite (außer startNew), Rest als neue Seiten */
 async function append(F,D,pages,startNew,alz,ti){
-  let hlc=D.hlc||BigInt(Date.now());const tick=()=>++hlc,last=D.pages[ti!=null&&D.pages[ti]?ti:D.pages.length-1],ev=D.ev,idx=recs(F.get('index.notes.pb')||new Uint8Array(0)).map(r=>r.slice()),targets=[];
+  let hlc=D.hlc||BigInt(Date.now());const tick=()=>++hlc,at=ti!=null&&D.pages[ti]?ti:D.pages.length-1,idx=recs(F.get('index.notes.pb')||new Uint8Array(0)).map(r=>r.slice()),targets=[];
   const known=new Set(idx.map(r=>str(get(parse(r),1))));
-  if(!startNew)targets.push(last.nid);
-  const li=parse(get(parse(last.layRec),2)),pi=parse(get(parse(last.rec),54));let j=0;
-  for(let i=targets.length;i<pages.length;i++,j++){const nid=newNid(),pid=pidOf(nid),lid=uuid(),key=last.key+KA[(j/62|0)%62]+KA[j%62];
-    ev.push(enc([[1,2,lid],[2,2,restamp(li,{2:lid},tick)]]));
-    const fix={2:pid};for(const[fn]of pi){if(fn===3)fix[3]=enc([[1,2,lid],[2,2,ver(1)]]);if(fn===4)fix[4]=enc([[1,2,key],[2,2,ver(1)]])}
-    ev.push(enc([[1,2,pid],[54,2,restamp(pi,fix,tick)]]));targets.push(nid)}
+  if(!startNew)targets.push(D.pages[at].nid);
+  targets.push(...grow(D,pages.length-targets.length,at,tick));
   targets.forEach((nid,i)=>{const p='notes/'+nid,old=F.get(p)||new Uint8Array(0),st=noteState(old,alz);
     if(!known.has(nid)){idx.push(enc([[1,2,nid],[2,2,p]]));known.add(nid)}
     F.set(p,cat([old,notes(pages[i],{seq:st.seq,z:st.z,h14:st.h14,dev:D.dev})]))});
-  F.set('index.events.pb',wrecs(ev));F.set('index.notes.pb',wrecs(idx));
-  /* neue Dokument-ID, damit GoodNotes die Datei als eigenes Notizbuch importiert */
-  if(D.docId&&D.docId.length===36){const nw=uuid(),A=te.encode(D.docId),B=te.encode(nw);
-    for(const[k,b]of F)if(k.endsWith('.pb')||k.startsWith('notes/')||k.startsWith('search/')){let hit=false;for(let i=0;i+36<=b.length;i++){if(b[i]!==A[0])continue;let ok=true;for(let q=1;q<36;q++)if(b[i+q]!==A[q]){ok=false;break}if(ok){if(!hit){hit=true}b.set(B,i);i+=35}}}}
-  return zip([...F])}
+  F.set('index.events.pb',wrecs(D.ev));F.set('index.notes.pb',wrecs(idx));
+  freshId(F,D);return zip([...F])}
 const RE=/[0-9A-F]{8}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{12}/g;
 /* pages: [[stroke,…],…]; thumb: Uint8Array (JPEG) oder null */
 async function build(pages,title,thumb,opt={}){
@@ -2952,7 +3044,7 @@ async function build(pages,title,thumb,opt={}){
   if(thumb)F.set('thumbnail.jpg',thumb);
   return zip([...F]);
 }
-return{build,encFueller,encKuli,notes,parse,recs,lz4,readDoc,noteState,append,zip};
+return{build,encFueller,encKuli,notes,parse,recs,lz4,readDoc,noteState,append,objs,edit,leer,zip,crc32};
 })();
 
 function gnPages(L,cw=1059.96){
@@ -2973,13 +3065,15 @@ async function gnThumb(st){try{
 $('#gnb').onclick=async()=>{
   const b=$('#gnb');b.disabled=true;$('#pstat').textContent='GoodNotes-Datei wird erstellt …';
   try{
-    const so=[S.format,S.ls];S.format='a4';S.ls='eng';let L;try{L=layout()}finally{[S.format,S.ls]=so}
-    const pages=gnPages(L);
-    const title=docTitle();
-    const blob=await GN.build(pages,title,await gnThumb(pages[0]||[]));
+    /* A4 mit engen Linien gibt es als GoodNotes-Papier. Alles andere kommt als PDF-Papier mit, damit die Seite aussieht wie in der Vorschau */
+    const g0=geo(),eig=$('#gnpap').value==='auto'&&!(S.format==='a4'&&S.ls==='eng'&&S.paper==='liniert'&&S.rand==='aus'&&S.bg==='creme'),title=docTitle();let L,pages,blob;
+    if(eig){L=layout();pages=gnPages(L,g0.W*GNK);const pdf=new Uint8Array(await(await buildPdf(L.pages.map(()=>({hl:[],ink:Object.assign([],{full:[]})})),g0)).arrayBuffer());
+      let th=null;try{const im=await createImageBitmap(await pagePng(L.pages[0],g0,350/g0.W)),c=document.createElement('canvas');c.width=im.width;c.height=im.height;c.getContext('2d').drawImage(im,0,0);th=new Uint8Array(await(await new Promise(r=>c.toBlob(r,'image/jpeg',.85))).arrayBuffer())}catch(e){}
+      blob=await GN.build(pages,title,th,{pdf,sizes:L.pages.map(()=>[g0.W*GNK,g0.H*GNK])})}
+    else{const so=[S.format,S.ls];S.format='a4';S.ls='eng';try{L=layout()}finally{[S.format,S.ls]=so}pages=gnPages(L);blob=await GN.build(pages,title,await gnThumb(pages[0]||[]))}
     const fn=title.replace(/[\\/:*?"<>|]+/g,'').replace(/\s+/g,' ').trim()||'Handschrift';
     $('#pstat').textContent='';
-    await saveFile(fn+'.goodnotes',blob,()=>{$('#pstat').textContent='GoodNotes-Datei gespeichert ('+L.pages.length+(L.pages.length>1?' Seiten':' Seite')+'). Im Teilen-Menü GoodNotes wählen. Die Schrift ist dort echte Tinte: du kannst sie radieren, verschieben und weiterschreiben.'+(so[0]!=='a4'||so[1]!=='eng'?' Für GoodNotes wird immer A4 mit engen Linien verwendet.':'')});
+    await saveFile(fn+'.goodnotes',blob,()=>{$('#pstat').textContent='GoodNotes-Datei gespeichert ('+L.pages.length+(L.pages.length>1?' Seiten':' Seite')+'). Im Teilen-Menü GoodNotes wählen. Die Schrift ist dort echte Tinte: du kannst sie radieren, verschieben und weiterschreiben.'});
   }catch(e){console.error(e);$('#pstat').textContent='Die GoodNotes-Datei konnte nicht erstellt werden.'}
   finally{b.disabled=false}
 };
@@ -3594,6 +3688,9 @@ function exApply(){
 /* ---------- OneNote: Tinte als durchsichtiges Bild, alle Seiten untereinander ---------- */
 const plain=t=>t.replace(/^\s*(#+|[-*>]|\d+\.)\s*/,'').replace(/\*\*|==|__|~~|\(\(|\)\)|\{\{|\}\}|\$|\[\/\]|\[(rot|blau|gr(ue|ü)n|schwarz|orange|lila|grau|pink|petrol)\]|^\s*\[\/?mindmap\]\s*$/gi,'').replace(/\s+::\s+.*/,'').replace(/\|/g,' ').trim();
 function docTitle(){return(text.split('\n').map(plain).find(Boolean)||'Handschrift').slice(0,60)}
+/* Auflösung ins PNG schreiben (k Pixel je pt): OneNote, Word und Co. setzen das Bild dann gleich in Papiergröße ein statt riesig */
+async function pngSize(blob,k){if(!blob)return blob;const u=new Uint8Array(await blob.arrayBuffer());if(u[12]!==73||u[13]!==72)return blob;const c=new Uint8Array(21),d=new DataView(c.buffer),m=Math.round(k*72/.0254);
+  d.setUint32(0,9);c.set([112,72,89,115],4);d.setUint32(8,m);d.setUint32(12,m);c[16]=1;d.setUint32(17,GN.crc32(c.subarray(4,17)));return new Blob([u.subarray(0,33),c,u.subarray(33)],{type:'image/png'})}
 /* Nur die Schrift, durchsichtig, auf den beschriebenen Bereich zugeschnitten: zum Einfügen in jede vorhandene Seite */
 async function inkPng(){
   const L=lastL||layout(),g=L.g;
@@ -3606,7 +3703,7 @@ async function inkPng(){
   for(const{pg,t,u}of parts){x.save();x.translate(0,y0-t);
     x.fillStyle='rgba(255,214,64,.45)';for(const q of pg.hl){x.beginPath();x.moveTo(q[0],q[1]);for(let i=2;i<8;i+=2)x.lineTo(q[i],q[i+1]);x.fill()}
     inkRuns(x,pg.ink);x.restore();y0+=u-t+gap}
-  const blob=await new Promise(r=>cv.toBlob(r,'image/png'));if(!blob)throw new Error('png');return blob}
+  const blob=await new Promise(r=>cv.toBlob(r,'image/png'));if(!blob)throw new Error('png');return pngSize(blob,k)}
 const fnBase=()=>docTitle().replace(/[\\/:*?"<>|]+/g,'').replace(/\s+/g,' ').trim()||'Handschrift';
 $('#onb').onclick=async()=>{
   const b=$('#onb');b.disabled=true;$('#pstat').textContent='Bild wird erstellt …';
@@ -3629,7 +3726,7 @@ $('#onclip').onclick=async()=>{
 async function pagePng(pg,g,k){const cv=document.createElement('canvas');cv.width=Math.round(g.W*k);cv.height=Math.round(g.H*k);const x=cv.getContext('2d');x.scale(k,k);const P=paper(g);
   x.fillStyle=rgb(P.bg);x.fillRect(0,0,g.W,g.H);x.fillStyle=rgb(P.hc);for(const q of pg.hl){x.beginPath();x.moveTo(q[0],q[1]);for(let i=2;i<8;i+=2)x.lineTo(q[i],q[i+1]);x.fill()}
   x.fillStyle=rgb(P.col);for(const r of P.rects)x.fillRect(...r);x.fillStyle=rgb(P.mc);for(const r of P.marg)x.fillRect(...r);
-  x.lineCap='round';x.lineJoin='round';inkRuns(x,pg.ink);return await new Promise(r=>cv.toBlob(r,'image/png'))}
+  x.lineCap='round';x.lineJoin='round';inkRuns(x,pg.ink);return pngSize(await new Promise(r=>cv.toBlob(r,'image/png')),k)}
 $('#pngs').onclick=async()=>{
   const b=$('#pngs');b.disabled=true;$('#pstat').textContent='Seiten werden als Bilder erstellt …';
   try{const L=lastL||layout(),g=L.g,base=fnBase(),files=[];
@@ -3650,6 +3747,7 @@ const KEX='hw.exapp.v1';
 function exApp(a){$('#exapp').querySelectorAll('button').forEach(b=>{const on=b.dataset.a===a;b.setAttribute('aria-pressed',on?'true':'false');b.setAttribute('aria-selected',on?'true':'false')});document.querySelectorAll('.exrow[data-a]').forEach(r=>r.hidden=r.dataset.a!==a);ls.set(KEX,a)}
 $('#exapp').addEventListener('click',e=>{const b=e.target.closest('button');if(b)exApp(b.dataset.a)});
 exApp(ls.get(KEX)||'gn');
+$('#gnpap').value=ls.get('hw.gnpap.v1')||'auto';$('#gnpap').addEventListener('change',()=>ls.set('hw.gnpap.v1',$('#gnpap').value));
 const syncDo=()=>document.querySelectorAll('[data-do]').forEach(b=>{const t=$('#'+b.dataset.do);if(t)b.disabled=t.disabled});
 /* Passwortsperre auf diesem Gerät wieder einschalten (nur auf GitHub Pages, wo die Sperre gilt) */
 if(/github\.io$/.test(location.hostname))document.querySelectorAll('.lockx').forEach(e=>e.hidden=false);
@@ -3658,6 +3756,20 @@ $('#relock').onclick=()=>{if(!confirm('Dieses Gerät wieder sperren? Danach ersc
 $('#lockdown').onclick=()=>{if(!confirm('Lockdown einschalten? Die 404-Seite hat dann kein Suchfeld mehr, ein Passwort hilft nicht. Entsperren geht nur noch mit der geheimen Geste. Nur einschalten, wenn du die Geste kennst! Deine Schriften und Texte bleiben gespeichert.'))return;
   try{localStorage.removeItem('hs-unlock');localStorage.setItem('hs-lockdown','1')}catch(e){}location.reload()};
 const fileBase=()=>docTitle().replace(/[\\/:*?"<>|]+/g,'').replace(/\s+/g,' ').trim()||'Handschrift';
+
+/* ---------- Xournal++ (.xopp): gepacktes XML, jeder Strich mit seiner Breite je Teilstück; Papier als eigene Ebene ---------- */
+async function xoppFile(L){const g=L.g,PP=paper(g),q=v=>Math.round(v*100)/100,hx=(c,a='ff')=>'#'+c.map(v=>Math.round(v*255).toString(16).padStart(2,'0')).join('')+a,ic=hex(inkC());
+  let o='<?xml version="1.0" standalone="no"?>\n<xournal creator="Meine Handschrift" fileversion="4">\n<title>'+docTitle().replace(/[<>&]/g,'')+'</title>\n';
+  const line=(col,w,pts,tool='pen')=>`<stroke tool="${tool}" color="${col}" width="${w}" capStyle="round">${pts.map(q).join(' ')}</stroke>\n`;
+  for(const pg of L.pages){o+=`<page width="${g.W}" height="${g.H}">\n<background type="solid" color="${hx(PP.bg)}" style="plain"/>\n<layer name="Papier">\n`;
+    for(const[R,c]of[[PP.rects,PP.col],[PP.marg,PP.mc]])for(const r of R)o+=r[2]>r[3]?line(hx(c),q(r[3]),[r[0],r[1]+r[3]/2,r[0]+r[2],r[1]+r[3]/2]):line(hx(c),q(r[2]),[r[0]+r[2]/2,r[1],r[0]+r[2]/2,r[1]+r[3]]);
+    o+='</layer>\n<layer name="Schrift">\n';
+    for(const h of pg.hl){const ys=[h[1],h[3],h[5],h[7]],xs=[h[0],h[2],h[4],h[6]],y=(Math.min(...ys)+Math.max(...ys))/2;o+=line(hx(PP.hc,'7f'),q(Math.max(...ys)-Math.min(...ys)),[Math.min(...xs),y,Math.max(...xs),y],'highlighter')}
+    for(const P of pg.ink.full){const pts=[],ws=[];for(let i=0;i<P.length;i+=3){pts.push(P[i],P[i+1]);if(i)ws.push(q((P[i+2]+P[i-1])/2))}if(!ws.length){pts.push(P[0]+.1,P[1]);ws.push(q(P[2]))}
+      o+=line(P.c?hx(hex(P.c)):hx(ic),[q(ws.reduce((a,b)=>a+b,0)/ws.length),...ws].join(' '),pts)}
+    o+='</layer>\n</page>\n'}
+  return new Response(new Blob([o+'</xournal>\n']).stream().pipeThrough(new CompressionStream('gzip'))).blob()}
+$('#xoppb').onclick=async()=>{try{const b=await xoppFile(lastL||layout());await saveFile(fileBase()+'.xopp',b,()=>{$('#pstat').textContent='Datei gespeichert. Xournal++ (kostenlos für Windows, Mac und Linux) öffnet sie mit Doppelklick. Die Schrift ist dort echte Tinte zum Radieren und Weiterschreiben.'})}catch(e){console.error(e);toast('Die Datei konnte nicht erstellt werden.')}};
 
 /* ---------- SVG: Vektor, Plotter (eine Linie), animiert ---------- */
 function svgDoc(L,mode){
@@ -3773,6 +3885,7 @@ $('#ttfb').onclick=async()=>{
 
 /* ---------- vorhandene GoodNotes-Dateien: weiterschreiben, Handschrift lesen ---------- */
 async function readZip(buf){const z=await EX.unzip(buf),F=new Map();for(const n of z.names)if(!n.endsWith('/'))F.set(n,(await z.get(n)).slice());return F}
+$('#gnedit').onclick=()=>{tab('ws');$('#wsfile').click()};
 $('#gncont').onclick=()=>{$('#gncres').textContent='';$('#gncopt').hidden=true;GNC=null;overlay('gncsheet',true)};
 $('#gncclose').onclick=()=>overlay('gncsheet',false);
 $('#gncpick').onclick=()=>$('#gncfile').click();
@@ -3784,23 +3897,25 @@ function gncGeo(P){const cw=P.cv[0],ch=P.cv[1],LS=P.ls&&P.ls>8&&P.ls<120?P.ls/GN
 function gncState(){const{F,D}=GNC,nw=GNC.pi<0,P=D.pages[nw?D.pages.length-1:GNC.pi],{cw,ch,g}=gncGeo(P);
   let auto=1;if(!nw){const ns=GN.noteState(F.get('notes/'+P.nid),EX.alz4);if(ns.maxY>0)auto=Math.max(1,Math.ceil((ns.maxY/GNK-g.L0+S.lift*g.LS/17.5)/g.LS)+2)}
   const k0=GNC.k0??auto,startNew=nw||k0>g.LAST;return{P,cw,ch,g,k0:startNew?1:k0,auto,startNew,nw}}
+/* Seite so zeigen, wie sie im Heft aussieht; wird im Hintergrund gezeichnet */
+function gncPic(i,leer){const p=GNC.pages&&GNC.pages[i],q=leer?'pic0':'pic';if(!p)return null;if(p[q]===undefined){p[q]=null;const G=GNC,c=document.createElement('canvas'),k=1400/p.W;c.width=1400;c.height=Math.round(p.H*k);(async()=>{await gnPaper(p,c,k);if(!leer){await gnImgs(p);gnInk(c.getContext('2d'),p,k,{del:new Set(),mv:new Map()})}p[q]=c;if(GNC===G)gncPreview()})().catch(e=>console.warn(e))}return p[q]}
+/* Stärke, Farbe und Stiftart wie im Heft */
+const gncPen=()=>{if(!$('#gncpen').checked||!GNC.pages)return null;const g=GNC.pages[GNC.pi<0?GNC.pages.length-1:GNC.pi].gn;return{wk:g.wk,col:g.col||inkC(),fu:g.fu}};
+$('#gncpen').addEventListener('change',()=>{if(GNC)gncPreview()});
 function gncPreview(){
   const st=gncState(),{P,cw,ch,g}=st,cv=$('#gnccv');cv.style.aspectRatio=cw+'/'+ch;
   const L=layout({g,k0:st.k0});GNC.L=L;GNC.st=st;
   const [x,w]=fitCanvas(cv);const k=w/g.W;x.scale(k,k);x.fillStyle='#fff';x.fillRect(0,0,g.W,g.H);
-  x.fillStyle='#dfe3e6';for(let i=0;i<=g.LAST;i++)x.fillRect(0,g.L0-.25+g.LS*i,g.W,.6);
-  if(!st.nw){const b=GNC.F.get('search/'+P.nid);let W=[];try{if(b)W=EX.words(b)}catch(e){}
-    x.strokeStyle='#9aa0a6';x.lineWidth=1.1;x.lineCap='round';x.lineJoin='round';
-    for(const wd of W)for(const q of wd.s){x.beginPath();x.moveTo(q[0]/GNK,q[1]/GNK);for(let i=2;i<q.length;i+=2)x.lineTo(q[i]/GNK,q[i+1]/GNK);x.stroke()}}
+  const pic=gncPic(st.nw?GNC.pages?GNC.pages.length-1:0:GNC.pi,st.startNew),pen=gncPen();if(pic)x.drawImage(pic,0,0,g.W,g.H);else{x.fillStyle='#dfe3e6';for(let i=0;i<=g.LAST;i++)x.fillRect(0,g.L0-.25+g.LS*i,g.W,.6)}
   x.fillStyle='rgba(255,214,64,.35)';const y0=g.L0+g.LS*(st.k0-1)-S.lift*g.LS/17.5;x.fillRect(0,y0+g.LS*.15,g.W,g.LS*.85);
-  if(L.pages[0]){x.lineCap='round';x.lineJoin='round';inkRuns(x,L.pages[0].ink)}
+  if(L.pages[0]){x.lineCap='round';x.lineJoin='round';inkRuns(x,pen?L.pages[0].ink.map(r=>({...r,w:r.w*pen.wk,c:r.c||pen.col})):L.pages[0].ink)}
   const more=L.pages.length-1;
   $('#gncline').textContent=(st.startNew?'Neue Seite, ab Zeile 1':`ab Zeile ${st.k0}`)+(more>0?` · danach ${more} neue ${more===1?'Seite':'Seiten'}`:'');
   $('#gncauto').hidden=GNC.k0==null}
 $('#gncfile').onchange=async e=>{
   const fl=e.target.files[0];e.target.value='';if(!fl)return;const st=$('#gncres');st.textContent='Datei wird gelesen …';$('#gncopt').hidden=true;
   try{const buf=await fl.arrayBuffer(),F=await readZip(buf.slice(0)),D=GN.readDoc(F);if(!D.pages.length)throw new Error('keine Seiten');
-    GNC={buf,name:fl.name,F,D,pi:D.pages.length-1,k0:null};
+    GNC={buf,name:fl.name,F,D,pi:D.pages.length-1,k0:null};try{GNC.pages=(await gnOpen(new Uint8Array(buf),fl.name)).pages}catch(e){console.warn(e)}
     const sel=$('#gncpg');sel.textContent='';D.pages.forEach((_,i)=>sel.add(new Option(`Seite ${i+1}`+(i===D.pages.length-1?' (letzte)':''),i)));sel.add(new Option('Neue Seite am Ende',-1));sel.value=String(GNC.pi);
     st.textContent=`${D.pages.length} ${D.pages.length===1?'Seite':'Seiten'} gefunden.`;$('#gncopt').hidden=false;gncPreview();
   }catch(err){console.error(err);st.textContent='Das ist keine lesbare GoodNotes-Datei. In GoodNotes: Teilen → Exportieren → Format „GoodNotes“.'}
@@ -3810,7 +3925,8 @@ $('#gncauto').onclick=()=>{if(!GNC)return;GNC.k0=null;gncPreview()};
 $('#gnccv').addEventListener('click',e=>{if(!GNC||!GNC.st||GNC.st.nw)return;const r=e.currentTarget.getBoundingClientRect(),g=GNC.st.g,y=(e.clientY-r.top)/r.height*g.H;
   GNC.k0=Math.max(1,Math.min(g.LAST,Math.ceil((y-g.L0-g.LS*.3)/g.LS)+1));gncPreview()});
 $('#gncgo').onclick=async()=>{if(!GNC)return;const st=$('#gncres'),b=$('#gncgo');b.disabled=true;st.textContent='Neue Datei wird erstellt …';
-  try{const F=await readZip(GNC.buf.slice(0)),D=GN.readDoc(F),S0=gncState(),L=layout({g:S0.g,k0:S0.k0}),pages=gnPages(L,S0.cw);
+  try{const F=await readZip(GNC.buf.slice(0)),D=GN.readDoc(F),S0=gncState(),L=layout({g:S0.g,k0:S0.k0}),pages=gnPages(L,S0.cw),pen=gncPen(),own=inkC().toLowerCase();
+    if(pen)for(const q of pages.flat()){if(q.col[3]<1)continue;for(const v of q.pts)v[2]*=pen.wk;if(q.w)q.w*=pen.wk;if(gnCol(q.col)===own)q.col=[...hex(pen.col),1];q.kuli=!pen.fu;if(q.kuli)q.w=q.pts.reduce((a,v)=>a+v[2],0)/q.pts.length}
     const ti=S0.nw?D.pages.length-1:GNC.pi,blob=await GN.append(F,D,pages,S0.startNew,EX.alz4,ti);
     const name=GNC.name.replace(/\.goodnotes$/i,'')+' (weitergeschrieben).goodnotes';st.textContent='';
     const np=L.pages.length-(S0.startNew?0:1);
@@ -3845,68 +3961,201 @@ $('#gnrput').onclick=()=>{const v=$('#gnrtext').value,old=text;ta.value=v;ta.dis
 $('#gnradd').onclick=()=>{const v=$('#gnrtext').value;ta.value=(text.trim()?text.replace(/\s*$/,'')+'\n\n':'')+v;ta.dispatchEvent(new Event('input'));overlay('gnrsheet',false);tab('text');toast('Text angehängt.')};
 $('#gnrtxt').onclick=()=>saveFile('Handschrift als Text.txt',new Blob([$('#gnrtext').value],{type:'text/plain'}),()=>toast('Textdatei gespeichert.'));
 
-/* ---------- Arbeitsblatt ausfüllen (PDF oder Foto) ---------- */
-const WS={src:null,pages:[],ents:[],sel:null,nid:1};
+/* ---------- Arbeitsblatt oder GoodNotes-Heft ausfüllen ---------- */
+/* Eintrag: {id,pi,x,y,t,sz,lh?} = frei gesetzter Text; mit rep = ersetzt die Wörter (Nummern in gn.units) eines Hefts, gone = nur gelöscht */
+const WS={src:null,pages:[],ents:[],sel:null,nid:1,hist:[],snap:'[]'};
 let pdfjsP=null;
 const loadPdfjs=()=>pdfjsP||(pdfjsP=import('./vendor/pdfjs/pdf.min.mjs').then(m=>{m.GlobalWorkerOptions.workerSrc=new URL('vendor/pdfjs/pdf.worker.min.mjs',location.href).href;return m}).catch(e=>{pdfjsP=null;throw e}));
 $('#wsopen').onclick=()=>$('#wsfile').click();
-$('#wsfile').onchange=async e=>{
-  const fl=e.target.files[0];e.target.value='';if(!fl)return;const st=$('#wsstat');st.textContent='Wird geöffnet …';
-  try{const bytes=new Uint8Array(await fl.arrayBuffer());let pages=[];
-    if(fl.type==='application/pdf'||/\.pdf$/i.test(fl.name)){
+$('#wsfile').onchange=e=>{const fl=e.target.files[0];e.target.value='';if(fl)wsLoad(fl)};
+async function wsLoad(fl){
+  const st=$('#wsstat');st.textContent='Wird geöffnet …';
+  try{const bytes=new Uint8Array(await fl.arrayBuffer());let pages=[],src,say='Tipp auf die Stelle, an der du schreiben willst.';const mag=String.fromCharCode(...bytes.slice(0,4));
+    if(mag==='%PDF'||fl.type==='application/pdf'){
       let lib;try{lib=await loadPdfjs()}catch(err){st.textContent='PDFs lassen sich hier nicht öffnen. Öffne die App im Browser oder nimm ein Foto bzw. einen Screenshot des Arbeitsblatts.';return}
       const doc=await lib.getDocument({data:bytes.slice()}).promise;
-      for(let i=1;i<=Math.min(doc.numPages,40);i++){const p=await doc.getPage(i),v=p.getViewport({scale:1});pages.push({W:v.width,H:v.height,pdf:p})}
-      WS.src={kind:'pdf',bytes,name:fl.name,doc}}
+      for(let i=1;i<=Math.min(doc.numPages,120);i++){const p=await doc.getPage(i),v=p.getViewport({scale:1});pages.push({W:v.width,H:v.height,pdf:p})}
+      src={kind:'pdf',bytes,name:fl.name,doc}}
+    else if(mag==='PK\x03\x04'){let g=null;try{g=await gnOpen(bytes,fl.name)}catch(err){console.error(err)}
+      if(!g){st.textContent='Das ist keine lesbare GoodNotes-Datei. In GoodNotes: Teilen → Exportieren → Format „GoodNotes“.';return}
+      pages=g.pages;src=g.src;say='Tipp auf ein Wort, um es zu ändern oder zu löschen, oder auf eine freie Stelle zum Schreiben.'}
     else{const url=URL.createObjectURL(new Blob([bytes],{type:fl.type||'image/jpeg'})),img=new Image();await new Promise((r,j)=>{img.onload=r;img.onerror=j;img.src=url});
-      const W=595.28,H=W*img.naturalHeight/img.naturalWidth;pages=[{W,H,img}];WS.src={kind:'img',bytes,name:fl.name,img}}
-    WS.pages=pages;WS.ents=[];WS.sel=null;wsBuild();st.textContent=pages.length===1?'Tipp auf die Stelle, an der du schreiben willst.':`${pages.length} Seiten. Tipp auf die Stelle, an der du schreiben willst.`;
+      const W=595.28,H=W*img.naturalHeight/img.naturalWidth;pages=[{W,H,img}];src={kind:'img',bytes,name:fl.name,img}}
+    WS.src=src;WS.pages=pages;WS.ents=[];WS.sel=null;WS.hist=[];WS.snap='[]';wsBuild();st.textContent=(pages.length===1?'':`${pages.length} Seiten. `)+say;
   }catch(err){console.error(err);st.textContent='Diese Datei konnte nicht geöffnet werden.'}
-};
+}
+/* Dateien hierher ziehen (Computer, iPad mit Split View) */
+for(const n of['dragover','drop'])$('#ws').addEventListener(n,e=>{if(![...(e.dataTransfer?.types||[])].includes('Files'))return;e.preventDefault();if(n==='drop'&&e.dataTransfer.files[0])wsLoad(e.dataTransfer.files[0])});
+
+/* GoodNotes-Heft: Seiten mit Papier, Bildern und Tinte, dazu die Wörter aus GoodNotes' Schrifterkennung */
+async function gnOpen(bytes,name){
+  const F=await readZip(bytes.slice().buffer),D=GN.readDoc(F);if(!D.pages.length)return null;
+  let words=[];try{words=await EX.fromGoodnotes(bytes.slice().buffer)}catch(e){console.error(e)}
+  const by=new Map();for(const w of words){const k=w.pg.slice(7);if(!by.has(k))by.set(k,[]);by.get(k).push(w)}
+  const pages=D.pages.map(P=>{const LS=P.ls&&P.ls>8&&P.ls<120?P.ls/GNK:null,objs=GN.objs(F.get('notes/'+P.nid),EX.alz4);
+    return{W:P.cv[0]/GNK,H:P.cv[1]/GNK,gn:{P,LS,objs,units:gnUnits(objs,by.get(P.nid)||[],LS||17.5)}}});
+  gnMeasure(pages);const src={kind:'gn',bytes,name,F,D,att:new Map(),pdfs:new Map()};for(const p of pages)p.gn.src=src;return{pages,src}}
+/* Einheiten zum Antippen (Kästen in pt): erkannte Wörter, sonst zusammenliegende Striche */
+function gnUnits(objs,words,LS){
+  const K=1/GNK,ink=new Map(),units=[],used=new Set();for(const o of objs)if(o.k==='ink'&&!o.mk)ink.set(o.id,o);
+  const box=ids=>{const b=[1e9,1e9,-1e9,-1e9];for(const id of ids){const q=ink.get(id).b;b[0]=Math.min(b[0],q[0]*K);b[1]=Math.min(b[1],q[1]*K);b[2]=Math.max(b[2],q[2]*K);b[3]=Math.max(b[3],q[3]*K)}return b};
+  const add=(ids,lab,form)=>units.push({ids,lab,b:box(ids),form:!!form});
+  for(const w of words){const ids=[...new Set(w.ids)].filter(id=>ink.has(id)&&!used.has(id)&&!ink.get(id).form);if(!ids.length)continue;ids.forEach(i=>used.add(i));add(ids,w.lab.replace(/\s+/g,' '))}
+  const rest=[];for(const o of ink.values()){if(used.has(o.id))continue;const b=box([o.id]);if(o.form||b[2]-b[0]>9*LS||b[3]-b[1]>3*LS){add([o.id],'',true);continue}
+    /* i-Punkte und Reste, die in einem Wort liegen, gehören dazu */
+    const cx=(b[0]+b[2])/2,cy=(b[1]+b[3])/2,u=units.find(u=>!u.form&&u.lab&&cx>u.b[0]-1&&cx<u.b[2]+1&&cy>u.b[1]-.25*LS&&cy<u.b[3]+.1*LS);
+    if(u){u.ids.push(o.id);u.b=box(u.ids)}else rest.push({id:o.id,b,g:null})}
+  rest.sort((a,b)=>a.b[0]-b.b[0]);const G=rest.map((_,i)=>i),root=i=>{while(G[i]!==i)i=G[i];return i};
+  for(let i=0;i<rest.length;i++)for(let j=i+1;j<rest.length&&rest[j].b[0]<rest[i].b[2]+9*LS;j++){const a=rest[i].b,b=rest[j].b;if(b[0]-a[2]<.24*LS&&Math.min(a[3],b[3])-Math.max(a[1],b[1])>-.3*LS&&Math.abs((a[1]+a[3])/2-(b[1]+b[3])/2)<.75*LS)G[root(j)]=root(i)}
+  const m=new Map();rest.forEach((r,i)=>{const k=root(i);if(!m.has(k))m.set(k,[]);m.get(k).push(r.id)});for(const ids of m.values())add(ids,'');
+  return units}
+const wsOwnC=new Map();
+/* wie groß die eigene Schrift dieses Wort schreibt: [oben, unten, links, rechts, Strichbreite] bei normaler Größe, Grundlinie 0 */
+function wsOwn(t){const k=t+'|'+S.size+'|'+S.thick+'|'+S.pen+'|'+curF()?.id;let r=wsOwnC.get(k);if(r)return r;const o=wsInk({id:1,x:0,y:0,t,sz:1,pi:0},{W:1e5});r=[1e9,-1e9,1e9,-1e9,1];const w=[];
+  for(const P of o.full)for(let i=0;i<P.length;i+=3){r[0]=Math.min(r[0],P[i+1]);r[1]=Math.max(r[1],P[i+1]);r[2]=Math.min(r[2],P[i]);r[3]=Math.max(r[3],P[i]);w.push(P[i+2])}
+  if(!w.length)r=[0,0,0,0,0];else r[4]=med(w);if(wsOwnC.size>400)wsOwnC.clear();wsOwnC.set(k,r);return r}
+/* Größe, Strichstärke, Stift und Zeilenlage des Hefts messen, damit Neues dazu passt */
+function gnMeasure(pages){
+  const ks=[],ws=[],E=15*S.size;let fu=0,n=0;
+  for(const p of pages){for(const o of p.gn.objs)if(o.k==='ink'&&!o.form&&!o.mk){n++;if(o.fu)fu++;if(n%5===0)ws.push(2*o.r/GNK)}
+    for(const u of p.gn.units)if(ks.length<90&&/^\p{L}{3,}$/u.test(u.lab)){const o=wsOwn(u.lab),h=o[1]-o[0];if(h>2)ks.push((u.b[3]-u.b[1])/h)}}
+  const LS=med(pages.map(p=>p.gn.LS).filter(Boolean))||17.5,k=Math.max(.5,Math.min(2.2,ks.length>4?med(ks):LS/17.5)),own=wsOwn('nenea')[4]||1,wk=ws.length>4?Math.max(.4,Math.min(2.5,med(ws)/own)):1;
+  for(const p of pages){const g=p.gn;g.k=k;g.wk=wk;g.fu=n?fu>n/2:true;g.ph=null;const cols={};for(const o of g.objs)if(o.k==='ink'&&!o.form&&!o.mk){const c=gnCol(o.col);cols[c]=(cols[c]||0)+1}
+    g.col=Object.keys(cols).sort((a,b)=>cols[b]-cols[a])[0]||null;const cs=[];
+    for(const u of g.units){u.y=gnBase0(u,k);if(u.lab&&u.lab.length>1&&g.LS)cs.push(u.y/g.LS*2*Math.PI)}
+    if(cs.length>4){const c=cs.reduce((a,v)=>a+Math.cos(v),0)/cs.length,s=cs.reduce((a,v)=>a+Math.sin(v),0)/cs.length;if(Math.hypot(c,s)>.5)g.ph=((Math.atan2(s,c)/(2*Math.PI))%1+1)%1*g.LS}}}
+const gnCol=c=>'#'+c.slice(0,3).map(v=>Math.round(Math.max(0,Math.min(1,v))*255).toString(16).padStart(2,'0')).join('');
+/* Grundlinie eines Wortes: so, dass die eigene Schrift desselben Wortes darauf passt */
+function gnBase0(u,k){if(!u.lab)return u.b[3];const o=wsOwn(u.lab);return o[4]?((u.b[1]-o[0]*k)+(u.b[3]-o[1]*k))/2:u.b[3]}
+
+/* Zustand für Tests und zum Nachsehen in der Konsole */
+function wsInfo(){return{ents:WS.ents.map(({chain,...e})=>({...e,chain:chain&&chain.length})),pages:WS.pages.map(p=>({W:p.W,H:p.H,vis:!!p.vis,...(p.gn?{k:p.gn.k,wk:p.gn.wk,fu:p.gn.fu,ph:p.gn.ph,LS:p.gn.LS,col:p.gn.col,units:p.gn.units.map(u=>({lab:u.lab,b:u.b,y:u.y,n:u.ids.length,form:u.form}))}:{})}))}}
+/* ---- Zeichnen: nur Seiten in der Nähe halten ihre Bilder im Speicher ---- */
+const wsIO=new IntersectionObserver(es=>{for(const e of es){const p=WS.pages[+e.target.dataset.i];if(!p||p.wrap!==e.target)continue;p.vis=e.isIntersecting;if(p.vis)wsShow(p);else wsDrop(p)}},{rootMargin:'900px 0px'});
+function wsDrop(p){p._bw=0;p._j=(p._j||0)+1;p.base=null;for(const c of[p.bg,p.ink])c.width=c.height=1}
 function wsBuild(){
-  const box=$('#wspages');box.textContent='';$('#wsempty').hidden=!!WS.pages.length;$('#wspdf').disabled=$('#wsgn').disabled=!WS.pages.length;
-  WS.pages.forEach((p,i)=>{const w=document.createElement('div');w.className='wspg';w.style.aspectRatio=p.W+'/'+p.H;
-    const bg=document.createElement('canvas'),ink=document.createElement('canvas');ink.setAttribute('aria-label','Seite '+(i+1)+': tippen zum Schreiben');w.append(bg,ink);box.append(w);
-    p.wrap=w;p.bg=bg;p.ink=ink;wsEvents(i)});
-  requestAnimationFrame(wsPaintAll)}
+  const box=$('#wspages');wsIO.disconnect();$('#wsed').hidden=true;$('#ws').append($('#wsed'));box.textContent='';$('#wsempty').hidden=!!WS.pages.length;$('#ws').classList.toggle('on',!!WS.pages.length);if(WS.pages.length)$('#wsopen').textContent='Öffnen …';$('#wspdf').disabled=$('#wsgn').disabled=!WS.pages.length;
+  $('#wsadd').hidden=!(WS.src&&WS.src.kind==='gn'&&WS.pages[WS.pages.length-1].gn.LS);wsUndoUi();
+  WS.pages.forEach((p,i)=>wsMount(p,i))}
+function wsMount(p,i){const w=document.createElement('div');w.className='wspg';w.dataset.i=i;w.style.aspectRatio=p.W+'/'+p.H;
+  const bg=document.createElement('canvas'),ink=document.createElement('canvas');ink.setAttribute('aria-label','Seite '+(i+1)+': tippen zum Schreiben');w.append(bg,ink);$('#wspages').append(w);
+  p.wrap=w;p.bg=bg;p.ink=ink;p._bw=0;p.vis=false;wsEvents(i);wsIO.observe(w)}
+/* Papier (und beim Heft alles, was schon darauf steht) in eine Zeichenfläche */
 async function wsBg(p,cv,scale){const x=cv.getContext('2d');x.setTransform(1,0,0,1,0,0);x.fillStyle='#fff';x.fillRect(0,0,cv.width,cv.height);
-  if(p.pdf){const v=p.pdf.getViewport({scale});await p.pdf.render({canvasContext:x,viewport:v}).promise}else x.drawImage(p.img,0,0,cv.width,cv.height)}
-let wsT=0;
-async function wsPaintAll(){const my=++wsT;for(const p of WS.pages){if(my!==wsT)return;const d=devicePixelRatio||1,w=p.wrap.clientWidth;if(!w)continue;const k=w/p.W*d;
-  if(p._bw!==w){p._bw=w;p.bg.width=Math.round(p.W*k);p.bg.height=Math.round(p.H*k);try{await wsBg(p,p.bg,k)}catch(e){console.error(e)}}wsPaint(WS.pages.indexOf(p))}}
+  if(p.gn){await gnPaper(p,cv,scale);await gnImgs(p);gnInk(x,p,scale,wsMods(WS.pages.indexOf(p)))}
+  else if(p.pdf){const v=p.pdf.getViewport({scale});await p.pdf.render({canvasContext:x,viewport:v}).promise}else x.drawImage(p.img,0,0,cv.width,cv.height)}
+async function gnPaper(p,cv,scale){const x=cv.getContext('2d'),s=p.gn.src,P=p.gn.P;x.setTransform(1,0,0,1,0,0);x.fillStyle='#fff';x.fillRect(0,0,cv.width,cv.height);
+  if(p.gn.pg===undefined){p.gn.pg=null;const b=s.F.get('attachments/'+P.att);if(b)try{const lib=await loadPdfjs();if(!s.pdfs.has(P.att))s.pdfs.set(P.att,lib.getDocument({data:b.slice()}).promise);const d=await s.pdfs.get(P.att);p.gn.pg=await d.getPage(Math.min(P.pn,d.numPages))}catch(e){console.warn('Papier',e)}}
+  if(p.gn.pg){const v1=p.gn.pg.getViewport({scale:1});await p.gn.pg.render({canvasContext:x,viewport:p.gn.pg.getViewport({scale:scale*p.W/v1.width})}).promise}
+  else if(p.gn.LS){x.fillStyle='#d9dee2';for(let y=50.25;y<p.H-20;y+=p.gn.LS)x.fillRect(0,y*scale,cv.width,Math.max(1,.5*scale))}}
+async function gnImgs(p){const src=p.gn.src;for(const o of p.gn.objs)if(o.k==='img'&&!src.att.has(o.att)){const b=src.F.get('attachments/'+o.att);let im=null;if(b)try{im=await createImageBitmap(new Blob([b]))}catch(e){try{const u=URL.createObjectURL(new Blob([b]));im=new Image();im.src=u;await im.decode()}catch(e2){im=null}}src.att.set(o.att,im)}}
+function gnInk(x,p,scale,m){
+  const B=new Map();let cc=null;x.setTransform(scale/GNK,0,0,scale/GNK,0,0);x.lineCap='round';x.lineJoin='round';
+  const flush=()=>{for(const[w,q]of B){x.lineWidth=w;x.stroke(q)}B.clear()},css=c=>`rgba(${c.slice(0,3).map(v=>Math.round(v*255)).join()},${c[3]})`;
+  for(const o of p.gn.objs){
+    if(o.k==='ink'){if(m.del.has(o.id))continue;const c=css(o.col),d=m.mv.get(o.id),dx=d?d[0]:0;if(c!==cc||o.mk){flush();cc=c;x.strokeStyle=c}
+      for(const s of o.subs){let lw=-1;for(let j=3;j<s.length;j+=3){const w=Math.max(.3,Math.round((s[j-1]+s[j+2])*4)/4);let q=B.get(w);if(!q)B.set(w,q=new Path2D());if(w!==lw){q.moveTo(s[j-3]+dx,s[j-2]);lw=w}q.lineTo(s[j]+dx,s[j+1])}}
+      if(o.mk)flush();continue}
+    flush();cc=null;
+    if(o.k==='img'){const im=p.gn.src.att.get(o.att);x.save();x.translate(o.x+o.w/2,o.y+o.h/2);x.rotate(o.a||0);if(im)x.drawImage(im,-o.w/2,-o.h/2,o.w,o.h);else{x.fillStyle='#eceae4';x.fillRect(-o.w/2,-o.h/2,o.w,o.h)}x.restore()}
+    else if(o.k==='fill'){x.fillStyle=css(o.col);x.beginPath();o.pts.forEach((q,i)=>i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1]));x.fill()}
+    else if(o.k==='txt'){x.fillStyle='#1c1c1c';x.font=o.fs+'px "Helvetica Neue",Arial,sans-serif';x.textBaseline='top';let y=o.y+4;for(const para of o.t.split('\n')){let ln='';for(const ch of para.split(/(?<=[\s/-])/)){if(ln&&x.measureText(ln+ch.trimEnd()).width>o.w){x.fillText(ln,o.x+10,y);y+=o.fs*1.2;ln=''}ln+=ch}x.fillText(ln,o.x+10,y);y+=o.fs*1.2}}}
+  flush()}
+async function wsShow(p){const d=Math.min(devicePixelRatio||1,2.5),w=p.wrap.clientWidth;if(!w||!p.vis)return;const i=WS.pages.indexOf(p);if(p._bw===w)return wsPaint(i);
+  const k=w/p.W*d,my=p._j=(p._j||0)+1,W=Math.round(p.W*k),H=Math.round(p.H*k),c=document.createElement('canvas');c.width=W;c.height=H;p._bw=w;
+  try{if(p.gn){await gnPaper(p,c,k);await gnImgs(p)}else await wsBg(p,c,k)}catch(e){console.error(e)}
+  if(p._j!==my||!p.vis)return;p.bg.width=W;p.bg.height=H;p._k=k;p._mk=null;
+  if(p.gn)p.base=c;else p.bg.getContext('2d').drawImage(c,0,0);wsPaint(i)}
+const wsPaintAll=()=>{for(const p of WS.pages)if(p.vis)wsShow(p)};
+/* Text → Striche. Im Heft: Größe und Strichstärke wie dort, Farbe wie die Umgebung */
 function wsInk(e,p){
-  const em=15*S.size*e.sz,lh=em*1.25,maxW=Math.max(em*3,p.W-e.x-14),out=Object.assign([],{full:[]}),sp=em*S.wsp;let j=0,y=e.y,mx=0,nl=0;
-  for(const para of e.t.split('\n')){let x=e.x;nl++;
+  const g=p.gn,em=15*S.size*(g?g.k:1)*e.sz*(e.fit||1),lh=e.lh||em*1.25,ex=e.x+(e.ox||0),maxW=e.rep?1e5:Math.max(em*3,p.W-ex-14),out=Object.assign([],{full:[]}),sp=em*S.wsp;let j=0,y=e.y,mx=0,nl=0;
+  for(const para of e.t.split('\n')){let x=ex;nl++;
     for(const wd of splitWords(parseInline(para))){if(!wd.length)continue;const w=buildWord(wd,hash(S.seed,e.id,j++),em,0);
-      if(x>e.x&&x+w.width>e.x+maxW){x=e.x;y+=lh;nl++}
-      CUR=(w.fl&&w.fl.col)||null;for(const it of w.items)inkGlyph(out,it.v,x+it.gx,y+it.dy,w.em,it.s,it.r,it.wp);x+=w.width;mx=Math.max(mx,x);x+=sp}
+      if(x>ex&&x+w.width>ex+maxW){x=ex;y+=lh;nl++}
+      CUR=(w.fl&&w.fl.col)||e.c||null;for(const it of w.items)inkGlyph(out,it.v,x+it.gx,y+it.dy,w.em,it.s,it.r,it.wp);x+=w.width;mx=Math.max(mx,x);x+=sp}
     y+=lh}
-  CUR=null;e.bb=[e.x-4,e.y-em*.9,Math.max(mx,e.x+em*2)+4,e.y+(nl-1)*lh+em*.4];return out}
-function wsPaint(i){const p=WS.pages[i];if(!p)return;const[x,w]=fitCanvas(p.ink),k=w/p.W;x.scale(k,k);x.lineCap='round';x.lineJoin='round';
-  for(const e of WS.ents){if(e.pi!==i)continue;inkRuns(x,wsInk(e,p));if(WS.sel===e){x.strokeStyle='rgba(43,40,36,.45)';x.setLineDash([4,3]);x.lineWidth=.8;x.strokeRect(e.bb[0],e.bb[1],e.bb[2]-e.bb[0],e.bb[3]-e.bb[1]);x.setLineDash([])}}}
+  CUR=null;if(g&&g.wk&&g.wk!==1){for(const P of out.full)for(let i=2;i<P.length;i+=3)P[i]*=g.wk;for(const r of out)r.w*=g.wk}
+  e.bb=[ex-4,e.y-em*.9,Math.max(mx,ex+em*2)+4,e.y+(nl-1)*lh+em*.4];return out}
+/* ---- Heft: ersetzte Wörter und was dadurch rückt ---- */
+const wsOn=e=>e.gone||(e.t.trim()&&e.t.trim()!==e.lab);
+function wsMods(i){
+  const p=WS.pages[i],del=new Set(),mv=new Map();if(!p||!p.gn)return{del,mv,key:''};
+  const U=p.gn.units,R=WS.ents.filter(e=>e.pi===i&&e.rep&&wsOn(e)).sort((a,b)=>a.bx[0]-b.bx[0]),used=new Map(),sh=new Map(),em=15*S.size*p.gn.k;
+  for(const e of R){for(const u of e.rep)for(const id of U[u].ids)del.add(id);const w0=e.bx[2]-e.bx[0],ck=e.chain.length?e.chain[e.chain.length-1]:-1-e.id,free=Math.max(0,e.room-(used.get(ck)||0));let dx=0;e.ox=0;e.fit=1;
+    if(e.gone){if(e.push&&e.chain.length)dx=e.bx[0]-U[e.chain[0]].b[0]}
+    else{const s=[1e9,-1e9];for(const P of wsInk(e,p).full)for(let q=0;q<P.length;q+=3){s[0]=Math.min(s[0],P[q]);s[1]=Math.max(s[1],P[q])}
+      if(s[1]>s[0]){const w=s[1]-s[0],av=w0+(e.push||!e.chain.length?free:Math.max(0,U[e.chain[0]].b[0]-e.bx[2]-em*.18));if(w>av)e.fit=Math.max(.72,av/w);const lx=(s[0]-e.x)*e.fit;e.x=e.bx[0]-lx;if(e.push)dx=Math.min(free,w*e.fit-w0)}}
+    if(dx){used.set(ck,(used.get(ck)||0)+dx);for(const u of e.chain)sh.set(u,(sh.get(u)||0)+dx)}}
+  for(const e of R)e.ox=sh.get(e.rep[0])||0;
+  for(const[u,d]of sh)if(Math.abs(d)>.05)for(const id of U[u].ids)if(!del.has(id))mv.set(id,[d*GNK,0]);
+  p.sh=sh;return{del,mv,key:[...del].join()+'|'+[...sh].map(a=>a[0]+':'+a[1].toFixed(2)).join()}}
+/* Wörter rechts daneben, die mitrücken können: bis zur nächsten großen Lücke (Tabelle, Spalte) */
+function wsChain(e,p){const U=p.gn.units,LS=p.gn.LS||17.5*p.gn.k,em=15*S.size*p.gn.k,b=[1e9,1e9,-1e9,-1e9];for(const u of e.rep){const q=U[u].b;b[0]=Math.min(b[0],q[0]);b[1]=Math.min(b[1],q[1]);b[2]=Math.max(b[2],q[2]);b[3]=Math.max(b[3],q[3])}
+  e.bx=b;const yc=u=>u.lab?u.y-.2*em:(u.b[1]+u.b[3])/2,y0=yc(U[e.rep[0]]),L=U.map((u,i)=>i).filter(i=>!e.rep.includes(i)&&!U[i].form&&U[i].b[0]>b[2]-.35*em&&Math.abs(yc(U[i])-y0)<.55*LS).sort((a,c)=>U[a].b[0]-U[c].b[0]);
+  let X=b[2],end=p.W-8;e.chain=[];for(const i of L){if(U[i].b[0]-X>1.7*LS){end=U[i].b[0]-.5*em;break}e.chain.push(i);X=Math.max(X,U[i].b[2])}
+  e.room=Math.max(0,end-X);return e}
+function gnHit(p,x,y){let best=-1,bd=1e9;const m=5;const del=new Set(WS.ents.filter(e=>e.pi===WS.pages.indexOf(p)&&e.rep&&wsOn(e)).flatMap(e=>e.rep)),ink=p.gn.ix||(p.gn.ix=new Map(p.gn.objs.filter(o=>o.k==='ink').map(o=>[o.id,o])));
+  p.gn.units.forEach((u,i)=>{if(del.has(i))return;const dx=(p.sh&&p.sh.get(i))||0,b=u.b;if(x<b[0]+dx-m||x>b[2]+dx+m||y<b[1]-m||y>b[3]+m)return;
+    let d=1e9;for(const id of u.ids){const o=ink.get(id);if(o)for(const s of o.subs)for(let j=0;j<s.length;j+=3)d=Math.min(d,Math.hypot(s[j]/GNK+dx-x,s[j+1]/GNK-y))}
+    if(u.lab&&x>b[0]+dx&&x<b[2]+dx&&y>b[1]&&y<b[3])d=Math.min(d,4);if(d<(u.form?4:9)&&d+(u.form?3:0)<bd){bd=d+(u.form?3:0);best=i}});return best}
+function wsPaint(i){const p=WS.pages[i];if(!p||!p.vis||!p._bw||!p._k)return;
+  if(p.gn){if(!p.base)return;const m=wsMods(i);if(m.key!==p._mk){p._mk=m.key;const b=p.bg.getContext('2d');b.setTransform(1,0,0,1,0,0);b.drawImage(p.base,0,0);gnInk(b,p,p._k,m)}}
+  const[x,w]=fitCanvas(p.ink),k=w/p.W;x.scale(k,k);x.lineCap='round';x.lineJoin='round';
+  for(const e of WS.ents){if(e.pi!==i)continue;const own=!e.rep||(wsOn(e)&&!e.gone);if(own)inkRuns(x,wsInk(e,p));
+    if(WS.sel===e){const dx=(e.rep&&p.sh&&p.sh.get(e.rep[0]))||0,b=own?e.bb:[e.bx[0]+dx-3,e.bx[1]-3,e.bx[2]+dx+3,e.bx[3]+3];if(!own){e.bb=b;x.fillStyle='rgba(255,214,64,.28)';x.fillRect(b[0],b[1],b[2]-b[0],b[3]-b[1])}
+      x.strokeStyle='rgba(43,40,36,.45)';x.setLineDash([4,3]);x.lineWidth=.8;x.strokeRect(b[0],b[1],b[2]-b[0],b[3]-b[1]);x.setLineDash([])}}}
+/* ---- auf Linien schreiben: im Heft wie die vorhandene Schrift, sonst Linien im Papier suchen ---- */
+function wsGrid(p,x,y){
+  const g=p.gn,em=15*S.size*(g?g.k:1)*+$('#wssize').value;
+  if(g&&g.ph!=null&&g.LS){const n=Math.ceil((y-.3*g.LS-g.ph)/g.LS);return{y:g.ph+n*g.LS,gap:g.LS}}
+  const cv=g?p.base:p.bg;if(!cv||cv.width<60||!p._k)return null;const k=cv.width/p.W,x0=Math.max(0,Math.round((x-3)*k)),x1=Math.min(cv.width,Math.round((x+110)*k)),y0=Math.max(0,Math.round((y-14)*k)),y1=Math.min(cv.height,Math.round((y+78)*k)),W=x1-x0,H=y1-y0;if(W<30*k||H<10)return null;
+  let d;try{d=cv.getContext('2d').getImageData(x0,y0,W,H).data}catch(e){return null}
+  const lum=(r,c)=>{const o=4*(r*W+c);return .3*d[o]+.59*d[o+1]+.11*d[o+2]},q=Math.max(2,Math.round(1.3*k)),st=Math.max(1,Math.round(k)),L=[];
+  for(let r=q;r<H-q;r++){let n=0,h=0,v=0;for(let c=0;c<W;c+=st){n++;const z=Math.min(lum(r-q,c),lum(r+q,c))-lum(r,c);if(z>6)h++;v+=Math.max(0,z)}if(h>.8*n){const Y=(y0+r+.5)/k,l=L[L.length-1];if(l&&Y-l[2]<1.6){l[0]+=Y*v;l[1]+=v;l[2]=Y}else L.push([Y*v,v,Y])}}
+  const ys=L.map(l=>l[0]/l[1]),gaps=ys.slice(1).map((v,i)=>v-ys[i]).filter(v=>v>8&&v<46),gap=gaps.length?med(gaps):0,i=ys.findIndex(v=>v>y-(gap?.28*gap:4));if(i<0||ys[i]-y>Math.max(26,1.7*em))return null;
+  const t=gap||17.5;return{y:ys[i]-S.lift*Math.min(1.6,t/17.5),gap:gap?gap*Math.max(1,Math.ceil(em/gap-.06)):0}}
 function wsEvents(i){const p=WS.pages[i],cv=p.ink;let drag=null;
   const pt=ev=>{const r=cv.getBoundingClientRect();return[(ev.clientX-r.left)/r.width*p.W,(ev.clientY-r.top)/r.height*p.H,r.width/p.W]};
-  cv.addEventListener('pointerdown',ev=>{const[x,y]=pt(ev),hit=[...WS.ents].reverse().find(e=>e.pi===i&&e.bb&&x>=e.bb[0]&&x<=e.bb[2]&&y>=e.bb[1]&&y<=e.bb[3]);
+  const at=(x,y)=>[...WS.ents].reverse().find(e=>e.pi===i&&!e.gone&&(!e.rep||wsOn(e))&&e.bb&&x>=e.bb[0]&&x<=e.bb[2]&&y>=e.bb[1]&&y<=e.bb[3]);
+  /* eigener Text lässt sich mit dem Finger verschieben, überall sonst scrollt die Seite */
+  cv.addEventListener('touchstart',ev=>{if(ev.touches.length!==1)return;const[x,y]=pt(ev.touches[0]),e=at(x,y);if(e&&!e.rep)ev.preventDefault()},{passive:false});
+  cv.addEventListener('pointerdown',ev=>{const[x,y]=pt(ev),hit=at(x,y);
     drag={x,y,hit,ox:hit?hit.x:0,oy:hit?hit.y:0,moved:false};try{cv.setPointerCapture(ev.pointerId)}catch(e){}});
-  cv.addEventListener('pointermove',ev=>{if(!drag||!drag.hit)return;const[x,y,s]=pt(ev);if(!drag.moved&&Math.hypot(x-drag.x,y-drag.y)*s<6)return;drag.moved=true;ev.preventDefault();
+  cv.addEventListener('pointermove',ev=>{if(!drag||!drag.hit||drag.hit.rep)return;const[x,y,s]=pt(ev);if(!drag.moved&&Math.hypot(x-drag.x,y-drag.y)*s<6)return;drag.moved=true;ev.preventDefault();
     drag.hit.x=drag.ox+x-drag.x;drag.hit.y=drag.oy+y-drag.y;WS.sel=drag.hit;wsPaint(i);wsEdPos()});
-  cv.addEventListener('pointerup',()=>{const d=drag;drag=null;if(!d||d.moved)return;
-    if(d.hit){wsEdit(d.hit);return}
-    if(WS.sel&&!$('#wsed').hidden){wsDone();return}
-    const e={id:WS.nid++,pi:i,x:d.x,y:d.y,t:'',sz:+$('#wssize').value};WS.ents.push(e);wsEdit(e)});
+  cv.addEventListener('pointerup',ev=>{const d=drag;drag=null;if(!d)return;
+    if(d.moved){const g=$('#wssnap').checked&&wsGrid(p,d.hit.x,d.hit.y);if(g&&Math.abs(g.y-d.hit.y)<5){d.hit.y=g.y;d.hit.lh=g.gap||d.hit.lh}wsPaint(i);wsKeep();return}
+    const[ux,uy,s]=pt(ev);if(Math.hypot(ux-d.x,uy-d.y)*s>14)return;
+    if(d.hit){if(WS.sel&&WS.sel!==d.hit)wsDone();wsEdit(d.hit);return}
+    const open=WS.sel&&!$('#wsed').hidden;if(open)wsDone();
+    const u=p.gn?gnHit(p,d.x,d.y):-1;
+    if(u>=0){const U=p.gn.units[u];if(open&&U.form)return;const o=p.gn.ix.get(U.ids[0]),e=wsChain({id:WS.nid++,pi:i,rep:[u],lab:U.lab,t:U.lab,x:U.b[0],y:U.y,sz:1,push:true,c:o?gnCol(o.col):null},p);WS.ents.push(e);wsEdit(e);return}
+    if(open)return;
+    const g=$('#wssnap').checked?wsGrid(p,d.x,d.y):null,e={id:WS.nid++,pi:i,x:d.x,y:g?g.y:d.y,t:'',sz:+$('#wssize').value};if(g){e.ln=true;if(g.gap)e.lh=g.gap}if(p.gn&&p.gn.col)e.c=p.gn.col;WS.ents.push(e);wsEdit(e)});
   cv.addEventListener('pointercancel',()=>{drag=null})}
 function wsEdPos(){const e=WS.sel,ed=$('#wsed');if(!e||ed.hidden)return;const p=WS.pages[e.pi],k=p.wrap.clientWidth/p.W,bb=e.bb||[e.x,e.y,e.x,e.y];
   if(ed.parentNode!==p.wrap)p.wrap.append(ed);const left=Math.max(0,Math.min(p.wrap.clientWidth-ed.offsetWidth,bb[0]*k));ed.style.left=left+'px';
   const below=bb[3]*k+8;ed.style.top=(below+ed.offsetHeight>p.wrap.clientHeight?Math.max(0,bb[1]*k-ed.offsetHeight-8):below)+'px'}
-function wsEdit(e){WS.sel=e;const ed=$('#wsed');ed.hidden=false;$('#wsta').value=e.t;$('#wssize').value=e.sz;wsPaint(e.pi);wsEdPos();$('#wsta').focus()}
-function wsDone(){const e=WS.sel;$('#wsed').hidden=true;WS.sel=null;if(e&&!e.t.trim())WS.ents=WS.ents.filter(x=>x!==e);if(e)wsPaint(e.pi)}
-$('#wsta').addEventListener('input',()=>{const e=WS.sel;if(!e)return;e.t=$('#wsta').value;wsPaint(e.pi);wsEdPos()});
+function wsEdUi(e){const r=!!e.rep,p=WS.pages[e.pi],form=r&&p.gn.units[e.rep[0]].form;$('#wsedh').hidden=!r;$('#wsedh').textContent=form?'Form oder Linie im Heft':e.rep&&e.rep.length>1?'Wörter im Heft ändern':'Wort im Heft ändern';$('#wsedr').hidden=!r||form;$('#wsta').hidden=form;$('#wspush').checked=!!e.push;$('#wssnapl').hidden=r;$('.wsed .wssz').hidden=form;$('#wsplus').hidden=!r||!e.chain.length;$('#wsta').placeholder=r&&!e.lab?'Was soll hier stehen?':'Text eingeben …'}
+function wsEdit(e){WS.sel=e;const ed=$('#wsed');ed.hidden=false;$('#wsta').value=e.t;if(!e.rep)$('#wssize').value=e.sz;wsEdUi(e);wsPaint(e.pi);wsEdPos();if(!$('#wsta').hidden){$('#wsta').focus({preventScroll:true});if(e.rep)$('#wsta').select()}}
+function wsDone(){const e=WS.sel;$('#wsed').hidden=true;WS.sel=null;if(e&&(e.rep?!wsOn(e):!e.t.trim()))WS.ents=WS.ents.filter(x=>x!==e);if(e){wsPaint(e.pi);wsKeep()}}
+/* Rückgängig: Stand vor jeder Änderung merken */
+const wsJson=()=>JSON.stringify(WS.ents.map(({bb,ox,fit,...e})=>e));
+function wsKeep(){const s=wsJson();if(s===WS.snap)return;WS.hist.push(WS.snap);if(WS.hist.length>80)WS.hist.shift();WS.snap=s;wsUndoUi()}
+function wsUndoUi(){$('#wsundo').hidden=!WS.pages.length;$('#wsundo').disabled=!WS.hist.length}
+$('#wsundo').onclick=()=>{$('#wsed').hidden=true;WS.sel=null;if(!WS.hist.length)return;WS.snap=WS.hist.pop();WS.ents=JSON.parse(WS.snap);WS.pages.forEach((_,i)=>wsPaint(i));wsUndoUi()};
+$('#wsta').addEventListener('input',()=>{const e=WS.sel;if(!e)return;e.t=$('#wsta').value;if(e.rep)e.gone=false;wsPaint(e.pi);wsEdPos()});
 $('#wssize').addEventListener('input',()=>{const e=WS.sel;if(!e)return;e.sz=+$('#wssize').value;wsPaint(e.pi);wsEdPos()});
+$('#wssnap').addEventListener('change',()=>{const e=WS.sel;if(!e||e.rep)return;const p=WS.pages[e.pi];if($('#wssnap').checked){const g=wsGrid(p,e.x,e.y);if(g){e.y=g.y;e.ln=true;if(g.gap)e.lh=g.gap}else toast('Hier sind keine Linien zu erkennen.')}else{delete e.lh;delete e.ln}wsPaint(e.pi);wsEdPos()});
+$('#wspush').addEventListener('change',()=>{const e=WS.sel;if(!e||!e.rep)return;e.push=$('#wspush').checked;wsPaint(e.pi);wsEdPos()});
+$('#wsplus').onclick=()=>{const e=WS.sel;if(!e||!e.rep||!e.chain.length)return;const p=WS.pages[e.pi],u=e.chain[0],l=p.gn.units[u].lab,same=e.t.trim()===e.lab;WS.ents=WS.ents.filter(q=>q===e||!(q.pi===e.pi&&q.rep&&q.rep.includes(u)));e.rep.push(u);e.lab=(e.lab+' '+l).trim();e.t=same?e.lab:(e.t.trim()+' '+l).trim();wsChain(e,p);wsEdit(e)};
 $('#wsok').onclick=wsDone;
-$('#wsdel').onclick=()=>{const e=WS.sel;if(!e)return;e.t='';wsDone()};
+$('#wsdel').onclick=()=>{const e=WS.sel;if(!e)return;if(e.rep){e.gone=true;e.t=''}else e.t='';wsDone()};
+$('#wsadd').onclick=()=>{const l=WS.pages[WS.pages.length-1];if(!l||!l.gn)return;wsDone();WS.pages.push({W:l.W,H:l.H,neu:true,gn:{...l.gn,objs:[],units:[],ix:null}});wsMount(WS.pages[WS.pages.length-1],WS.pages.length-1);WS.pages[WS.pages.length-1].wrap.scrollIntoView({behavior:'smooth',block:'start'});$('#wsstat').textContent=`${WS.pages.length} Seiten. Die neue Seite hat dasselbe Papier wie die letzte.`};
 new ResizeObserver(()=>{if(!$('#ws').hidden&&WS.pages.length){wsPaintAll();wsEdPos()}}).observe($('#wspages'));
 /* Hintergrund als JPEG (für PDF-Export und für Fotos in GoodNotes) */
-async function wsJpeg(p,maxPx=2200){const k=Math.min(maxPx/Math.max(p.W,p.H),p.pdf?2.4:(p.img.naturalWidth/p.W)),cv=document.createElement('canvas');cv.width=Math.round(p.W*k);cv.height=Math.round(p.H*k);
+async function wsJpeg(p,maxPx=2200){const k=Math.min(maxPx/Math.max(p.W,p.H),p.img?p.img.naturalWidth/p.W:2.6),cv=document.createElement('canvas');cv.width=Math.round(p.W*k);cv.height=Math.round(p.H*k);
   await wsBg(p,cv,k);const b=await new Promise(r=>cv.toBlob(r,'image/jpeg',.88));return{bytes:new Uint8Array(await b.arrayBuffer()),w:cv.width,h:cv.height}}
 async function pdfX(pages){/* pages: [{W,H,img:{bytes,w,h},content}] */
   const enc=new TextEncoder(),parts=[],off=[];let len=0;const add=u=>{if(typeof u==='string')u=enc.encode(u);parts.push(u);len+=u.length};
@@ -3921,12 +4170,22 @@ async function pdfX(pages){/* pages: [{W,H,img:{bytes,w,h},content}] */
   add(t+'trailer\n<< /Size '+(total+1)+' /Root 1 0 R >>\nstartxref\n'+xr+'\n%%EOF\n');return new Blob(parts,{type:'application/pdf'})}
 const wsBase=()=>(WS.src&&WS.src.name||'Arbeitsblatt').replace(/\.[^.]+$/,'').replace(/[\\/:*?"<>|]+/g,'')+' (ausgefüllt)';
 $('#wspdf').onclick=async()=>{if(!WS.pages.length)return;wsDone();const b=$('#wspdf'),st=$('#wsstat');b.disabled=true;st.textContent='PDF wird erstellt …';
-  try{const pages=[];for(let i=0;i<WS.pages.length;i++){const p=WS.pages[i],ink=Object.assign([],{full:[]});for(const e of WS.ents)if(e.pi===i){const o=wsInk(e,p);ink.push(...o)}
+  try{const pages=[];for(let i=0;i<WS.pages.length;i++){const p=WS.pages[i],ink=Object.assign([],{full:[]});wsMods(i);for(const e of WS.ents)if(e.pi===i&&(!e.rep||(wsOn(e)&&!e.gone))){const o=wsInk(e,p);ink.push(...o)}
       pages.push({W:p.W,H:p.H,img:await wsJpeg(p),content:`q 1 0 0 -1 0 ${f(p.H)} cm\n`+inkStream(ink)+'Q\n'})}
     const blob=await pdfX(pages);st.textContent='';await saveFile(wsBase()+'.pdf',blob,()=>{st.textContent='PDF gespeichert.'})}
   catch(e){console.error(e);st.textContent='Das PDF konnte nicht erstellt werden.'}finally{b.disabled=false}};
+/* geändertes Heft: Gelöschtes, Verschobenes und neue Striche in die Originaldatei schreiben */
+async function wsGnSave(){
+  const F=await readZip(WS.src.bytes.slice().buffer),D=GN.readDoc(F),col=[...hex(inkC()),1],K=GNK,n=D.pages.length;
+  const add=i=>WS.ents.filter(e=>e.pi===i&&(!e.rep||(wsOn(e)&&!e.gone))).flatMap(e=>wsInk(e,WS.pages[i]).full.map(P=>{const pts=[];for(let j=0;j<P.length;j+=3)pts.push([P[j]*K,P[j+1]*K,P[j+2]*K]);const c=P.c?[...hex(P.c),1]:col;return WS.pages[i].gn.fu?{kuli:false,col:c,pts}:{kuli:true,col:c,w:pts.reduce((a,q)=>a+q[2],0)/pts.length,pts}}));
+  const E={pages:D.pages.map((_,i)=>({...wsMods(i),add:add(i)})),extra:WS.pages.slice(n).map((_,i)=>add(n+i))};
+  try{const p=WS.pages[0],k=350/p.W,cv=document.createElement('canvas');cv.width=350;cv.height=Math.round(p.H*k);await wsBg(p,cv,k);const x=cv.getContext('2d');x.setTransform(k,0,0,k,0,0);x.lineCap='round';x.lineJoin='round';for(const e of WS.ents)if(e.pi===0&&(!e.rep||(wsOn(e)&&!e.gone)))inkRuns(x,wsInk(e,p));
+    const b=await new Promise(r=>cv.toBlob(r,'image/jpeg',.85));E.thumb=new Uint8Array(await b.arrayBuffer())}catch(e){}
+  const blob=await GN.edit(F,D,E,EX.alz4),base=WS.src.name.replace(/\.goodnotes$/i,'').replace(/ \(bearbeitet\)$/,'');$('#wsstat').textContent='';
+  await saveFile(base+' (bearbeitet).goodnotes',blob,()=>{$('#wsstat').textContent='Gespeichert. In GoodNotes importieren: Das geänderte Heft erscheint als eigenes Notizbuch, das Original bleibt, wie es ist.'})}
 $('#wsgn').onclick=async()=>{if(!WS.pages.length)return;wsDone();const b=$('#wsgn'),st=$('#wsstat');b.disabled=true;st.textContent='GoodNotes-Datei wird erstellt …';
-  try{const K=1059.96/578.16,col=[...hex(inkC()),1],kuli=S.pen!=='druck';let pdf;
+  try{if(WS.src.kind==='gn'){await wsGnSave();return}
+    const K=1059.96/578.16,col=[...hex(inkC()),1],kuli=S.pen!=='druck';let pdf;
     if(WS.src.kind==='pdf')pdf=WS.src.bytes;else{const p=WS.pages[0];pdf=new Uint8Array(await(await pdfX([{W:p.W,H:p.H,img:await wsJpeg(p)}])).arrayBuffer())}
     const strokes=WS.pages.map((p,i)=>{const st2=[];for(const e of WS.ents)if(e.pi===i)for(const P of wsInk(e,p).full){const pts=[];for(let j=0;j<P.length;j+=3)pts.push([P[j]*K,P[j+1]*K,P[j+2]*K]);const c=P.c?[...hex(P.c),1]:col;
       st2.push(kuli?{kuli:true,col:c,w:pts.reduce((a,q)=>a+q[2],0)/pts.length,pts}:{kuli:false,col:c,pts})}return st2});
@@ -4219,7 +4478,7 @@ const DPICK=pickSelect($('#doc'),{title:'Dokumente',foot:$('#docfoot'),min:300,s
     return i<0?false:[(i>18?'…':'')+x.slice(Math.max(0,i-18),i),x.slice(i,i+t.length),x.slice(i+t.length,i+t.length+40)]},extra:(b,op)=>{const d=DOCS.list.find(x=>x.id===op.value);const t=document.createElement('span');t.className='pmeta';t.textContent=relT(d&&d.t);b.append(t)}});
 $('#pages').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)tab(b.dataset.go)});
 $('#docplus').onclick=()=>popOpen($('#docplus'),$('#docmenu'),{min:280});
-pickSelect($('#gncpg'),{min:220});
+pickSelect($('#gncpg'),{min:220});pickSelect($('#gnpap'),{min:230});
 $('#docmenu').addEventListener('click',e=>{if(e.target.closest('button'))popClose(false)});
 $('#fup').onclick=()=>$('#file').click();
 /* ---------- Einstellungen ---------- */
