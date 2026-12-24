@@ -41,6 +41,18 @@ HS_PASSWORT='…' node tools/schrift-schutz.mjs oeffnen fonts/name.json name.kla
 HS_PASSWORT='…' node tools/schrift-schutz.mjs sperren name.klar.json fonts/name.json
 ```
 
+## Schriften mit echten Wörtern
+
+Eine Schriftdatei kann neben einzelnen Zeichen auch Wörter aus echten Notizen enthalten. Daraus und aus ihren Teilen
+setzt die App den Text zusammen („Schreiben mit echten Stücken“ in `index.html`, ab 30 solcher Aufnahmen). Felder je Variante:
+
+* `m` je Strich: zu welchem Buchstaben er gehört, `[Buchstabe]` oder `[Buchstabe,Punkt,Buchstabe,Punkt,…]`
+* `x` Buchstaben, die sich nicht herauslösen lassen, `y`/`o` kaum oder etwas undeutliche, `h` nicht in der Wortliste zeigen
+
+Neben `prof` (Abstände und Schwankung dieser Hand) steht in `old`, welche Proben frühere Fassungen der Datei hatten. Beim
+Aktualisieren ersetzt die App genau diese, alles Selbstgeschriebene bleibt. Wer eine Fassung ablöst, muss ihre Kennungen
+(`varId` in `index.html`) dort ergänzen, sonst bleiben alte Proben auf den Geräten liegen.
+
 ## GoodNotes-Format
 
 In [`goodnotes/FORMAT.md`](goodnotes/FORMAT.md) ist das `.goodnotes`-Dateiformat entschlüsselt beschrieben.

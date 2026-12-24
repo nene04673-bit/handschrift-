@@ -520,8 +520,10 @@ button.b.warn{color:var(--rot)}
 .write,.learn>div:last-child,.editor{border-radius:14px}
 textarea{background:var(--bg)}
 .cells .cell{background:var(--bg);border-color:var(--line)}
+.wfind{display:block;width:100%;max-width:340px;height:44px;margin:4px 0 12px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font-size:16px;-webkit-appearance:none;appearance:none}.wmore{margin-top:12px}
+.cell.real{height:68px}.cell.real canvas{height:48px}.cell.real span{top:auto;bottom:4px;left:8px;right:30px;font-size:11.5px;text-align:left;overflow:hidden;text-overflow:ellipsis}
 .cells .cell.has{background:#f8f6ec;border-color:transparent}
-.cells .cell.has span{color:#6c655a}
+.cells .cell.has span{color:#6c655a}.cells .cell.has i b{background:#d9d4c4}.cells .cell.has i b.on{background:#3d372d}
 .cell[aria-current=true]{outline:3px solid var(--mark2)}
 /* Text-Seite: Editor füllt die Spalte, nichts wird gequetscht */
 .editor>*{flex-shrink:0}
@@ -772,10 +774,10 @@ details.fmt .md{margin:4px 0 8px}
       <button class="b lnopen" id="lnopen">✦ Aus meinen echten Notizen lernen …</button>
       <button class="b lnopen" id="introopen">? So funktioniert die App</button></section>
     <details class="card" open><summary>Schrift<small>Größe, Stift und Tinte</small></summary><div class="set">
-      <label for="r-size">Größe</label><input type="range" id="r-size" data-k="size" min="0.7" max="1.4" step="0.05">
+      <label for="r-size">Größe</label><input type="range" id="r-size" data-k="size" min="0.7" max="1.4" step="0.025">
       <label for="r-thick">Strichstärke</label><input type="range" id="r-thick" data-k="thick" min="0.4" max="2.5" step="0.05">
       <span>Stift</span><div class="seg" data-k="pen"><button data-v="druck">Füller</button><button data-v="kuli">Kuli</button><button data-v="gel">Gelstift</button><button data-v="gleich">Fineliner</button><button data-v="bleistift">Bleistift</button></div>
-      <span class="ownx">Eigenheiten aus den Notizen<small>Höhe der Buchstaben, i-Häkchen, unregelmäßige Lücken, verbundene Gruppen</small></span><div class="seg ownx" data-k="own"><button data-v="an">Wie gemessen</button><button data-v="aus">Aus</button></div>
+      <span class="ownx">Aus den echten Notizen<small>Echte Wörter und Wortteile, Abstände, Höhe der Buchstaben, i-Punkte</small></span><div class="seg ownx" data-k="own"><button data-v="an">Übernehmen</button><button data-v="aus">Aus</button></div>
       <span id="ownstl" hidden>Regler wie in den Notizen<small>Größe, Abstände, Breite und Strichstärke, wie sie zur Schrift gemessen wurden</small></span><button class="b" id="ownst" hidden>Übernehmen</button>
       <span>Tinte lebendig<small>Füller dunkler, wo die Feder langsam ist; Kuli setzt leicht ein</small></span><div class="seg" data-k="shade"><button data-v="an">An</button><button data-v="aus">Gleichmäßig</button></div>
       <span>Tinte</span><div class="seg" id="inks"></div>
@@ -1037,6 +1039,7 @@ function tighten(v){
   const s=v.s.map((st,i)=>sh[i]?st.map((n,j)=>j%3===0?n-sh[i]:n):st);let mx=-1e9;for(const st of s)for(let j=0;j<st.length;j+=3)mx=Math.max(mx,st[j]);
   return{w:Math.max(mx,.04),s}}
 function clean(v,c){
+  if(v&&v.m)return v;
   if(v&&c&&clen(c)>1&&!cleanC.has(v)){const t=tighten(v);if(t!==v){const o=clean(t);cleanC.set(v,o);return o}}
   if(!v||v.s.length<2)return v;if(cleanC.has(v))return cleanC.get(v);
   const bb=v.s.map(st=>{let a=1e9,b=-1e9,c=1e9,d=-1e9;for(let i=0;i<st.length;i+=3){a=Math.min(a,st[i]);b=Math.max(b,st[i]);c=Math.min(c,st[i+1]);d=Math.max(d,st[i+1])}return{a,b,small:Math.max(b-a,d-c)<.045}});
@@ -1065,7 +1068,7 @@ function footY(v,c){let B=v.s.map(sBox),S0=v.s;const mx=Math.max(...B.map(b=>b.e
       if((a===0||q[3*a-2]>y)&&(b===n-1||q[3*b+4]>y)){if(last!==null&&Math.abs(q[3*j]-q[3*last])<.06){if(y<q[3*last+1]){F[F.length-1]=y;last=j}}else{F.push(y);last=j}}j=b}}
   return F.length?Math.min(F.reduce((a,b)=>a+b,0)/F.length,lo+.05):lo}
 const bodyTop=v=>{const B=v.s.map(sBox),mx=Math.max(...B.map(b=>b.e));return Math.max(...B.filter(b=>b.e>=Math.min(.12,mx)).map(b=>b.hi))};
-function alignV(v,c,X){if(!v||v.al||clen(c)!==1||!v.s||!v.s.length)return v;let s=v.s,w=v.w,d=0,ch=false;
+function alignV(v,c,X){if(!v||v.al||v.m||clen(c)!==1||!v.s||!v.s.length)return v;let s=v.s,w=v.w,d=0,ch=false;
   if(/[A-Za-z0-9ßÄÖÜäöü]/.test(c)){
     /* verirrte Tupfer (Handballen, Ansetzen) bei Buchstaben ohne Punkte weg */
     if(/[A-Za-hk-z0-9ß]/.test(c)&&s.length>1){const B=s.map(sBox);if(B.some(b=>b.e>=.15)){const k=s.filter((_,i)=>B[i].e>=.045);if(k.length&&k.length<s.length){const Z=k.map(sBox),x0=Math.min(...Z.map(b=>b.a)),x1=Math.max(...Z.map(b=>b.b));s=k.map(q=>q.map((n,i)=>i%3===0?r3(n-x0):n));w=r3(Math.max(x1-x0,.04));ch=true}}}
@@ -1158,7 +1161,7 @@ function selfNorm(v,c){
     o={w:v.w*k,s:v.s.map(a=>a.map((n,i)=>i%3===0?n*k:i%3===1?n*k:n))}}}
   ref.cache.set(v,o);return o}
 function norm(v,c){
-  if(S.norm!=='an'||!v)return v;
+  if(S.norm!=='an'||!v||v.m)return v;
   v=selfNorm(v,c);
   {const pf=eig();if(pf){const st=stats(),key=st.key+'|e',hit=normC.get(v);if(hit&&hit.key===key)return hit.o;const o=normPf(v,c,st,pf);normC.set(v,{key,o});return o}}
   if(clen(c)!==1)return v;
@@ -1222,6 +1225,8 @@ const ref=id=>db.collection('data/users/'+uid).doc(id);
 function dbWrite(id,fn){chain[id]=(chain[id]||Promise.resolve()).then(fn).catch(e=>{if(e&&e.code==='quota_exceeded')setSync('Dein Konto-Speicher ist voll. Alles bleibt auf diesem Gerät gespeichert.')})}
 function queueDb(f,k){
   if(!db||!uid)return;const id=docId(f,k);clearTimeout(qT[id]);
+  /* Aufnahmen aus Notizen (tausend und mehr) bleiben auf dem Gerät, sie kommen aus der Schriftdatei */
+  {const e=(GS[f]||{})[k];if(e&&e.w&&e.v.some(v=>v.m))return}
   qT[id]=setTimeout(()=>{const e=(GS[f]||{})[k];if(!e)return;const body={c:k,f,t:e.t||0,v:JSON.stringify(e.v)};if(e.w)body.w=1;dbWrite(id,()=>ref(id).set(body))},700);
 }
 function persist(k){gen++;saveLocal();queueDb(S.font,k);sp()}
@@ -1251,7 +1256,7 @@ async function connectDb(){
       if((!rf&&FONTS.list.length>1)||(rf&&FONTS.t>rf.t))saveFonts();
     }
     if(changed){gen++;fontUI();buildGrid();select(sel);progress();schedule()}
-    setSync('Deine Schrift ist privat in deinem Claude-Konto gespeichert und auf allen deinen Geräten verfügbar.');
+    setSync('Deine Schrift ist privat in deinem Claude-Konto gespeichert und auf allen deinen Geräten verfügbar.'+(Object.values(GS).some(g=>Object.values(g).some(e=>e&&e.w&&e.v.some(v=>v.m)))?' Echte Wörter aus Notizen bleiben auf dem Gerät, auf dem du die Schrift geladen hast.':''));
   }catch(e){setSync('Deine Schrift wird auf diesem Gerät gespeichert.')}
 }
 
@@ -1320,6 +1325,7 @@ function saveVar(){
   if(!cur.length){toast('Schreib zuerst etwas auf die Fläche.');return}
   const e=G()[sel]||(G()[sel]={t:0,v:[]});
   if(isWord(sel))e.w=1;
+  if(e.v.length>=MAXV){const i=e.v.findLastIndex?e.v.findLastIndex(v=>v.m):-1;if(i>=0)e.v.splice(i,1)}
   if(e.v.length>=MAXV){toast(`Höchstens ${MAXV} Varianten. Lösch erst eine.`);return}
   let mn=1e9,mx=-1e9;
   for(const st of cur)for(let i=0;i<st.length;i+=3){mn=Math.min(mn,st[i]);mx=Math.max(mx,st[i])}
@@ -1340,7 +1346,7 @@ $('#prev').onclick=()=>go(-1);$('#next').onclick=()=>go(1);
 $('#backpv').onclick=()=>{wordMode=false;tab('text')};
 function go(d){const i=ORDER.indexOf(sel);select(i<0?ORDER[0]:ORDER[(i+d+ORDER.length)%ORDER.length])}
 function renderHead(){
-  const n=vars(sel).length,t=target(sel);$('#bigc').textContent=sel;
+  const n=vars(sel).filter(v=>!v.m||clen(sel)===1).length||vars(sel).length,t=target(sel);$('#bigc').textContent=sel;
   const what=clen(sel)===1?'Zeichen':isLig(sel)?'Buchstabenpaar':'Wort';
   $('#vinfo').textContent=n>=MAXV?MAXV+' Varianten gespeichert':n>=t?`${n} ${n===1?'Variante':'Varianten'}, du kannst noch mehr hinzufügen`:`Variante ${n+1} von ${t}`;
   $('#vsub').textContent=n?'Die blasse Form zeigt deine letzte Variante als Orientierung.':`Schreib das ${what} so, wie du es normal schreibst${clen(sel)>1?', in einem Zug':''}.`;
@@ -1352,7 +1358,7 @@ function drawFixed(cv,v,c){
   x.strokeStyle='#1f3a93';for(const st of v.s)strokePath(x,st,a=>ox+a*em,b=>by-b*em,()=>1.5);
 }
 function oddOnes(c){
-  const vs=vars(c).map(v=>clean(v,c)),out=new Set();if(vs.length<3)return out;
+  const vs=vars(c).map(v=>clean(v,c)),out=new Set();if(vs.length<3||vs.some(v=>v.m))return out;
   const B=vs.map(bounds),mt=med(B.map(b=>b.t)),mb=med(B.map(b=>b.b)),mw=med(vs.map(v=>v.w));
   const th=Math.max(.09,.25*(mt-mb));vs.forEach((v,i)=>{if(Math.abs(B[i].t-mt)>th||Math.abs(B[i].b-mb)>Math.min(th,.13)||Math.abs(v.w-mw)>Math.max(.09,mw*.5))out.add(i)});return out;
 }
@@ -1389,7 +1395,7 @@ function vedDraw(){if(!VED)return;const v=G()[VED.c]&&G()[VED.c].v[VED.i];if(!v)
   const gl=(y,dash,c)=>{x.setLineDash(dash);x.strokeStyle=c;x.lineWidth=1;x.beginPath();x.moveTo(8,y0-y*u);x.lineTo(w-8,y0-y*u);x.stroke()};
   gl(st.C,[2,5],'#b9b8aa');gl(st.X,[9,7],'#c4c3b4');gl(0,[],'#8f9aa8');gl(-.3,[2,7],'#d3d2c4');x.setLineDash([]);
   x.strokeStyle=cssColor('--tinte')||'#2944b3';for(const s0 of v.s){x.lineWidth=2.4;x.beginPath();x.moveTo(x0+s0[0]*u,y0-s0[1]*u);for(let j=3;j<s0.length;j+=3)x.lineTo(x0+s0[j]*u,y0-s0[j+1]*u);if(s0.length===3)x.lineTo(x0+s0[0]*u+.5,y0-s0[1]*u);x.stroke()}}
-function vedSet(nv){nv.al=1;const{c,i}=VED,e=G()[c];VED.undo.push(e.v[i]);e.v[i]=nv;e.t=Date.now();persist(c);updateCell(c);drawFixed(VED.anchor,nv,c);VED.el.querySelector('[data-a=undo]').disabled=false;vedDraw()}
+function vedSet(nv,mk){nv.al=1;const{c,i}=VED,e=G()[c],o=e.v[i];for(const k of['m','x','y','o'])if(o[k])nv[k]=k==='m'&&mk?mk:o[k];VED.undo.push(e.v[i]);e.v[i]=nv;e.t=Date.now();persist(c);updateCell(c);drawFixed(VED.anchor,nv,c);VED.el.querySelector('[data-a=undo]').disabled=false;vedDraw()}
 function vedNorm(s){let mn=1e9,mx=-1e9;for(const st of s)for(let j=0;j<st.length;j+=3){mn=Math.min(mn,st[j]);mx=Math.max(mx,st[j])}return{w:r3(Math.max(mx-mn,.04)),s:s.map(st=>st.map((n,j)=>r3(j%3===0?n-mn:n)))}}
 function vedAct(a){if(!VED)return;const{c,i}=VED,e=G()[c],v=e&&e.v[i];if(!v)return;
   if(a==='done'){VED=null;popClose();renderVars();redrawPad();sp();return}
@@ -1401,7 +1407,7 @@ function vedAct(a){if(!VED)return;const{c,i}=VED,e=G()[c],v=e&&e.v[i];if(!v)retu
 function vedHit(ev){if(!VED||!VED.tf)return;const e=G()[VED.c],v=e&&e.v[VED.i];if(!v)return;const r=ev.currentTarget.getBoundingClientRect(),px=ev.clientX-r.left,py=ev.clientY-r.top,{x0,y0,u}=VED.tf;
   let best=-1,bd=14;v.s.forEach((st,k)=>{for(let j=0;j<st.length;j+=3){const d=Math.hypot(x0+st[j]*u-px,y0-st[j+1]*u-py);if(d<bd){bd=d;best=k}}});
   if(best<0)return;if(v.s.length<2){toast('Das ist der einzige Strich. Lösch lieber die ganze Variante mit ×.');return}
-  vedSet(vedNorm(v.s.filter((_,k)=>k!==best)))}
+  vedSet(vedNorm(v.s.filter((_,k)=>k!==best)),v.m&&v.m.filter((_,k)=>k!==best))}
 function select(c){
   if(VED){VED=null;popClose(false)}
   sel=c;cur=[];PW=padW(c);$('#padbox').style.aspectRatio=PW+'/'+PH;
@@ -1412,19 +1418,25 @@ function select(c){
 /* ---------- grid ---------- */
 function buildGrid(){
   const g=$('#grid');g.textContent='';cellEl.clear();
-  const words=Object.keys(G()).filter(k=>G()[k].w&&vars(k).length).sort();
+  const bare=k=>k.replace(/^[^\p{L}\p{N}]+/u,''),all=Object.keys(G()).filter(k=>G()[k].w&&vars(k).length).sort((a,b)=>/^\d/.test(bare(a))-/^\d/.test(bare(b))||bare(a).localeCompare(bare(b),'de')),words=all.filter(k=>vars(k).some(v=>!v.m)),real=all.filter(k=>vars(k).every(v=>v.m)&&!vars(k).some(v=>v.h));
   const secs=[...SETS.map(([n,c])=>[n,Array.from(c)]),['Buchstabenpaare und kurze Wörter (optional, wirkt flüssiger)',LIGS],['In einem Zug geschriebene Gruppen (aus deinen Notizen)',LIG2.filter(k=>vars(k).length)],['Von Hand geschriebene Wörter',words]];
-  for(const [name,list] of secs){
-    const h=document.createElement('h3');h.textContent=name;const w=document.createElement('div');w.className='cells';
-    for(const c of list){
-      const b=document.createElement('button');b.className='cell'+(clen(c)>1?' wide':'');b.setAttribute('aria-label',(clen(c)>1?'':'Zeichen ')+c);
+  const cell=c=>{const b=document.createElement('button');b.className='cell'+(clen(c)>1?' wide':'');b.setAttribute('aria-label',(clen(c)>1?'':'Zeichen ')+c);
       const sp=document.createElement('span');sp.textContent=c;const cv=document.createElement('canvas');const i=document.createElement('i');
       b.append(sp,cv,i);b.onclick=()=>{wordMode=false;select(c);if(innerWidth<=900)$('.write').scrollIntoView({behavior:'smooth'})};
-      w.append(b);cellEl.set(c,b);
-    }
+      cellEl.set(c,b);return b};
+  for(const [name,list] of secs){
+    const h=document.createElement('h3');h.textContent=name;const w=document.createElement('div');w.className='cells';
+    for(const c of list)w.append(cell(c));
     g.append(h);
     if(!list.length){const p=document.createElement('p');p.className='small';p.textContent='Noch keine. Tippe in der Vorschau auf ein Wort und wähle „Von Hand schreiben“.';g.append(p)}else g.append(w);
   }
+  /* Wörter aus echten Notizen: Suche und kleine Portionen */
+  if(real.length){const h=document.createElement('h3'),p=document.createElement('p'),q=document.createElement('input'),w=document.createElement('div'),mo=document.createElement('button');let n=24,L=real;
+    h.textContent=`Echte Wörter aus den Notizen (${real.length.toLocaleString('de')})`;p.className='small';p.textContent='Aus ihnen und ihren Teilen setzt die App deinen Text zusammen. Gefällt dir eins nicht, tipp es an und lösch die Variante.';
+    q.type='search';q.className='wfind';q.placeholder='Wort suchen';q.setAttribute('aria-label','Echte Wörter durchsuchen');q.autocomplete='off';q.autocapitalize='off';q.spellcheck=false;w.className='cells';mo.className='b wmore';
+    const show=()=>{for(const b of w.children)cellEl.delete(b.dataset.c);w.textContent='';for(const c of L.slice(0,n)){const b=cell(c);b.dataset.c=c;b.classList.add('real');w.append(b)}mo.hidden=L.length<=n;mo.textContent=`Mehr zeigen (${(L.length-n).toLocaleString('de')})`;requestAnimationFrame(()=>{for(const b of w.children){updateCell(b.dataset.c);b.setAttribute('aria-current',b.dataset.c===sel?'true':'false')}})};
+    q.oninput=()=>{const t=q.value.trim().toLowerCase();n=24;L=t?real.filter(c=>c.toLowerCase().includes(t)).sort((a,b)=>bare(b).toLowerCase().startsWith(t)-bare(a).toLowerCase().startsWith(t)||bare(a).localeCompare(bare(b),'de')):real;show()};
+    mo.onclick=()=>{n+=48;show()};g.append(h,p,q,w,mo);show()}
   requestAnimationFrame(()=>{cellEl.forEach((b,k)=>{updateCell(k);b.setAttribute('aria-current',k===sel?'true':'false')})});
 }
 const gridRO=new ResizeObserver(()=>{if(!$('#learn').hidden)cellEl.forEach((b,k)=>updateCell(k))});gridRO.observe($('#grid'));
@@ -1569,7 +1581,8 @@ const PFC=new WeakMap();
 function pfeat(v){if(PFC.has(v))return PFC.get(v);let o={t:0,l:0};try{const S2=v.s.filter(st=>st.length>=12);if(S2.length&&v.w>.08){const a=S2[0],z=S2[S2.length-1],n=z.length;
   const ex=z[n-3],ey=z[n-2],px=z[Math.max(0,n-15)],py=z[Math.max(1,n-14)];if(ex>v.w*.78&&ey<.2&&ex-px>.03&&ey-py>-.03)o.t=1;
   const sx=a[0],sy=a[1],qx=a[Math.min(a.length-3,12)],qy=a[Math.min(a.length-2,13)];if(sx<v.w*.22&&sy<.12&&qx-sx>.02&&qy-sy>.04)o.l=1}}catch(e){}PFC.set(v,o);return o}
-function pick(c,rng,prev,pos){
+function pick(c,rng,prev,pos,raw){
+  if(!raw&&S.own!=='aus'&&clen(c)===1){const R=recs(),C=R.n>=30&&R.m.get(c);if(C&&C.length){const b=recPick(C,[c],0,1,rng,null),v=b&&piece(b.c);if(v)return{v,i:-1,c,src:b.c.v}}}
   let list=vars(c);
   if(!list.length&&clen(c)===1){
     const um={'ä':'a','ö':'o','ü':'u','Ä':'A','Ö':'O','Ü':'U'}[c];
@@ -1633,11 +1646,98 @@ function breaks(chars){
 }
 const ligLens=()=>[3,2].filter(L=>[...LIGSET].some(k=>clen(k)===L&&vars(k).length));
 const wflags=chars=>{const f=k=>{const c=chars.find(c=>c[k]);return c?c[k]:0};return{u:f('u'),st:f('st'),ci:f('ci'),col:f('col')||null}};
+/* ---------- Schreiben mit echten Stücken ----------
+   Varianten mit m stammen aus echten Notizen: ein Wort samt der Angabe, welches Strichstück zu welchem Buchstaben gehört
+   (m je Strich: [Buchstabe] oder [Buchstabe,Punkt,Buchstabe,Punkt,…]; x: Buchstaben, die sich nicht zum Herauslösen eignen;
+   y, o: kaum oder etwas undeutliche Buchstaben; h: nicht in der Wortliste zeigen).
+   Aus jeder Aufnahme lässt sich so jedes Teilstück holen. Ein Wort wird aus möglichst wenigen, möglichst langen echten Stücken gelegt,
+   mit den Abständen, die diese Hand zwischen genau diesen Buchstaben lässt (prof.sp). Form und Höhe bleiben, wie sie geschrieben wurden. */
+/* CLR: wie sehr deutliche Buchstaben bevorzugt werden. 1 im Text, mehr bei langsamem Schreiben und in Überschriften, weniger unter Zeitdruck */
+let CLR=0;
+const recC=new WeakMap(),pcC=new WeakMap(),RECL=18,SP0={m:.12,s:.05,r:{},l:{}};
+function recs(){const g=G();let r=recC.get(g);if(r&&r.gen===gen)return r;const m=new Map();let n=0;const add=(t,c)=>{const l=m.get(t);if(l)l.push(c);else m.set(t,[c])};
+  for(const k in g){const e=g[k];if(!e||!e.v)continue;const a=Array.from(k),L=a.length;
+    for(const v of e.v){
+      /* einzeln in der App geschriebene Zeichen: stehen als ganzes „Wort“ zur Wahl, raw = noch auf Größe zu bringen */
+      if(!v.m){if(L===1)add(k,{v,i:0,j:1,L,a,raw:1});continue}
+      n++;const bad=v.x;for(let i=0;i<L;i++){let t='';for(let j=i+1;j<=L&&j-i<=RECL;j++){if(bad&&bad.includes(j-1))break;t+=a[j-1];add(t,{v,i,j,L,a})}}}}
+  r={gen,n,m};recC.set(g,r);return r}
+/* hängen die Buchstaben i und i+1 dieser Aufnahme an einem Strich? */
+const tied=(v,i)=>v.m.some(m=>{for(let t=2;t<m.length;t+=2)if((m[t-2]===i&&m[t]===i+1)||(m[t-2]===i+1&&m[t]===i))return true;return false});
+/* Teilstück i…j-1 einer Aufnahme als eigene Probe (Buchstaben neu gezählt) */
+function piece(c){if(c.raw)return null;const{v,i,j}=c;let M=pcC.get(v);if(!M)pcC.set(v,M=new Map());const key=i*64+j;let r=M.get(key);if(r)return r;const s=[],m=[];
+  v.s.forEach((st,q)=>{const mm=v.m[q]||[0],e=st.length/3-1;let a=0,cur=null;const flush=()=>{if(cur){s.push(st.slice(cur.a*3,(cur.b+1)*3));m.push(cur.m);cur=null}};
+    for(let t=0;t<mm.length;t+=2){const b=t+1<mm.length?mm[t+1]:e;if(mm[t]>=i&&mm[t]<j){if(cur)cur.m.push(cur.b-cur.a,mm[t]-i),cur.b=b;else cur={a,b,m:[mm[t]-i]}}else flush();a=b}flush()});
+  let x0=1e9,x1=-1e9;for(const st of s)for(let t=0;t<st.length;t+=3){if(st[t]<x0)x0=st[t];if(st[t]>x1)x1=st[t]}
+  if(!s.length)r=null;else r={w:Math.max(.02,x1-x0),s:Math.abs(x0)<1e-9?s:s.map(st=>st.map((n,t)=>t%3===0?n-x0:n)),m};M.set(key,r);return r}
+/* Größe und Fußhöhe eines Stücks gegenüber dem, was bei dieser Hand üblich ist (prof.r): nur Ausreißer werden sanft zurückgeholt */
+const evC=new WeakMap(),HANG=/[gjpqyßfQJ,;()"'„“”*^²³°\-–_=+·<>\/]/;
+function even(v,u){let r=evC.get(v);if(r)return r;const R=(eig()||{}).r||{},lo=[],hi=[],ex=(x,t)=>x>t?x-t:x<-t?x+t:0;
+  v.s.forEach((st,q)=>{const mm=v.m[q]||[0];let p=0;for(let t=0;t<mm.length;t+=2){const b=t+1<mm.length?mm[t+1]:st.length/3-1,i=mm[t];for(let k=p;k<=b;k++){const y=st[3*k+1];if(!(lo[i]<=y))lo[i]=y;if(!(hi[i]>=y))hi[i]=y}p=b}});
+  let h=0,w=0,f=0,n=0;Array.from(u).forEach((c,i)=>{if(lo[i]===undefined||HANG.test(c))return;if(isLet(c)||/\d/.test(c)){f+=lo[i]/.37;n++;if(R[c]&&!/[iäöüÄÖÜé]/.test(c)){const g=R[c]>1.3?2:1;h+=g*Math.log(Math.max(.3,Math.min(3,(hi[i]-lo[i])/.37/R[c])));w+=g}}});
+  r={k:w?Math.exp(-.8*ex(h/w+.055,.12)):1,y:n?.75*.37*ex(f/n-.055,.11):0};evC.set(v,r);return r}
+/* dickerer Stift als in den Notizen: Buchstaben innerhalb des Stücks auseinanderrücken */
+function spread(v,d){if(!(d>.002))return v;let mx=0;const s=v.s.map((st,q)=>{const mm=v.m[q]||[0],o=st.slice();let a=0;for(let t=0;t<mm.length;t+=2){const b=t+1<mm.length?mm[t+1]:st.length/3-1;for(let k=t?a+1:a;k<=b;k++)o[3*k]+=mm[t]*d;mx=Math.max(mx,mm[t]);a=b}return o});return{w:v.w+mx*d,s,m:v.m}}
+const isLet=c=>!!c&&/\p{L}/u.test(c);
+/* bestes Stück für a[i…j-1]: gleiche Stellung im Wort, gleiche Nachbarn, kein Schnitt durch einen Strich, lange nicht benutzt */
+function recPick(C,a,i,j,rng,mem){const n=a.length,N=C.length,k=Math.min(N,j-i>1?24:16);let q=Math.floor(rng()*N);const st=N>k?1+Math.floor(rng()*(N/k)):1;let B=null;
+  const s0=i===0||!isLet(a[i-1]),e0=j===n||!isLet(a[j]),T=S.tempo??.35,cl=CLR||(T<.35?1+(.35-T)*5:Math.max(.3,1-(T-.35)*1.5));
+  for(let t=0;t<k;t++,q=(q+st)%N){const c=C[q];let z=rng()*.3;
+    if(c.s===undefined){c.s=c.i===0||!isLet(c.a[c.i-1]);c.e=c.j===c.L||!isLet(c.a[c.j]);
+      /* Schnitt durch einen durchgehenden Strich; flüchtig geschriebene Buchstaben versteht man nur im ganzen Wort (y: kaum, o: etwas undeutlich) */
+      c.c=c.raw?.1:(!c.s&&tied(c.v,c.i-1)?.4:0)+(!c.e&&tied(c.v,c.j-1)?.4:0);const cnt=l=>l?l.reduce((n,b)=>n+(b>=c.i&&b<c.j?1:0),0):0;c.y=.45*cnt(c.v.y)+.28*cnt(c.v.o)}
+    z+=c.c+c.y*(c.j-c.i===c.L&&j-i===n?.35*Math.max(1,cl):1)*cl;
+    if(s0!==c.s)z+=.12;else if(!s0&&a[i-1]===c.a[c.i-1])z-=.12;
+    if(e0!==c.e)z+=.12;else if(!e0&&a[j]===c.a[c.j])z-=.12;
+    const u=mem&&mem.u.get(c.v);if(u)z+=1.2*u.c*Math.exp((u.t-mem.t)/(j-i>1?40:12));
+    if(!B||z<B.z)B={z,c}}
+  return B}
+/* Wort in echte Stücke zerlegen (dynamische Programmierung von hinten) */
+function tile(a,rng,R,mem,own){const n=a.length,best=new Array(n+1);best[n]={z:0};
+  for(let i=n-1;i>=0;i--){let B=null,t='';
+    for(let j=i+1;j<=n&&j-i<=RECL;j++){t+=a[j-1];const C=R.m.get(t);if(!C){if(j===i+1&&!B)B={z:1.6+best[j].z,j,c:null};break}
+      const r=recPick(C,a,i,j,rng,mem),z=1+r.z+best[j].z;if(!B||z<B.z)B={z,j,c:r.c}}
+    if(own&&own.i===i){const z=.4+best[own.j].z;if(z<B.z)B={z,j:own.j,own:1}}
+    best[i]=B}
+  const o=[];for(let i=0;i<n;i=best[i].j){const b=best[i];o.push({u:a.slice(i,b.j).join(''),c:b.c,own:b.own});if(b.c&&mem){const u=mem.u.get(b.c.v);mem.u.set(b.c.v,{t:mem.t,c:u?Math.min(2,1+u.c*Math.exp((u.t-mem.t)/40)):1})}}
+  o.z=best[0].z;return o}
+/* waagerechter Versatz, bei dem sich zwei Stücke gerade berühren würden (Mittellinien) */
+function touch(pv,psc,cv,csc,psl,csl){const a=prof(pv),b=prof(cv),yc=i=>(i+.5)*.1-.45;let d=-1e9;
+  for(let i=0;i<15;i++){if(a.R[i]===null)continue;for(let j=Math.max(0,i-1);j<=Math.min(14,i+1);j++){if(b.L[j]===null)continue;d=Math.max(d,a.R[i]*psc+psl*yc(i)-b.L[j]*csc-csl*yc(j))}}
+  return d<-1e8?pv.w*psc:d}
+function buildRec(chars,seed,em,fat,R){
+  const T=S.tempo??.35,fT=.4+1.7*T,hx=Math.max(0,T-.35),rng=mulberry(seed),N=()=>(rng()+rng()+rng()-1.5)*2,mm=S.messy*2*(1+fat)*fT,q=S.vary/.6*fT,items=[],miss=[];em*=1+.07*fat;
+  const txt=chars.map(c=>c.c).join(''),bold=chars.some(c=>c.b),hl=chars.some(c=>c.hl),pf=eig(),sp=pf&&pf.sp||SP0,pwb=bold?1+(BOLDK-1)*.68:1,ex=Math.max(0,penEm(em,pwb)-(sp.pn||.13)),dg=S.gap-(sp.g??.115);
+  /* das Wort als Ganzes: Höhe über der Linie, Größe, Steigung, Schräglage (Streuung wie gemessen) */
+  const wdy=capS(N()*(sp.dy??.032)*mm,.1)*em,wsc=1+capS(N()*(sp.sz??.04)*mm,.1),wt0=capS(N()*mm,2.4),wsl=capS(N()*.025*q,.07)+.07*fat+S.slant+.2*hx,wpw=1+capS(N()*.042*q,.11);
+  const a=Array.from(txt).flatMap(c=>R.m.has(c)?[c]:expand(c)),mem=VMEM&&(VMEM.get('#')||(VMEM.set('#',{t:0,u:new Map()}),VMEM.get('#')));if(mem)mem.t++;
+  /* selbst in der App geschriebene Wörter gehen vor */
+  const mt=txt.match(/^([^\p{L}\p{N}]*)([\p{L}\p{N}](?:[\p{L}\p{N}-]*[\p{L}\p{N}])?)([^\p{L}\p{N}]*)$/u),hand=mt&&G()[mt[2]]&&G()[mt[2]].w?vars(mt[2]).filter(v=>!v.m):[];let own=null;
+  if(hand.length&&a.length===Array.from(txt).length){const i=clen(mt[1]);own={i,j:i+clen(mt[2]),v:hand[Math.floor(rng()*hand.length)]}}
+  let prev=null;const ps=tile(a,rng,R,mem,own),wtl=wt0*(ps.length>1?.024:.007);
+  for(const p of ps){const u=p.u,nl=clen(u);let v=null,rec=false,g=null;
+    if(p.own){v=norm(clean(own.v,u),u);g={v,src:own.v}}
+    else if(p.c&&(v=piece(p.c))){rec=true;g={v,src:p.c.v}}
+    else if(p.c&&p.c.raw){v=norm(clean(p.c.v,u),u);if(pf)v=dotify(v,u,pf,rng);g={v,src:p.c.v}}
+    else{g=pick(u,rng,prev,0,1);if(!g){miss.push(u);const l=items[items.length-1];if(l)l.gapAfter=1;prev=null;continue}v=g.v}
+    if(ex&&rec)v=spread(v,ex*(bold?1.3:.9));
+    const hr=ex&&loopN(u)?holes(v)[loopN(u)-1]||0:0,fx=ex?Math.min(.3,Math.max((bold?3:1.6)*ex,hr>.025?(penEm(em,pwb)*.5+.025)/hr-1:0)):0,l=items[items.length-1],k=rec?1:2.2;
+    const E=rec?even(v,u):{k:1,y:0},s=wsc*E.k*(1-.06*hx)*(1+capS(N()*.012*k*mm,.05)),r=wtl+capS(N()*.006*k*mm,.03),sl=wsl+capS(N()*.012*k*q,.05);
+    const wp={rec,dd:0,dy2:0,sx:capS(N()*.018*k*q,.08)+(S.wide-1)+.12*hx+fx,sy:capS(N()*.014*k*q,.06),sl,A:rec?0:.01*q*rng(),f:1+rng()*2,ph:rng()*6.283,pw:wpw*(1+(rng()-.5)*.09*q)*pwb,el:S.shapev>0?elast(rng,S.shapev*(rec?.32:.7)):null,tl:g.src&&g.src.a,ms:g.src&&g.src.ms,ex,fy:Math.min(.2,1.4*ex),um:/[ÄÖÜ]/.test(u)?1:0,cp:nl===1&&/[\p{Lu}\p{N}]/u.test(u)?1:0};
+    let x=0;
+    if(l){const c0=Array.from(l.ch).pop(),c1=Array.from(u)[0],ls=l.s*(1+l.wp.sx),cs=s*(1+wp.sx);
+      const t=sp.m+(sp.r[c0]||0)+(sp.l[c1]||0),d=t+dg+ex*.9+capS(N()*sp.s*Math.min(1.3,.4+.6*mm),.14);
+      if(l.gapAfter)x=l.gx/em+l.v.w*ls+.45;
+      else if(PUN.has(c1))x=l.gx/em+l.v.w*ls+Math.max(S.thick*.7/em,(sp.p&&sp.p[c1]||.15)+dg*.5+ex*.6+capS(N()*.04*mm,.07));
+      else x=l.gx/em+Math.max(touch(l.v,ls,v,cs,l.s*l.wp.sl,s*sl)+Math.max(.05,d),ls*l.v.w*.35)}
+    items.push({ch:u,v,gx:x*em,s,r,dy:wdy+x*em*wtl+(E.y*s+capS(N()*.01*k*mm,.04))*em,wp,adv:(v.w*s*(1+wp.sx)+S.gap)*em});prev=g}
+  const l=items[items.length-1];return{items,width:l?l.gx+l.adv:0,miss,whole:false,hl,em,fl:wflags(chars),z:ps.z}}
 function buildWord(chars,seed,em,fat){
   if(chars.some(c=>c.m))return buildMath(chars,seed,em,fat);
+  {const R=S.own==='aus'?null:recs();if(R&&R.n>=30)return buildRec(chars,seed,em,fat,R)}
   const T=S.tempo??.35,fT=.4+1.7*T,hx=Math.max(0,T-.35),rng=mulberry(seed),m=S.messy*(1+fat)*fT,q=S.vary*fT,items=[],miss=[];let gx=0,prev=null;em*=1+.07*fat;
   /* Schwankung in Schichten: das Wort als Ganzes (Höhe, Schräglage, Größe, Neigung), darunter nur kleine, gedeckelte und mit dem Nachbarn verwandte Abweichungen je Buchstabe */
-  const wdy=capS((rng()-.5)*.3*m,.22)*em,wtl=capS((rng()-.5)*.03*m,.035),wsc=1+capS((rng()-.5)*.07*m,.06),wsl=capS((rng()-.5)*.1*q,.07),asw=1+capS((rng()-.5)*.3*q,.12),ar=[0,0,0,0],AR=(k,a)=>{ar[k]=.7*ar[k]+.714*(rng()-.5)*2;return ar[k]*a};
+  const wdy=capS((rng()-.5)*.3*m,.22)*em,wtl=capS((rng()-.5)*.08*m,.045),wsc=1+capS((rng()-.5)*.16*m,.09),wsl=capS((rng()-.5)*.1*q,.07),asw=1+capS((rng()-.5)*.3*q,.12),ar=[0,0,0,0],AR=(k,a)=>{ar[k]=.7*ar[k]+.714*(rng()-.5)*2;return ar[k]*a};
   const txt=chars.map(c=>c.c).join(''),bold=chars.some(c=>c.b),hl=chars.some(c=>c.hl);
   let units=[],whole=false;
   const mt=txt.match(/^([^\p{L}\p{N}]*)([\p{L}\p{N}](?:[\p{L}\p{N}-]*[\p{L}\p{N}])?)([^\p{L}\p{N}]*)$/u);
@@ -1650,13 +1750,13 @@ function buildWord(chars,seed,em,fat){
     const ps=units.length>2&&clen(u)===1&&/\p{Ll}/u.test(u)?(ui===0?'s':ui===units.length-1||!/\p{L}/u.test(units[ui+1]||'')?'e':0):0;
     const g=pick(u,rng,prev,ps);
     if(!g){miss.push(u);gx+=.45*em;if(items.length)items[items.length-1].gapAfter=1;continue}
-    const s=(1-.06*hx+.05*Math.max(0,.35-T)/.35)*(1-.14*hx*items.length/Math.max(1,units.length-1))*wsc*(1+capS(AR(0,.06*m),.06)),r=wtl+capS(AR(1,.035*m),.04),dy=wdy+gx*wtl+capS(AR(2,.045*m),.06)*em;
-    const pwb=bold?BOLDK:1,ex=fatEm(em,pwb),nl=clen(u),hr=ex&&loopN(u)?holes(g.v)[loopN(u)-1]||0:0,fx=Math.min(.36,Math.max(3.1*ex,nl>1?ex*(nl-1)/Math.max(.08,g.v.w):0,hr>.025?(penEm(em,pwb)*.5+.025)/hr-1:0)),wp={dd:(.01+.11*T)*rng(),dy2:(rng()-.5)*.05*fT,sx:capS((rng()-.5)*.16*q,.12)+(S.wide-1)+.12*hx+fx,fy:Math.min(.2,1.4*ex),ex,sy:capS((rng()-.5)*.14*q,.1),sl:wsl+capS(AR(3,.08*q),.08)+.07*fat+S.slant+.2*hx,A:.018*q*rng()*(1+2.5*hx),f:1+rng()*2,ph:rng()*6.283,pw:(1+(rng()-.5)*.3*q)*(bold?BOLDK:1),el:S.shapev>0?elast(rng,S.shapev*(.7+.6*T)):null,tl:g.src&&g.src.a,ms:g.src&&g.src.ms,ka:pf?asw*Math.exp(capS((rng()+rng()-1)*.38*(q+.4),.3)):1,um:pf&&'ÄÖÜ'.includes(u)?1:0,cp:nl===1&&/[\p{Lu}\p{N}]/u.test(u)?1:0};
+    const s=(1-.06*hx+.05*Math.max(0,.35-T)/.35)*(1-.14*hx*items.length/Math.max(1,units.length-1))*wsc*(1+capS(AR(0,.06*m),.06)),r=wtl+capS(AR(1,.035*m),.04),dy=wdy+gx*wtl+capS(AR(2,.1*m),.1)*em;
+    const pwb=bold?BOLDK:1,ex=fatEm(em,pwb),nl=clen(u),hr=ex&&loopN(u)?holes(g.v)[loopN(u)-1]||0:0,fx=Math.min(.36,Math.max(1.5*ex,nl>1?ex*(nl-1)/Math.max(.08,g.v.w):0,hr>.025?(penEm(em,pwb)*.5+.025)/hr-1:0)),wp={dd:(.01+.11*T)*rng(),dy2:(rng()-.5)*.05*fT,sx:capS((rng()-.5)*.16*q,.12)+(S.wide-1)+.12*hx+fx,fy:Math.min(.2,1.4*ex),ex,sy:capS((rng()-.5)*.14*q,.1),sl:wsl+capS(AR(3,.08*q),.08)+.07*fat+S.slant+.2*hx,A:.018*q*rng()*(1+2.5*hx),f:1+rng()*2,ph:rng()*6.283,pw:(1+(rng()-.5)*.3*q)*(bold?BOLDK:1),el:S.shapev>0?elast(rng,S.shapev*(.7+.6*T)):null,tl:g.src&&g.src.a,ms:g.src&&g.src.ms,ka:pf?asw*Math.exp(capS((rng()+rng()-1)*.38*(q+.4),.3)):1,um:pf&&'ÄÖÜ'.includes(u)?1:0,cp:nl===1&&/[\p{Lu}\p{N}]/u.test(u)?1:0};
     /* die zufällige Verformung darf das Loch nicht schließen */
     if(wp.el&&nl===1&&loopN(u)){const n=loopN(u)-1,h=holes(g.v)[n]||0;if(h>.025&&(holes({s:g.v.s.map((t,k)=>shapeVar(t,wp.el,k))})[n]||0)<h*.85){wp.el.E*=.3;wp.el.T=0}}
     if(PUN.has(u)&&items.length){const l=items[items.length-1];gx-=l.adv-(l.v.w*l.s*(1+l.wp.sx))*em-Math.max(S.gap*.35*em,S.thick*.9+.02*em+ex*.6*em)}
     else if(items.length&&!items[items.length-1].gapAfter){const l=items[items.length-1];gx-=kern(l.v,l.s*(1+l.wp.sx),g.v,s*(1+wp.sx),l.s*l.wp.sl,s*wp.sl)*em;gx+=apart(l.v,l.s*(1+l.wp.sx),g.v,s*(1+wp.sx),l.s*l.wp.sl,s*wp.sl,(gx-l.gx)/em,penEm(em,pwb))*em}
-    items.push({ch:u,v:g.v,gx,s,r,dy,wp,adv:(g.v.w*s*(1+wp.sx)+S.gap+ex*.9+(S.conn!=='aus'?.025+.045*(S.connp??.6):0)+.02*fat+(rng()-.5)*.1*m)*em});gx+=items[items.length-1].adv;prev=g;
+    items.push({ch:u,v:g.v,gx,s,r,dy,wp,adv:(g.v.w*s*(1+wp.sx)+S.gap+ex*.7+(S.conn!=='aus'?.025+.045*(S.connp??.6):0)+.02*fat+(rng()-.5)*.19*m)*em});gx+=items[items.length-1].adv;prev=g;
   }
   return{items,width:gx,miss,whole,hl,em,fl:wflags(chars)};
 }
@@ -1760,34 +1860,34 @@ function inkGlyph(out,v,X,B,em,s,r,wp){
   let uq=1;const uX=stats().X;if(LIM&&!wp.um){let T=0;for(const q of v.s)for(let i=1;i<q.length;i+=3)T=Math.max(T,q[i]);const ka=wp.ka||1,fy=(wp.fy||0)*uX;T=(T>uX?uX+(T-uX)*ka:T)+fy;const mx=.88*LIM.a/(em*s*(1+sy));
     if(T>mx&&T>uX*1.3){if(wp.cp)uk=Math.max(.7,mx/T);else uq=Math.max(.5,(mx-uX-fy)/(T-uX-fy))}}
   for(const st0 of v.s){
-    const si0=v.s.indexOf(st0),c0=calmStroke(st0,S.calm??.6);let st=wp.el?calmStroke(shapeVar(c0,wp.el,si0),S.calm??.6,1):c0;let sL=0;for(let i=3;i<c0.length;i+=3)sL+=Math.hypot(c0[i]-c0[i-3],c0[i+1]-c0[i-2]);const aw=Math.min(1,sL/.6)*(1-.85*(S.calm??.6));
+    const si0=v.s.indexOf(st0),c0=wp.rec?(S.calm??.6)>.65?calmStroke(st0,(S.calm-.6)*2.2):st0:calmStroke(st0,S.calm??.6);let st=wp.el?wp.rec?shapeVar(c0,wp.el,si0):calmStroke(shapeVar(c0,wp.el,si0),S.calm??.6,1):c0;let sL=0;for(let i=3;i<c0.length;i+=3)sL+=Math.hypot(c0[i]-c0[i-3],c0[i+1]-c0[i-2]);const aw=Math.min(1,sL/.6)*(1-.85*(S.calm??.6));
     let dX=0,dY=0;if(wp.dd&&v.s.length>1&&st.length<=60){let a=1e9,b=-1e9,c=1e9,d=-1e9;for(let i=0;i<st.length;i+=3){a=Math.min(a,st[i]);b=Math.max(b,st[i]);c=Math.min(c,st[i+1]);d=Math.max(d,st[i+1])}if(b-a<.09&&d-c<.09&&c>.42){dX=wp.dd;dY=wp.dy2+(wp.ex||0)*.7;
       /* i-Punkt im Tempo: wird zum kurzen Häkchen nach rechts oben */
       if(b-a<.035&&d-c<.035&&mulberry(hash(wp.ph*1e4|0,si0,5))()<((S.tempo??.35)-.2)*.8){const mx=(a+b)/2,my=(c+d)/2,p=st[2]||.5;st=[mx-.014,my-.007,p,mx+.006,my+.002,p,mx+.024,my+.012,p*.8]}}}
     const P=[],n=st.length/3,ph1=wp.ph+st.length,ph2=wp.ph*1.7+st.length*.3,jx=wp.A*1.4*Math.sin(wp.ph*3.1+si0*1.7),jy=wp.A*1.4*Math.cos(wp.ph*2.3+si0*2.9);
-    const KA=wp.ka&&wp.ka!==1?stats().X:0,FX=wp.fy?stats().X:0;
+    const KA=wp.ka&&wp.ka!==1?stats().X:0,FX=wp.fy?stats().X:0,p0=wp.rec?-.35:0,p1=wp.rec?1.2:1;
     for(let i=0;i<st.length;i+=3){const y0=KA&&st[i+1]>KA?KA+(st[i+1]-KA)*wp.ka:st[i+1],y1=uq<1&&y0>uX?uX+(y0-uX)*uq:y0,yv=FX?y1+wp.fy*(y1>0?Math.min(y1,FX):y1*.6):y1,t=i/3/Math.max(1,n-1),nx=wp.A*aw*Math.sin(6.283*wp.f*Math.min(1,sL/.4+.25)*t+ph1),ny=wp.A*aw*Math.sin(6.283*wp.f*Math.min(1,sL/.4+.25)*t+ph2);
       const gx=(st[i]-cx)*(1+sx)+wp.sl*yv+nx+jx+dX,gy=yv*(1+sy)*uk+ny+jy+dY;
       let gyc=gy;if(LIM){const u=em*s,a=LIM.a/u,d=LIM.d/u;gyc=gy>=0?softClip(gy,a):-softClip(-gy,d)}
-      const lx=gx*em*s,ly=-gyc*em*s;P.push(X+cx*(1+sx)*em*s+lx*co-ly*si,B+lx*si+ly*co,S.thick*s*wp.pw*penW(Math.max(0,Math.min(1,st[i+2]+dP))))}
+      const lx=gx*em*s,ly=-gyc*em*s;P.push(X+cx*(1+sx)*em*s+lx*co-ly*si,B+lx*si+ly*co,S.thick*s*wp.pw*penW(Math.max(p0,Math.min(p1,st[i+2]+dP))))}
     if(P.length===3)P.push(P[0]+.15,P[1],P[2]);
     {let a=1e9,b=-1e9,c=1e9,d=-1e9;for(let i=0;i<P.length;i+=3){a=Math.min(a,P[i]);b=Math.max(b,P[i]);c=Math.min(c,P[i+1]);d=Math.max(d,P[i+1])}
-      if(Math.max(b-a,d-c)<.06*em*s)for(let i=2;i<P.length;i+=3)P[i]*=1.3}
+      if(!wp.rec&&Math.max(b-a,d-c)<.06*em*s)for(let i=2;i<P.length;i+=3)P[i]*=1.3}
     if(wp.tl)P.tl=wp.tl;if(wp.ms&&Lv>0)P.du=wp.ms*sL/Lv;
     /* ein Tupfer (Punkt) braucht mehr Tinte als ein Strich, sonst sieht man ihn kaum */
     if(sL<.05){const kd=Math.max(1,Math.min(1.75,1.55/Math.max(.3,S.thick)));for(let i=2;i<P.length;i+=3)P[i]*=kd;const q=P.length-3;if(q>0&&Math.hypot(P[q]-P[0],P[q+1]-P[1])<.02*em){P[q]=P[0]+.03*em;P[q+1]=P[1]+.012*em}else if(q===0)P.push(P[0]+.03*em,P[1]+.012*em,P[2])}
     if(LIM&&LIM.cur)for(let i=0;i<P.length;i+=3){const q=Math.floor(P[i]/3);if(!(LIM.cur[q]>=P[i+1]))LIM.cur[q]=P[i+1]}
-    inkLife(P,em*s,hash(wp.ph*1e4|0,si0));
+    inkLife(P,em*s,hash(wp.ph*1e4|0,si0),wp.rec);
     addStroke(out,P);
   }
 }
 /* Lebendige Tinte: Strichenden des Füllers laufen leicht aus und sind dunkler; in engen Kurven ist die Hand langsamer (2/3-Potenzgesetz), dort sammelt sich Tinte.
    Kuli: der erste Millimeter ist heller, an scharfen Wenden ein Hauch dunkler. Bleistift: leichter Druck = heller. */
-function inkLife(P,E,sd){const n=P.length/3;if(n<3)return;const pen=S.pen,on=S.shade!=='aus';if(pen==='gleich'||pen==='gel'){return}
+function inkLife(P,E,sd,rec){const n=P.length/3;if(n<3)return;const pen=S.pen,on=S.shade!=='aus';if(pen==='gleich'||pen==='gel'){return}
   const cum=[0];for(let j=1;j<n;j++)cum.push(cum[j-1]+Math.hypot(P[3*j]-P[3*j-3],P[3*j+1]-P[3*j-2]));const L=cum[n-1];if(L<.12*E)return;
   const pf=eig(),rp=pf&&pf.ramp;let wa=1e9,wb=0;for(let j=0;j<n;j++){wa=Math.min(wa,P[3*j+2]);wb=Math.max(wb,P[3*j+2])}
   /* gemessener Tintenverlauf: der Füller setzt dünn an, wird satt und hört abrupt auf. Nur wenn die Variante keinen eigenen Druckverlauf hat */
-  if(pen==='druck'&&rp&&wb<wa*1.3&&L>.22*E){const[a0,la,a1,lb]=rp;for(let j=0;j<n;j++){const u=cum[j]/L,e=1-u;let f=1;if(u<la)f=a0+(1-a0)*Math.sin(u/la*1.5708);if(e<lb)f=Math.min(f,a1+(1-a1)*e/lb);P[3*j+2]*=f}}
+  if(rec);else if(pen==='druck'&&rp&&wb<wa*1.3&&L>.22*E){const[a0,la,a1,lb]=rp;for(let j=0;j<n;j++){const u=cum[j]/L,e=1-u;let f=1;if(u<la)f=a0+(1-a0)*Math.sin(u/la*1.5708);if(e<lb)f=Math.min(f,a1+(1-a1)*e/lb);P[3*j+2]*=f}}
   else if(pen==='druck'){const tl=.05*E;for(let j=0;j<n;j++){const d=Math.min(cum[j],L-cum[j]);if(d<tl)P[3*j+2]*=.72+.28*d/tl}}
   if(!on)return;const sh=new Int8Array(n),r=mulberry(sd),tone=(r()-.5)*.5,h=.04*E;
   const turn=j=>{let a=j,b=j;while(a>0&&cum[j]-cum[a]<h)a--;while(b<n-1&&cum[b]-cum[j]<h)b++;if(a===j||b===j)return 0;
@@ -1812,9 +1912,11 @@ function layout(opt={}){
   const OCC={},sKey=c=>{c=c||'·';OCC[c]=(OCC[c]||0)+1;return c+'|'+OCC[c]},sSeed=q=>hash(S.seed,strH(q),reroll[q]||0);let wsd=0,curSK='';VMEM=new Map();
   const fatOf=()=>S.fatigue*Math.min(1,k/g.LAST);
   const bl=kk=>g.L0+g.LS*kk-S.lift*g.LS/17.5;
-  const EP=eig(),nrm=r=>(r()+r()+r()-1.5)*2;let lgz=0;
+  const EP=eig(),nrm=r=>(r()+r()+r()-1.5)*2,RC=EP&&EP.sp&&recs().n>=30?EP.sp:null;let lgz=0,lsz=1;
   const setLine=()=>{if(EP&&pg){pg.cur=pg.cur||{};pg.low=pg.low||{};for(const q in pg.cur)if(!(pg.low[q]>=pg.cur[q]))pg.low[q]=pg.cur[q];pg.cur={};lgz=nrm(mulberry(hash(S.seed,pages.length,k,71)))}
-    const lr=mulberry(hash(S.seed,pages.length,k,7)),m=S.messy*(1+fatOf())*fT;slope=(lr()-.5)*.012*m-.014*Math.max(0,(S.tempo??.35)-.35);base=bl(k)+(lr()-.5)*1.4*m;x=lineStart+lr()*2*m+marg()};
+    const lr=mulberry(hash(S.seed,pages.length,k,7)),m=S.messy*(1+fatOf())*fT;slope=(lr()-.5)*.012*m-.014*Math.max(0,(S.tempo??.35)-.35);base=bl(k)+(lr()-.5)*1.4*m;x=lineStart+lr()*2*m+marg();
+    /* echte Aufnahmen: jede Zeile hat ihre eigene Größe, Höhe und Steigung (Streuung aus den Notizen) */
+    if(RC){const A=Math.min(1.6,S.messy*2*fT),r=mulberry(hash(S.seed,pages.length,k,72)),q=pg?pg.ph[0]:0;lsz=INCELL?1:Math.exp(capS((nrm(r)*(RC.ls??.085)+.07*Math.sin(k/3.7+q))*A,.24));slope=capS(nrm(r)*.0028*A,.01)-.014*Math.max(0,(S.tempo??.35)-.35);base=bl(k)+capS(nrm(r)*.33*A,1)}};
   /* Der linke Rand wandert über die Seite langsam (meist nach rechts) und atmet etwas; Einrückungen sind nie exakt gleich */
   const marg=()=>{if(!pg)return 0;const A=S.messy*fT;return Math.max(-3,Math.min(7,A*(pg.md*k+1.2*Math.sin(k/3.1+pg.mi))))};
   const newPage=()=>{if(boxS&&boxS.pg){boxSegs.push({pg:boxS.pg,k0:boxS.k,k1:g.LAST});boxS.k=1}
@@ -1822,7 +1924,7 @@ function layout(opt={}){
   const newLine=()=>{k+=S.step;if(k>g.LAST)newPage();else setLine()};
   const yAt=X=>base+slope*(X-g.ML);
   /* langsame, zusammenhängende Schwankung von Größe, Neigung und Höhe über mehrere Wörter */
-  const dft=X=>{const u=(k*g.W+X)/em0,p=pg.ph,A=S.messy*fT;return{s:A*.05*(Math.sin(u/9+p[0])+.6*Math.sin(u/23+p[1])),sl:A*.06*(Math.sin(u/14+p[2])+.5*Math.sin(u/37+p[3])),y:A*.08*Math.sin(u/11+p[4])}};
+  const dft=X=>{const u=(k*g.W+X)/em0,p=pg.ph,A=S.messy*fT;if(RC)return{s:A*.03*Math.sin(u/9+p[0]),sl:A*.03*Math.sin(u/14+p[2]),y:0};return{s:A*.05*(Math.sin(u/9+p[0])+.6*Math.sin(u/23+p[1])),sl:A*.06*(Math.sin(u/14+p[2])+.5*Math.sin(u/37+p[3])),y:A*.08*Math.sin(u/11+p[4])}};
   const box=(x0,x1,w,core,wiN)=>{const e=w.em;pg.words.push({wi:wiN,sk:curSK,core,x0,x1,y0:base-e*.9,y1:base+e*.4,f0:SF,f1:pg.ink.full.length,r0:SR,r1:pg.ink.length,hi:w.hl?pg.hl.length:-1});SF=pg.ink.full.length;SR=pg.ink.length;
     /* Textmarker mit Keilspitze: schräge Enden, mal etwas zu früh oder zu spät angesetzt, nicht ganz parallel zur Zeile */
     if(w.hl){const r=mulberry(hash(wsd,88)),a=x0-e*(.08+.16*r()),b=x1+e*(.06+.2*r()),sk=e*(.1+.06*r()),tl=(r()-.5)*.1*e,t0=e*(.46+.08*r()),b0=e*(.1+.08*r());
@@ -1863,20 +1965,20 @@ function layout(opt={}){
     x=w.math?x0+w.width-shift:w.items.length?end:x+w.width;box(x0,x,w,core,wiN);CUR=CDEF;LIM=null;
   };
   const place=(chars,seed,mul,core,wiN)=>{
-    const w=buildWord(chars,seed,em0*mul,fatOf());w.miss.forEach(c=>missing.add(c));
+    let w=buildWord(chars,seed,em0*mul*lsz,fatOf());w.miss.forEach(c=>missing.add(c));
     if(x+w.width>MR&&x>lineStart+4){
       const over=x+w.width-MR;
       if(over<w.width*.13&&w.items.length){const c=(w.width-over)/w.width;for(const it of w.items){it.gx*=c;it.adv*=c;it.wp={...it.wp,sx:(1+it.wp.sx)*c-1}}w.width*=c;emit(w,core,wiN);return}
       if(S.hyph==='an'&&!w.whole&&!w.math){const br=breaks(chars);
-        for(let j=br.length-1;j>=0;j--){const pre=[...chars.slice(0,br[j]),{...chars[br[j]-1],c:'-'}];const wp=buildWord(pre,hash(seed,1),em0*mul,fatOf());
+        for(let j=br.length-1;j>=0;j--){const pre=[...chars.slice(0,br[j]),{...chars[br[j]-1],c:'-'}];const wp=buildWord(pre,hash(seed,1),em0*mul*lsz,fatOf());
           if(x+wp.width<=MR){emit(wp,core,wiN);newLine();place(chars.slice(br[j]),hash(seed,2),mul,core,wiN);return}}}
-      newLine();
+      newLine();if(RC)w=buildWord(chars,seed,em0*mul*lsz,fatOf());
     }
     emit(w,core,wiN);
   };
   const words=(chars,mul)=>{let pci=0;splitWords(chars).forEach((wd,j)=>{
     /* Wortlücken schwanken in echt stark (gemessen: rund ein Viertel je Wort, dazu ein Fünftel je Zeile), nie ganz zu */
-    if(j>0){const z=nrm(mulberry(hash(wsd,99))),am=Math.min(1.4,S.messy*2)*Math.min(1.3,fT),a=(EP?EP.gw??.22:.13)*am,b=(EP?EP.gl??.12:0)*am;x+=em0*mul*Math.max(S.wsp*.55,(S.wsp+S.gap)*Math.exp(z*a+lgz*b-(a*a+b*b)/2)-S.gap)}
+    if(j>0){const z=nrm(mulberry(hash(wsd,99))),am=Math.min(1.4,S.messy*2)*Math.min(1.3,fT),a=(EP?EP.gw??.22:.13)*am,b=(EP?EP.gl??.12:0)*am;x+=em0*mul*lsz*Math.max(S.wsp*.55,(S.wsp+S.gap)*Math.exp(z*a+lgz*b-(a*a+b*b)/2)-S.gap)}
     if(!wd.length)return;wi++;const ci=(wd.find(c=>c.ci)||{}).ci||0;if(ci!==pci&&(ci||pci)&&j>0)x+=em0*mul*.3;pci=ci;
     const core=wd.map(c=>c.c).join('').replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu,'');
     curSK=sKey(core);wsd=sSeed(curSK);
@@ -1887,7 +1989,7 @@ function layout(opt={}){
     const a=Array.from(core);if(S.oops==='aus'||head||a.length<4||!/^\p{L}+$/u.test(core)||wd.some(c=>c.m))return;
     const r=mulberry(hash(wsd,313));if(r()>(S.oops==='oft'?.035:.012))return;
     const L=Math.min(a.length-1,2+Math.floor(r()*2)),pre=a.slice(0,L);if(r()<.6&&a.length>L+1)pre[L-1]=a[L];
-    const t=wd.find(c=>/[\p{L}]/u.test(c.c))||wd[0],w=buildWord(pre.map(c=>({...t,c})),hash(wsd,314),em0*mul,fatOf());
+    const t=wd.find(c=>/[\p{L}]/u.test(c.c))||wd[0],w=buildWord(pre.map(c=>({...t,c})),hash(wsd,314),em0*mul*lsz,fatOf());
     if(!w.items.length||w.miss.length||x+w.width+em0*mul*S.wsp>MR)return;
     CUR=(w.fl&&w.fl.col)||CDEF;const x0=x;for(const it of w.items){const X=x0+it.gx;inkGlyph(pg.ink,it.v,X,yAt(X)+it.dy,w.em,it.s,it.r,it.wp)}
     const e=w.em,x1=x0+w.width-S.gap*e,W=(x1-x0)/e+.16,n=14,y0=.15+r()*.08,tl=(r()-.5)*.06,ph=r()*6,pts=[];
@@ -2916,6 +3018,9 @@ function ttfBuild(fam){
   const list=[...chars].filter(c=>c.codePointAt(0)>32&&c.codePointAt(0)<0xFFFF).sort((a,b)=>a.codePointAt(0)-b.codePointAt(0));
   for(const c of list){const vs=vars(c).length?vars(c).slice(0,3).map(v=>norm(clean(v,c),c)):(()=>{const p=pick(c,mulberry(7),null);return p?[p.v]:[]})();if(!vs.length)continue;
     def[c]=G2.length;G2.push({...glyphOf(vs[0]),u:c.codePointAt(0)});alts[c]=vs.slice(1).map(v=>{G2.push(glyphOf(v));return G2.length-1})}
+  /* Ersatzzeichen wie im Text: “ ” ’ – … nehmen die Form des Zeichens, das die Schrift kennt */
+  for(const c in MAP){if(def[c]!=null||clen(c)!==1||c.codePointAt(0)<33||c.codePointAt(0)>=0xFFFF)continue;const e=expand(c);if(!e.every(q=>q!==c&&def[q]!=null))continue;
+    let x=0;const cs=[];for(const q of e){const g=G2[def[q]];for(const k of g.cs)cs.push(k.map(p=>[p[0]+x,p[1]]));x+=g.adv}def[c]=G2.length;G2.push({cs,adv:x,u:c.codePointAt(0)});alts[c]=[]}
   const ligs=[];for(const k of LIGS)if(vars(k).length&&Array.from(k).every(c=>def[c]!=null)){ligs.push([k,G2.length]);G2.push(glyphOf(norm(clean(vars(k)[0],k),k)))}
   /* binär schreiben */
   const B=()=>{const a=[];const o={u8(v){a.push(v&255);return o},u16(v){a.push(v>>8&255,v&255);return o},i16(v){return o.u16(v&65535)},u32(v){a.push(v>>>24&255,v>>>16&255,v>>>8&255,v&255);return o},tag(s){for(const ch of s)a.push(ch.charCodeAt(0));return o},bytes(b){for(const x of b)a.push(x);return o},get len(){return a.length},out(){return Uint8Array.from(a)}};return o};
@@ -3145,6 +3250,8 @@ $('#wsgn').onclick=async()=>{if(!WS.pages.length)return;wsDone();const b=$('#wsg
 /* ---------- shared fonts ---------- */
 const REPO='nene04673-bit/handschrift-';
 const anyIn=f=>Object.values(GS[f]||{}).some(e=>e.v&&e.v.length);
+/* „95 Zeichen und 1.091 echte Wörter“ */
+const cntT=g=>{const k=Object.keys(g),r=k.filter(c=>g[c].w&&g[c].v&&g[c].v.some(v=>v.m)),w=r.filter(c=>!g[c].v.some(v=>v.h)).length;return`${(k.length-r.length).toLocaleString('de')} Zeichen${w?` und ${w.toLocaleString('de')} echte Wörter`:''}`};
 function importFont(o,src){
   const name=String(o.name||'Geteilte Schrift').slice(0,30),now=Date.now(),map={};let n=0;
   for(const c in o.glyphs){const e=o.glyphs[c];if(clen(c)>=1&&clen(c)<=24&&e&&valid(e.v)){map[c]={t:now,v:e.v.slice(0,MAXV).map(slimV),...(e.w?{w:1}:{})};n++}}
@@ -3154,7 +3261,7 @@ function importFont(o,src){
   else{fid=Date.now().toString(36);FONTS.list.push({id:fid,name})}
   alignG(map);GS[fid]=map;saveLocal(fid);for(const c in map)queueDb(fid,c);{const ent=FONTS.list.find(x=>x.id===fid);if(ent&&o.style&&typeof o.style==='object')ent.st=o.style;if(ent&&okProf(o.prof)){ent.pf=o.prof;if(o.style&&typeof o.style==='object')ent.st0={...o.style}}if(ent&&typeof o.writing==='string')ent.ws=o.writing.slice(0,4000)}saveFonts();
   if(src){const m=JSON.parse(ls.get('hw.took.v1')||'{}');m[src]=fid;ls.set('hw.took.v1',JSON.stringify(m))}
-  setFont(fid);toast(`„${name}“ übernommen: ${n} Zeichen.`);$('#welcome').hidden=true;return fid;
+  setFont(fid);toast(`„${name}“ übernommen: ${cntT(map)}.`);$('#welcome').hidden=true;return fid;
 }
 /* Version einer geteilten Schrift = Prüfsumme ihres Inhalts; so merkt die App, wenn sie auf GitHub überarbeitet wurde */
 const verOf=t=>{let h=2166136261;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0).toString(36)+'.'+t.length};
@@ -3168,18 +3275,23 @@ function slimStroke(a){const n=a.length/3;if(n<4)return a;const keep=new Uint8Ar
     if(m>0){keep[m]=1;st.push([i,m],[m,j])}}
   const o=[a[0],a[1],a[2]];let l=0;for(let q=1;q<n;q++){if(!keep[q])continue;const x0=a[3*l],y0=a[3*l+1],p0=a[3*l+2],d=Math.hypot(a[3*q]-x0,a[3*q+1]-y0),k=Math.floor(d/.06);for(let t=1;t<=k;t++){const f=t/(k+1);o.push(r3(x0+(a[3*q]-x0)*f),r3(y0+(a[3*q+1]-y0)*f),r3(p0+(a[3*q+2]-p0)*f))}o.push(a[3*q],a[3*q+1],a[3*q+2]);l=q}
   return o.length<a.length?o:a}
-const slimV=v=>({...v,s:v.s.map(slimStroke)});
+const slimV=v=>v.m?v:({...v,s:v.s.map(slimStroke)});
 const shapeSig=v=>{const o=[];for(const a of v.s){const r=a.length>=6?resample(a,10):[a[0],a[1],0];for(let i=0;i<r.length;i+=3)o.push(r[i],r[i+1])}return o};
 const sameShape=(a,b)=>{if(a.length!==b.length)return false;let d=0;for(let i=0;i<a.length;i++)d+=(a[i]-b[i])**2;return Math.sqrt(d/a.length)<.012};
-function mergeFont(fid,glyphs){
-  const L=GS[fid]||(GS[fid]={}),now=Date.now();let k=0,c0=0;
+/* Kennung einer Probe: Breite und Anfang/Ende jedes Strichs (waagerecht). Bleibt beim Verschlanken und Ausrichten gleich.
+   In einer überarbeiteten Schriftdatei steht unter old, welche Proben die früheren Fassungen hatten: die ersetzt die neue Fassung, alles andere gehört dem Nutzer */
+const varId=v=>{let h=2166136261;const f=n=>{h^=Math.round(n*1000)&0xffff;h=Math.imul(h,16777619)};f(v.w);for(const q of v.s){f(q[0]);f(q[q.length-3]);f(7)}return(h>>>0).toString(36)};
+function mergeFont(fid,glyphs,old){
+  const L=GS[fid]||(GS[fid]={}),now=Date.now(),had=new Set(Object.keys(L).filter(c=>L[c]&&L[c].v&&L[c].v.length)),real=new Set([...had].filter(c=>L[c].v.some(v=>v.m))),gone=new Set();let k=0,c0=0,nw=0;
+  if(typeof old==='string'&&old){const O=new Set(old.split(' '));for(const c in L){const e=L[c];if(!e||!e.v)continue;const v=e.v.filter(x=>{const id=varId(x);if(!O.has(id))return true;gone.add(c+' '+id);return false});if(v.length<e.v.length){e.v=v;e.t=now;if(!v.length){delete e.w;if(!glyphs[c])queueDb(fid,c)}}}}
   alignG(L);{const m={};for(const c in glyphs){const e=glyphs[c];m[c]=e&&valid(e.v)?{...e,v:e.v.slice()}:e}alignG(m,L);glyphs=m}
   for(const c in glyphs){const e=glyphs[c];if(!(clen(c)>=1&&clen(c)<=24&&e&&valid(e.v)))continue;
     const old=((L[c]&&L[c].v)||[]).map(slimV),sg=old.map(shapeSig);if(L[c])L[c].v=old;
     const add=e.v.filter(v=>{const q=shapeSig(v);if(sg.some(o=>sameShape(o,q)))return false;sg.push(q);return true}).slice(0,Math.max(0,MAXV-old.length)).map(slimV);
     if(!add.length){if(e.w&&L[c]&&!L[c].w){L[c].w=1;queueDb(fid,c)}continue}
-    if(!old.length)c0++;L[c]={t:now,v:[...old,...add],...((e.w||(L[c]&&L[c].w))?{w:1}:{})};queueDb(fid,c);k+=add.length}
-  saveLocal(fid);gen++;return{k,c0}}
+    /* nur ersetzte Proben (gone) zählen nicht als neu */
+    if(!had.has(c))c0++;if(e.w&&!real.has(c)&&add.some(v=>v.m)&&!e.v.some(v=>v.h))nw++;L[c]={t:now,v:[...old,...add],...((e.w||(L[c]&&L[c].w))?{w:1}:{})};queueDb(fid,c);k+=add.filter(v=>!gone.has(c+' '+varId(v))).length}
+  saveLocal(fid);gen++;return{k,c0,nw}}
 /* ---------- Schriften mit Passwort ----------
    Die Datei in fonts/ ist mit AES-256-GCM verschlüsselt, der Schlüssel entsteht aus dem Passwort (PBKDF2, SHA-256).
    Lesbar bleiben nur Name und Prüfsumme (ver), damit die App neue Versionen auch ohne Passwort erkennt.
@@ -3247,7 +3359,7 @@ async function loadGallery(force){
       if(!o||!o.glyphs)throw 0;
       const one=o.format==='handschrift-font'?o:{name:(o.fonts&&o.fonts[0]&&o.fonts[0].name)||h.textContent,glyphs:o.glyphs[(o.fonts&&o.fonts[0]&&o.fonts[0].id)||'main']||{}};
       h.textContent=String(one.name||h.textContent).slice(0,30);
-      info.textContent=Object.keys(one.glyphs).length+' Zeichen'+(lk?' · entsperrt':'');
+      info.textContent=cntT(one.glyphs)+(lk?' · entsperrt':'');
       drawSample(cv,one.glyphs,f.sha,one.prof);
       const ver=f.ver,T2=took2(),exists=id=>id&&FONTS.list.some(x=>x.id===id);
       if(!T2[f.file]&&exists(took[f.sha]))setTook2(f.file,took[f.sha],ver);
@@ -3256,27 +3368,40 @@ async function loadGallery(force){
       b.disabled=false;
       const mix=document.createElement('button');mix.className='b';
       const setMix=()=>{mix.hidden=S.font===(took2()[f.file]||{}).fid;mix.textContent=`Zu „${fname(S.font)}“ hinzufügen`};setMix();galMix.push(setMix);
-      mix.onclick=()=>{const r=mergeFont(S.font,one.glyphs);{const ent=curF();if(ent&&!ent.pf&&okProf(one.prof)&&(ent.name===one.name||isNene(ent)&&/nene/i.test(one.name||''))){ent.pf=one.prof;saveFonts();gen++;syncSet();schedule()}}fontUI();buildGrid();select(sel);progress();sp();toast(r.k?`${r.k} neue Varianten zu „${fname(S.font)}“ hinzugefügt${r.c0?`, davon ${r.c0} neue Zeichen`:''}.`:'Da ist nichts Neues dabei, alles schon vorhanden.')};
+      mix.onclick=()=>{
+        /* Echte Wörter und Wortteile gehören nur in die Schrift derselben Hand. In eine andere Schrift kommen die Buchstaben als normale Varianten */
+        const ent=curF(),same=!!ent&&(ent.name===one.name||isNene(ent)&&/nene/i.test(one.name||'')),real=Object.values(one.glyphs).some(e=>e&&e.w&&e.v&&e.v.some(v=>v.m));
+        const gl=same||!real?one.glyphs:Object.fromEntries(Object.entries(one.glyphs).filter(([c,e])=>clen(c)===1&&e&&valid(e.v)).map(([c,e])=>[c,{v:e.v.map(v=>({w:v.w,s:v.s}))}]));
+        const before=JSON.stringify(GS[S.font]||{}),fid=S.font,pf0=ent&&ent.pf,r=mergeFont(fid,gl,same?one.old:undefined);
+        if(ent&&same&&(!ent.pf||one.prof&&one.prof.sp&&!ent.pf.sp)&&okProf(one.prof)){ent.pf=one.prof;saveFonts();gen++;syncSet();schedule()}
+        fontUI();buildGrid();select(sel);progress();sp();
+        toast(r.k?`${r.k.toLocaleString('de')} neue Varianten zu „${fname(fid)}“ hinzugefügt${r.c0?`, davon ${r.c0.toLocaleString('de')} neue ${same&&real?'Zeichen und Wörter':'Zeichen'}`:''}.${real&&!same?' Die echten Wörter bekommst du mit „Übernehmen“ als eigene Schrift.':''}`:'Da ist nichts Neues dabei, alles schon vorhanden.',r.k?()=>{GS[fid]=JSON.parse(before);if(ent)ent.pf=pf0;saveLocal(fid);saveFonts();gen++;if(S.font===fid){fontUI();buildGrid();select(sel);progress()}syncSet();schedule();toast('Alles wieder wie vorher.')}:undefined)};
       gb.append(mix);
       if(upd){galUpd.add(f.file);galDot();info.textContent+=' · neue Version!';card.classList.add('upd');b.textContent='Aktualisieren';
-        b.onclick=()=>{const r=mergeFont(tk.fid,one.glyphs);setTook2(f.file,tk.fid,ver);if(S.font!==tk.fid)setFont(tk.fid);else{fontUI();buildGrid();select(sel);progress();sp()}
-          {const ent=FONTS.list.find(x=>x.id===tk.fid);if(ent&&okProf(one.prof)){ent.pf=one.prof;if(one.style&&typeof one.style==='object')ent.st0={...one.style}}if(ent&&one.style&&typeof one.style==='object'&&!ent.st)ent.st=one.style;if(ent&&typeof one.writing==='string'&&typeof ent.ws!=='string')ent.ws=one.writing.slice(0,4000);saveFonts()}
-          gen++;syncSet();schedule();const sty=one.style&&typeof one.style==='object'?one.style:null,was=Object.fromEntries(STK.map(k=>[k,S[k]])),neu=sty&&STK.some(k=>typeof sty[k]==='number'&&Math.abs(sty[k]-S[k])>.005);
-          const setAll=o=>{for(const k of STK)if(typeof o[k]==='number')S[k]=o[k];ls.set(KS,JSON.stringify(S));keepStyle();syncSet();schedule();sp()};
-          toast(`„${fname(tk.fid)}“ aktualisiert: ${r.k} neue Varianten${r.c0?`, ${r.c0} neue Zeichen`:''}.${neu?' Regler wie in den Notizen einstellen?':' Deine eigenen Varianten sind geblieben.'}`,neu?()=>{setAll(sty);toast('Stil aus den Notizen übernommen.',()=>setAll(was))}:undefined,neu?'Einstellen':undefined);
-          b.textContent='Aktuell';b.classList.remove('p');b.disabled=true;card.classList.remove('upd');info.textContent=info.textContent.replace(' · neue Version!','');galUpd.delete(f.file);galDot()}}
+        b.onclick=()=>{const fid=tk.fid,ei=()=>FONTS.list.findIndex(x=>x.id===fid),old={g:JSON.stringify(GS[fid]||{}),e:JSON.stringify(FONTS.list[ei()]),s:Object.fromEntries(STK.map(k=>[k,S[k]])),v:tk.ver};
+          const r=mergeFont(fid,one.glyphs,one.old);setTook2(f.file,fid,ver);if(S.font!==fid)setFont(fid);else{fontUI();buildGrid();select(sel);progress();sp()}
+          const sty=one.style&&typeof one.style==='object'?one.style:null,setAll=o=>{for(const k of STK)if(typeof o[k]==='number')S[k]=o[k];ls.set(KS,JSON.stringify(S));keepStyle();syncSet();schedule();sp()};
+          {const ent=FONTS.list[ei()];if(ent&&okProf(one.prof)){ent.pf=one.prof;if(sty)ent.st0={...sty}}if(ent&&typeof one.writing==='string'&&typeof ent.ws!=='string')ent.ws=one.writing.slice(0,4000)}
+          /* Die Regler gehören zur Schrift: neue Fassung, neue Werte. Rückgängig holt Proben und Regler zurück */
+          const moved=!!sty&&STK.some(k=>typeof sty[k]==='number'&&Math.abs(sty[k]-S[k])>.005);if(sty)setAll(sty);saveFonts();gen++;syncSet();schedule();
+          const done=()=>{b.textContent='Aktuell';b.classList.remove('p');b.disabled=true;card.classList.remove('upd');info.textContent=info.textContent.replace(' · neue Version!','');galUpd.delete(f.file);galDot()};done();
+          toast(`„${fname(fid)}“ aktualisiert${r.k?`: ${r.k===1?'eine neue Probe':r.k.toLocaleString('de')+' neue Proben'}${r.nw?`, darunter ${r.nw===1?'ein echtes Wort':r.nw.toLocaleString('de')+' echte Wörter'}`:''}`:''}.${moved?' Größe, Abstände und Strichstärke stehen jetzt wie in den Notizen.':''} Eigene Varianten sind geblieben.`,()=>{
+            GS[fid]=JSON.parse(old.g);saveLocal(fid);const e0=JSON.parse(old.e),q=ei();if(q>=0)FONTS.list[q]=e0;setTook2(f.file,fid,old.v);gen++;setAll(old.s);if(S.font===fid){fontUI();buildGrid();select(sel);progress()}saveFonts();
+            b.textContent='Aktualisieren';b.classList.add('p');b.disabled=false;card.classList.add('upd');galUpd.add(f.file);galDot();toast('Die frühere Fassung ist wieder da.')},'Rückgängig')}}
       else{b.textContent=has?'Aktuell ✓':'Übernehmen';if(has){b.classList.remove('p');b.disabled=true}
         b.onclick=()=>{const fid=importFont(one,f.sha);if(fid){setTook2(f.file,fid,ver);b.textContent='Aktuell ✓';b.classList.remove('p');b.disabled=true;setMix()}}}
     };
   }
 }
+/* aus mehreren Fassungen eines Worts die deutlichste, für Überschriften und die Vorschau */
+function clearWord(wd,em,...sd){CLR=6;try{let w=buildWord(wd,hash(...sd),em,0);if(w.z!==undefined)for(let t=1;t<9;t++){const q=buildWord(wd,hash(...sd,t),em,0);if(q.z<w.z)w=q}return w}finally{CLR=0}}
 function drawSample(cv,glyphs,id,prf){
   const map={};for(const c in glyphs)if(glyphs[c]&&valid(glyphs[c].v))map[c]={t:0,v:glyphs[c].v,...(glyphs[c].w?{w:1}:{})};
   GO={map,id:'g'+id,prof:okProf(prf)?prf:null};gen++;
   try{const cw=cv.clientWidth||320,k=Math.max(1.2,Math.min(2,cw/330)),em=19,LS=28,Wpt=cw/k-12;
     const [c]=fitCanvas(cv);c.scale(k,k);c.fillStyle='#d0d2d3';for(let i=1;i<=3;i++)c.fillRect(0,LS*i-1,cw/k,.5);
     c.strokeStyle='#1f3a93';c.lineCap='round';c.lineJoin='round';let x=0,line=0,wi=0;
-    for(const wd of splitWords(parseInline('Hallo! Das ist meine Handschrift, schön oder?'))){if(!wd.length)continue;wi++;const w=buildWord(wd,hash(5,wi),em,0);if(x&&x+w.width>Wpt){line++;x=0}if(line>2)break;
+    for(const wd of splitWords(parseInline('Hallo! Das ist meine Handschrift, schön oder?'))){if(!wd.length)continue;wi++;const w=clearWord(wd,em,5,wi);if(x&&x+w.width>Wpt){line++;x=0}if(line>2)break;
       const out=[];for(const it of w.items)inkGlyph(out,it.v,6+x+it.gx,LS*(line+1)-1.8+it.dy,w.em,it.s,it.r,it.wp);
       for(const r of out){c.lineWidth=r.w;c.beginPath();c.moveTo(r.p[0],r.p[1]);for(let j=2;j<r.p.length;j+=2)c.lineTo(r.p[j],r.p[j+1]);c.stroke()}x+=w.width+em*(GO.prof?.75:.34)}
   }finally{GO=null;gen++}
@@ -3359,7 +3484,7 @@ function inkOn(cv,str,o={}){
   const em=o.em||22;let ok=false;
   if(o.glyphs){const map={};for(const c in o.glyphs){const e=o.glyphs[c];if(e&&valid(e.v))map[c]={t:0,v:e.v,...(e.w?{w:1}:{})}}GO={map,id:'p'+(o.fid||'x')};gen++}
   try{const ws=[];let x=0,i=0,miss=0;
-    for(const wd of splitWords(parseInline(str))){if(!wd.length)continue;const w=buildWord(wd,hash(o.seed||41,++i),em,0);miss+=w.miss.length;ws.push({w,x});x+=w.width+em*.36}
+    for(const wd of splitWords(parseInline(str))){if(!wd.length)continue;const w=clearWord(wd,em,o.seed||41,++i);miss+=w.miss.length;ws.push({w,x});x+=w.width+em*.36}
     if(!ws.length||miss)return false;
     const out=[];for(const {w,x} of ws)for(const it of w.items)inkGlyph(out,it.v,x+it.gx,it.dy,w.em,it.s,it.r,it.wp);
     let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(const r of out)for(let j=0;j<r.p.length;j+=2){x0=Math.min(x0,r.p[j]);x1=Math.max(x1,r.p[j]);y0=Math.min(y0,r.p[j+1]);y1=Math.max(y1,r.p[j+1])}
