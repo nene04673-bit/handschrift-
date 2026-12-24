@@ -605,6 +605,20 @@ details.fmt .md{margin:4px 0 8px}
 .tch button{min-height:36px;padding:0 11px;border-radius:8px;border:1px dashed var(--line);background:none;color:var(--mute);font-size:14.5px;cursor:pointer}
 .tch button[aria-pressed=true]{border-style:solid;border-color:transparent;background:var(--mark);color:var(--ink)}
 @media(max-width:600px){.srow .swr{flex:1 1 100%;gap:8px}.srow .lkt{flex:1 1 100%}}
+.maincard{padding:0 0 4px}.maincard h3{margin:0;padding:14px 16px 4px;font-size:16px;font-weight:600}
+.more>summary{min-height:52px;margin:4px 0 10px;padding:0 16px;border:1px solid var(--line);border-radius:10px;font-size:16px;font-weight:600;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:10px;cursor:pointer}
+.more>summary::-webkit-details-marker{display:none}.more>summary small{flex:1;font-size:13px;font-weight:400;color:var(--mute);text-align:right}
+.more>summary::after{content:'';flex:none;width:9px;height:9px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(45deg);transition:transform .25s;margin-top:-4px}.more[open]>summary::after{transform:rotate(-135deg);margin-top:4px}
+#bakban,#mvban{margin:0 0 14px;background:var(--card);border:1px solid var(--line)}#bakban .grow,#mvban .grow{flex:1 1 260px}
+.psearch{display:block;width:100%;height:40px;margin:2px 0 6px;padding:0 12px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink);font-size:16px}.pnone{padding:10px;color:var(--mute);font-size:15px;margin:0}
+.pop .phit{display:block;font-size:13px;font-weight:400;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pop .phit b{color:var(--ink);background:var(--mark);border-radius:2px;font-weight:500}
+.hl{display:flex;flex-direction:column;gap:6px;margin:12px 0}.hl details{border:1px solid var(--line);border-radius:10px;background:var(--card)}
+.hl summary{padding:11px 14px;cursor:pointer;list-style:none;display:flex;gap:4px 12px;flex-wrap:wrap;align-items:baseline}.hl summary::-webkit-details-marker{display:none}.hl summary b{font-size:15.5px;font-weight:600}.hl summary span{font-size:13.5px;color:var(--mute)}
+.hl summary i{flex:1 1 100%;font-style:normal;font-size:14px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hl details[open] summary i{display:none}
+.hl pre{margin:0;padding:10px 14px;max-height:38vh;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font:15px/1.5 var(--sf);border-top:1px solid var(--line)}.hl .row{margin:0;padding:10px 14px}
+.mvs{margin:12px 0;padding:0;list-style:none;counter-reset:m;display:grid;gap:10px}.mvs li{counter-increment:m;display:grid;grid-template-columns:30px minmax(0,1fr);gap:2px 10px;font-size:15.5px;line-height:1.45;padding:4px 0}
+.mvs li::before{content:counter(m);grid-row:1/9;font-size:22px;font-weight:700;color:var(--tinte);line-height:1.1}.mvs li.ok::before{content:"✓"}.mvs .b{justify-self:start;margin-top:8px}
+.miss button small{font-size:12px;font-weight:500;color:var(--mute);margin-left:5px}
 /* Leisten, die seitlich weitergehen, laufen am Rand weich aus */
 .tools.fr,.exhead .seg.fr{-webkit-mask:linear-gradient(90deg,#000 calc(100% - 36px),transparent);mask:linear-gradient(90deg,#000 calc(100% - 36px),transparent)}
 .tools.fl,.exhead .seg.fl{-webkit-mask:linear-gradient(90deg,transparent,#000 36px);mask:linear-gradient(90deg,transparent,#000 36px)}
@@ -654,7 +668,9 @@ details.fmt .md{margin:4px 0 8px}
   <span class="tabi" id="tabi"></span>
 </div></nav>
 <main>
-<div class="welcome" id="welcome" hidden><span class="grow"><b>Willkommen!</b> Schreib jeden Buchstaben ein paar Mal mit dem Apple Pencil, füg dann Text ein und bekommst ihn in deiner Handschrift als PDF für GoodNotes. Noch schneller und am ähnlichsten: Lass die App aus deinen GoodNotes-Notizen lernen.</span><button class="b p" id="lnopen3">Aus Notizen lernen</button><button class="b" id="gogal">Geteilte Schriften</button></div>
+<div class="banner" id="mvban" hidden><span class="grow"><b>Die App ist umgezogen.</b> Hier kommen keine neuen Versionen mehr. Nimm deine Schriften und Dokumente mit, das dauert eine Minute.</span><button class="b p" id="mvgo2">Jetzt umziehen</button></div>
+<div class="banner" id="bakban" hidden><span class="grow" id="bakbt"></span><button class="b p" id="bakgo">Sicherung speichern</button><button class="b" id="baklater">Später</button></div>
+<div class="welcome" id="welcome" hidden><span class="grow"><b>Willkommen!</b> Schreib jeden Buchstaben ein paar Mal mit dem Apple Pencil, füg dann Text ein und bekommst ihn in deiner Handschrift als PDF für GoodNotes. Noch schneller und am ähnlichsten: Lass die App aus deinen GoodNotes-Notizen lernen.</span><button class="b p" id="lnopen3">Aus Notizen lernen</button><button class="b" id="gogal">Geteilte Schriften</button><button class="b" id="wload">Ich habe schon eine Sicherung</button></div>
 <section id="learn" class="learn">
   <div class="write">
     <div class="banner" id="wordban" hidden><span class="grow">Schreib das ganze Wort in einem Zug, so wie du es normal schreibst. Danach geht es zurück zur Vorschau.</span><button class="b" id="backpv">Zurück zur Vorschau</button></div>
@@ -691,7 +707,7 @@ details.fmt .md{margin:4px 0 8px}
         <h4 id="chkfh">Nur 1–2 Varianten</h4><div class="miss" id="chkfew"></div>
         <h4 id="chkoh">Weichen in der Größe stark ab</h4><div class="miss" id="chkodd"></div>
         <div id="wdo" hidden><h4>Wörter, die am meisten bringen</h4>
-          <p class="small">Am echtesten sehen Wörter aus, die du einmal ganz geschrieben hast. Diese kommen oft vor, auch in deinen Texten, und werden noch aus einzelnen Stücken zusammengesetzt. Tipp eins an und schreib es.</p>
+          <p class="small">Am echtesten sehen Wörter aus, die du einmal ganz geschrieben hast. Diese kommen oft vor, auch in deinen Texten, und werden noch aus einzelnen Stücken zusammengesetzt. „2. Mal“ heißt: Davon gibt es erst eine Aufnahme, eine zweite bringt Abwechslung. Tipp eins an und schreib es.</p>
           <div class="miss" id="wdol"></div>
           <div class="row" style="margin:10px 0 0"><button class="b" id="wdpdf">Wörterblatt (PDF)</button></div></div>
         <p class="small" style="margin:10px 0 6px"><b>Übungsblatt:</b> PDF in GoodNotes öffnen, unter jede graue Zeile schreiben, dann als „GoodNotes“ exportieren und mit „Blatt auslesen“ hier einlesen. Mit dem Wörterblatt geht es genauso.</p>
@@ -705,7 +721,7 @@ details.fmt .md{margin:4px 0 8px}
   <div class="editor">
     <div class="docbar"><label for="doc" class="small">Dokument</label><select id="doc"></select>
       <button class="b" id="docplus" aria-haspopup="menu" aria-expanded="false">＋ Neu</button>
-      <div class="pfoot" id="docfoot"><button class="b" id="docren">Umbenennen</button><button class="b warn" id="docdel">Löschen</button></div>
+      <div class="pfoot" id="docfoot"><button class="b" id="docren">Umbenennen</button><button class="b" id="dochist">Frühere Fassungen …</button><button class="b warn" id="docdel">Löschen</button></div>
       <div class="pop pmenu" id="docmenu" role="menu" hidden><button role="menuitem" id="docnew"><b>Leeres Dokument</b><span>mit leerem Blatt anfangen</span></button><button role="menuitem" id="doctpl"><b>Aus einer Vorlage …</b><span>Lernzettel, Vokabeln, Protokoll und mehr</span></button><button role="menuitem" id="docpaste"><b>Aus der Zwischenablage</b><span>z. B. eine Antwort aus ChatGPT</span></button></div></div>
     <form id="docform" class="docbar" hidden><input id="docname" maxlength="40" aria-label="Name des Dokuments" placeholder="z. B. Deutsch: Macbeth"><button class="b p">OK</button><button class="b" type="button" id="doccancel">Abbrechen</button></form>
     <div class="edhead"><h2 class="hw" data-hw="Dein Text" data-em="36">Dein Text</h2><span class="small" id="tnote"></span></div>
@@ -715,7 +731,6 @@ details.fmt .md{margin:4px 0 8px}
     <textarea id="ta" aria-label="Text, der in Handschrift umgewandelt wird" placeholder="Schreib oder füg hier deinen Text ein. Er erscheint rechts in deiner Handschrift."></textarea>
     <div class="row">
       <button class="b" id="aiopen">Prompt für ChatGPT &amp; Co.</button>
-      <button class="b" id="setopen">Schrift und Seite anpassen</button>
       <button class="b" id="lropen" hidden>Karten abfragen</button>
     </div>
     <details class="md fmt"><summary>Formatieren mit Zeichen: Überschrift, fett, Formeln, Tabellen …</summary>
@@ -812,24 +827,26 @@ details.fmt .md{margin:4px 0 8px}
 <div id="scrim" hidden></div>
 <aside id="drawer" class="drawer" hidden aria-label="Anpassen">
   <div class="dhead"><h2 class="hw" data-hw="Anpassen" data-em="40">Anpassen</h2><button class="b p" id="dclose">Fertig</button></div>
-  <p class="small" style="margin:0 0 10px">Änderungen siehst du sofort in der Vorschau rechts.</p>
+  <p class="small" style="margin:0 0 10px">Änderungen siehst du sofort in der Vorschau.</p>
     <section class="card presets"><h3>Schnellwahl</h3><p class="small">Ein Tipp stellt mehrere Regler passend ein. Danach kannst du unten alles feinjustieren.</p>
       <div class="pgrid" id="presets">
         <button data-p="schoen"><b>Schönschrift</b><span>ordentlich, ruhig, gleichmäßig</span></button>
         <button data-p="alltag"><b>Alltag</b><span>so, wie du normal schreibst</span></button>
         <button data-p="mit"><b>Mitschrift</b><span>schnell, verbunden, etwas unruhig</span></button>
         <button data-p="klausur"><b>Klausur</b><span>unter Zeitdruck, wird zum Ende müder</span></button>
-      </div>
-      <button class="b lnopen" id="lnopen">✦ Aus echten Notizen lernen …</button>
-      <button class="b lnopen" id="introopen">? So funktioniert die App</button></section>
-    <details class="card" open><summary>Schrift<small>Größe, Stift und Tinte</small></summary><div class="set">
+      </div></section>
+    <section class="card maincard"><h3>Das Wichtigste</h3><div class="set">
       <label for="r-size">Größe</label><input type="range" id="r-size" data-k="size" min="0.7" max="1.4" step="0.025">
       <label for="r-thick">Strichstärke</label><input type="range" id="r-thick" data-k="thick" min="0.4" max="2.5" step="0.05">
-      <span>Stift</span><div class="seg" data-k="pen"><button data-v="druck">Füller</button><button data-v="kuli">Kuli</button><button data-v="gel">Gelstift</button><button data-v="gleich">Fineliner</button><button data-v="bleistift">Bleistift</button></div>
-      <span class="ownx">Aus den echten Notizen<small>Echte Wörter und Wortteile, Abstände, Höhe der Buchstaben, i-Punkte</small></span><div class="seg ownx" data-k="own"><button data-v="an">Übernehmen</button><button data-v="aus">Aus</button></div>
       <span id="ownstl" hidden>Regler wie in den Notizen<small>Größe, Abstände, Breite und Strichstärke, wie sie zur Schrift gemessen wurden</small></span><button class="b" id="ownst" hidden>Übernehmen</button>
-      <span>Tinte lebendig<small>Füller dunkler, wo die Feder langsam ist; Kuli setzt leicht ein</small></span><div class="seg" data-k="shade"><button data-v="an">An</button><button data-v="aus">Gleichmäßig</button></div>
+      <span>Stift</span><div class="seg" data-k="pen"><button data-v="druck">Füller</button><button data-v="kuli">Kuli</button><button data-v="gel">Gelstift</button><button data-v="gleich">Fineliner</button><button data-v="bleistift">Bleistift</button></div>
       <span>Tinte</span><div class="seg" id="inks"></div>
+      <span>Papier</span><div class="seg" data-k="paper"><button data-v="liniert">Liniert</button><button data-v="kariert">Kariert</button><button data-v="blanko">Blanko</button></div>
+    </div></section>
+    <details class="more" id="more"><summary>Alles einstellen<small>Abstände, Verbindungen, Natürlichkeit, Seite, Text</small></summary>
+    <details class="card" open><summary>Schrift<small>Neigung, Breite, echte Wörter</small></summary><div class="set">
+      <span class="ownx">Aus den echten Notizen<small>Echte Wörter und Wortteile, Abstände, Höhe der Buchstaben, i-Punkte</small></span><div class="seg ownx" data-k="own"><button data-v="an">Übernehmen</button><button data-v="aus">Aus</button></div>
+      <span>Tinte lebendig<small>Füller dunkler, wo die Feder langsam ist; Kuli setzt leicht ein</small></span><div class="seg" data-k="shade"><button data-v="an">An</button><button data-v="aus">Gleichmäßig</button></div>
       <label for="r-slant">Neigung</label><input type="range" id="r-slant" data-k="slant" min="-0.35" max="0.35" step="0.01">
       <label for="r-wide">Breite der Buchstaben</label><input type="range" id="r-wide" data-k="wide" min="0.8" max="1.25" step="0.01">
     </div></details>
@@ -855,9 +872,8 @@ details.fmt .md{margin:4px 0 8px}
       <label for="r-fat">Ermüdung zum Seitenende</label><input type="range" id="r-fat" data-k="fatigue" min="0" max="1" step="0.05">
       <span>Verschreiber<small>ab und zu ein durchgestrichener Wortanfang</small></span><div class="seg" data-k="oops"><button data-v="aus">Aus</button><button data-v="selten">Selten</button><button data-v="oft">Öfter</button></div>
     </div></details>
-    <details class="card" open><summary>Seite<small>Format und Papier</small></summary><div class="set">
+    <details class="card" open><summary>Seite<small>Format, Linien und Rand</small></summary><div class="set">
       <span>Format</span><div class="seg" data-k="format"><button data-v="a4">A4 hoch</button><button data-v="a4q">A4 quer</button><button data-v="a5">A5</button><button data-v="a6q">Karteikarte</button></div>
-      <span>Papier</span><div class="seg" data-k="paper"><button data-v="liniert">Liniert</button><button data-v="kariert">Kariert</button><button data-v="blanko">Blanko</button></div>
       <span>Linienabstand</span><div class="seg" data-k="ls"><button data-v="eng">Eng (GoodNotes)</button><button data-v="mittel">Mittel</button><button data-v="heft">9 mm (Heft)</button><button data-v="karo">10 mm (Karoheft)</button><button data-v="weit">Weit</button></div>
       <span>Wie im Schulheft<small>Lineatur 25 und 27 liniert, 22, 26 und 28 kariert mit 5-mm-Kästchen</small></span><div class="seg" id="heftp"><button data-h="25" aria-label="Lineatur 25: liniert, Rand links">25</button><button data-h="27" aria-label="Lineatur 27: liniert, Rand auf beiden Seiten">27</button><button data-h="22" aria-label="Lineatur 22: kariert, ohne Rand">22</button><button data-h="26" aria-label="Lineatur 26: kariert, Rand links">26</button><button data-h="28" aria-label="Lineatur 28: kariert, Rand auf beiden Seiten">28</button></div>
       <span>Rand</span><div class="seg" data-k="rand"><button data-v="aus">Ohne</button><button data-v="links">Links</button><button data-v="beide">Beide Seiten</button></div>
@@ -871,6 +887,7 @@ details.fmt .md{margin:4px 0 8px}
       <span>Lücken im Lückentext</span><div class="seg" data-k="gaps"><button data-v="leer">Leer</button><button data-v="voll">Lösung zeigen</button></div>
       <span>Farbe der Überschriften</span><div class="seg" data-k="hcol"><button data-v="">Wie die Tinte</button><button data-v="#c62828">Rot</button><button data-v="#2e7d32">Grün</button><button data-v="#6a1b9a">Lila</button><button data-v="#e46c0a">Orange</button></div>
     </div></details>
+    </details>
     <div class="row" style="margin:14px 2px 0"><button class="b" id="sreset">Schrift-Regler auf Standard</button></div>
 </aside>
 <div id="exsheet" class="modal" hidden role="dialog" aria-label="Schriftprobe auslesen">
@@ -902,8 +919,9 @@ details.fmt .md{margin:4px 0 8px}
     <div class="srow" id="sgalrow"><span>Geteilte Schriften<small>übernehmen, auf neue Versionen prüfen oder deine eigene für andere hochladen</small></span><span class="sbtns"><button class="b" id="sgal">Ansehen</button><button class="b" id="sshare">Hochladen …</button></span></div>
   </section>
   <section class="sgrp"><h3>Sicherung</h3>
-    <div class="srow"><span>Alles sichern<small id="sync">Schriften, Dokumente und Bearbeitungen in einer Datei. Alles liegt nur auf diesem Gerät.</small></span><button class="b" id="bak">Sicherung speichern</button></div>
+    <div class="srow"><span>Alles sichern<small id="sync">Schriften, Dokumente und Bearbeitungen in einer Datei. Alles liegt nur auf diesem Gerät.</small><small id="sbakt"></small></span><button class="b" id="bak">Sicherung speichern</button></div>
     <div class="srow"><span>Sicherung laden<small>fügt hinzu, was fehlt, und überschreibt nichts</small></span><button class="b" id="load">Datei wählen …</button></div>
+    <div class="srow"><span>Umziehen<small>auf ein neues Gerät oder eine neue Adresse, ohne etwas neu zu schreiben</small></span><button class="b" id="mvgo">So geht’s …</button></div>
     <div class="srow"><span>Speicher<small id="sstore">wird gemessen …</small></span><button class="b" id="spersist" hidden>Vor dem Löschen schützen</button></div>
     <input type="file" id="file" accept=".json,application/json" hidden>
   </section>
@@ -922,6 +940,20 @@ details.fmt .md{margin:4px 0 8px}
   <form id="pwf"><div class="pwl"><input id="pwi" type="password" aria-label="Passwort" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" maxlength="80" placeholder="Passwort"><button class="b" type="button" id="pweye" aria-pressed="false">Anzeigen</button></div>
   <p class="small pwerr" id="pwerr" role="alert"></p>
   <div class="row"><button class="b" type="button" id="pwx">Abbrechen</button><span class="grow"></span><button class="b p" type="submit" id="pwgo">Entsperren</button></div></form>
+</div>
+<div id="histsheet" class="modal" hidden role="dialog" aria-label="Frühere Fassungen">
+  <h2>Frühere Fassungen</h2>
+  <p class="small" id="histt" style="font-size:15px;margin:6px 0 0"></p>
+  <div class="hl" id="histl"></div>
+  <div class="row" style="margin:0"><span class="grow"></span><button class="b" id="histclose">Schließen</button></div>
+</div>
+<div id="mvsheet" class="modal" hidden role="dialog" aria-label="Umziehen">
+  <h2>Umziehen</h2>
+  <p class="small" style="font-size:15px;margin:6px 0 0">Schriften, Dokumente, Bearbeitungen, Lernstand und Aussehen kommen mit. Hier bleibt alles, bis du es selbst löschst.</p>
+  <ol class="mvs"><li id="mv1"><span>Speicher deine Umzugsdatei. Auf dem iPad am besten mit „In Dateien sichern“.</span><button class="b p" id="mvsave">Umzugsdatei speichern</button></li>
+    <li><span id="mv2t">Öffne die App auf dem neuen Gerät oder unter der neuen Adresse in Safari. Tipp dort auf Teilen → „Zum Home-Bildschirm“ und starte sie ab dann von dort. Das ist wichtig: Safari und das Symbol auf dem Home-Bildschirm haben getrennte Speicher.</span><a class="b" id="mvlink" target="_blank" rel="noopener" hidden>Neue Adresse öffnen</a></li>
+    <li><span>Tipp in der neuen App auf „Ich habe schon eine Sicherung“ und wähl die Datei aus. Passwörter für geschützte Schriften brauchst du dort nur für neue Versionen noch einmal.</span></li></ol>
+  <div class="row" style="margin:0"><span class="grow"></span><button class="b" id="mvclose">Schließen</button></div>
 </div>
 <div id="tplsheet" class="modal" hidden role="dialog" aria-label="Vorlage wählen">
   <h2>Mit einer Vorlage anfangen</h2>
@@ -971,7 +1003,7 @@ details.fmt .md{margin:4px 0 8px}
   <details id="wsbox" class="card"><summary><span>Mein Schreibstil für „<span id="wsfont"></span>“ <span class="small" id="wsstate" style="font-weight:400"></span></span></summary>
     <p class="small" style="margin:8px 0">Steht im Prompt, damit die KI so formuliert wie du. Gilt für die oben ausgewählte Schrift und wird mit ihr gespeichert und geteilt. Leer lassen, wenn du keinen Stil willst.</p>
     <textarea id="wstext" aria-label="Mein Schreibstil" spellcheck="false"></textarea>
-    <div class="row"><button class="b" id="wsmk" aria-expanded="false" aria-controls="wsown">Aus meinen Texten ableiten …</button><button class="b" id="wsdef" hidden>Vorschlag für nene wiederherstellen</button></div>
+    <div class="row"><button class="b" id="wsmk" aria-expanded="false" aria-controls="wsown">Aus meinen Texten ableiten …</button><button class="b" id="wsdef" hidden>Stil aus der Schriftdatei wiederherstellen</button></div>
     <div id="wsown" hidden>
       <p class="small" style="margin:12px 0 8px">Füg Texte ein, die du <b>selbst</b> geschrieben hast, zum Beispiel aus dem Heft, einer Klausur oder einem langen Chat. Ab etwa einer halben Seite klappt es, mit zwei bis drei verschiedenen Texten am besten. Die App zählt nur aus: Satzlänge, Satzanfänge, Verbindungswörter, Kommas. Das passiert auf deinem Gerät, ohne KI.</p>
       <textarea id="wssrc" aria-label="Eigene Texte" spellcheck="false" placeholder="Eigene Texte hier einfügen …"></textarea>
@@ -1052,7 +1084,7 @@ const SAMPLE='# Mein Wochenende\n\nLiebe Lena,\n\ndanke für deinen Brief! Die l
    Kleine Einstellungen liegen im localStorage. Schriften, Dokumente und Bearbeitungen liegen in IndexedDB, dort gibt es kein 5-MB-Limit.
    Beim Start kommt alles in den Arbeitsspeicher (ST.m): gelesen wird sofort daraus, geschrieben wird im Hintergrund.
    Kann der Browser kein IndexedDB, bleibt alles wie früher im localStorage. */
-const BIGK=/^hw\.(glyphs\.v1|text\.v1|doc\.|edits\.|rr\.)/,KIDB='hw.idb.v1';
+const BIGK=/^hw\.(glyphs\.v1|text\.v1|doc\.|edits\.|rr\.|hist\.)/,KIDB='hw.idb.v1';
 const ST={m:new Map(),db:null,on:false,ready:false,q:new Map(),busy:null,bc:null,warned:0,
   open(){return new Promise((ok,no)=>{let late=false;const tm=setTimeout(()=>{late=true;no(new Error('timeout'))},4000),end=(f,x)=>{clearTimeout(tm);f(x)};let r;
     try{r=indexedDB.open('handschrift',1)}catch(e){end(no,e);return}
@@ -1309,7 +1341,7 @@ function queueDb(f,k){
   {const e=(GS[f]||{})[k];if(e&&e.w&&e.v.some(v=>v.m))return}
   qT[id]=setTimeout(()=>{const e=(GS[f]||{})[k];if(!e)return;const body={c:k,f,t:e.t||0,v:JSON.stringify(e.v)};if(e.w)body.w=1;dbWrite(id,()=>ref(id).set(body))},700);
 }
-function persist(k){gen++;saveLocal();queueDb(S.font,k);sp()}
+function persist(k){gen++;saveLocal();bakMark();queueDb(S.font,k);sp()}
 function saveFonts(){FONTS.t=Date.now();ls.set(KF,JSON.stringify(FONTS));if(db&&uid){const b={list:JSON.stringify(FONTS.list),t:FONTS.t};dbWrite('fonts',()=>ref('fonts').set(b))}}
 function setSync(t){$('#sync').textContent=t}
 async function connectDb(){
@@ -1571,11 +1603,12 @@ function ownWords(){if(wdOwn&&Date.now()-wdOwn.t<4000)return wdOwn.m;const m=new
     for(const w of t.slice(0,60000).replace(/\$[^$\n]*\$/g,' ').match(/(?<![\p{L}\p{N}])\p{L}{2,14}(?![\p{L}\p{N}])/gu)||[])m.set(w,(m.get(w)||0)+1)}}catch(e){}wdOwn={t:Date.now(),m};return m}
 function wordsToDo(n=14){const own=ownWords(),sc=new Map(),known=w=>Array.from(w).every(c=>vars(c).length);
   FREQ.forEach((w,i)=>sc.set(w,45/(i+12)));for(const[w,k]of own)if(k>1||sc.has(w))sc.set(w,(sc.get(w)||0)+Math.min(8,k)*.7);
-  return[...sc].filter(([w])=>!vars(w).length&&!wdSkip.has(w)&&!/^\p{Lu}{2,}$/u.test(w)&&known(w)).map(([w,k])=>[w,k*(.6+Math.min(8,clen(w))*.1)]).sort((a,b)=>b[1]-a[1]).slice(0,n).map(x=>x[0])}
+  /* fehlt ganz: volle Punkte; nur eine Aufnahme: weniger, aber wer das Wort oft benutzt, sieht sonst immer dieselbe */
+  return[...sc].filter(([w])=>vars(w).length<2&&!wdSkip.has(w)&&!/^\p{Lu}{2,}$/u.test(w)&&known(w)).map(([w,k])=>[w,k*(.6+Math.min(8,clen(w))*.1)*(vars(w).length?.4:1)]).sort((a,b)=>b[1]-a[1]).slice(0,n).map(x=>x[0])}
 function wdUI(){const b=$('#wdol');if(!b||!$('#chk').open)return;const L=weakChars().miss.length>6?[]:wordsToDo();$('#wdo').hidden=!L.length;b.textContent='';
-  for(const w of L){const x=document.createElement('button');x.textContent=w;x.onclick=()=>wdGo(w);b.append(x)}}
+  for(const w of L){const x=document.createElement('button');x.textContent=w;if(vars(w).length){const t=document.createElement('small');t.textContent='2. Mal';x.append(' ',t)}x.onclick=()=>wdGo(w);b.append(x)}}
 function wdGo(w){cur=[];wordMode='list';select(w);const el=$('.write');if(el)el.scrollIntoView({behavior:'smooth',block:'start'})}
-function wdNext(done){const w=wordsToDo(2).filter(x=>x!==done)[0];wdUI();if(done)toast(`„${done}“ gespeichert.`);if(w)wdGo(w);else wdStop()}
+function wdNext(done){if(done)wdSkip.add(done);const w=wordsToDo(2).filter(x=>x!==done)[0];wdUI();if(done)toast(`„${done}“ gespeichert.`);if(w)wdGo(w);else wdStop()}
 function wdStop(){cur=[];wordMode=false;buildGrid();select('a');progress()}
 $('#wdskip').onclick=()=>{wdSkip.add(sel);wdNext()};
 $('#wdend').onclick=wdStop;
@@ -1875,7 +1908,9 @@ function buildRec(chars,seed,em,fat,R){
   const a=Array.from(txt).flatMap(c=>R.m.has(c)?[c]:expand(c)),mem=VMEM&&(VMEM.get('#')||(VMEM.set('#',{t:0,u:new Map()}),VMEM.get('#')));if(mem)mem.t++;
   /* selbst in der App geschriebene Wörter gehen vor */
   const mt=txt.match(/^([^\p{L}\p{N}]*)([\p{L}\p{N}](?:[\p{L}\p{N}-]*[\p{L}\p{N}])?)([^\p{L}\p{N}]*)$/u),hand=mt&&G()[mt[2]]&&G()[mt[2]].w?vars(mt[2]).filter(v=>!v.m):[];let own=null;
-  if(hand.length&&a.length===Array.from(txt).length){const i=clen(mt[1]);own={i,j:i+clen(mt[2]),v:hand[Math.floor(rng()*hand.length)]}}
+  /* gibt es das Wort auch als Aufnahme aus dem Heft, wechseln sich beide ab; zweimal hintereinander dieselbe Fassung nur, wenn es keine andere gibt */
+  if(hand.length&&a.length===Array.from(txt).length){const i=clen(mt[1]),nr=(R.m.get(mt[2])||[]).filter(c=>c.L===clen(mt[2])).length,n=hand.length+(nr?1:0)*Math.min(nr,3),K='own|'+mt[2];let p=Math.floor(rng()*n);if(VMEM){const q=VMEM.get(K);/* gleicher seed: dasselbe Wort noch einmal, weil es in die nächste Zeile rutscht */if(q&&q.s===seed)p=q.p;else if(q&&n>1&&Math.min(p,hand.length)===Math.min(q.p,hand.length)&&(p<hand.length||nr<2))p=(p+1)%n;VMEM.set(K,{p,s:seed})}
+    if(p<hand.length)own={i,j:i+clen(mt[2]),v:hand[p]}}
   let prev=null;const ps=tile(a,rng,R,mem,own),many=ps.length>1,wtl=wt0*(many?.024:.007),wwx=many?capS(N()*0.05*q,.14):0,iC=inkCap(R),top=iC.sat&&(S.evenp??1)>=1?iC.c:0;
   for(const p of ps){const u=p.u,nl=clen(u);let v=null,rec=false,g=null;
     if(p.own){v=norm(clean(own.v,u),u);g={v,src:own.v}}
@@ -2617,7 +2652,8 @@ $('#pdf').onclick=async()=>{
     await saveFile(fnBase()+'.pdf',blob,()=>{$('#pstat').textContent=EXH[h]||'PDF gespeichert. Im Teilen-Menü GoodNotes wählen oder die Datei aus „Dateien“ in GoodNotes importieren.'});
   }finally{b.disabled=false;syncDo()}
 };
-$('#bak').onclick=()=>saveFile('Handschrift-Sicherung '+new Date().toISOString().slice(0,10)+'.json',fullBackup(),()=>toast(`Sicherung gespeichert: ${FONTS.list.length} ${FONTS.list.length===1?'Schrift':'Schriften'} und ${DOCS.list.length} ${DOCS.list.length===1?'Dokument':'Dokumente'}.`));
+function bakSave(n,done){return saveFile(n+' '+new Date().toISOString().slice(0,10)+'.json',fullBackup(),()=>{bakSet({t:Date.now()});bakUI();done()})}
+$('#bak').onclick=()=>bakSave('Handschrift-Sicherung',()=>toast(`Sicherung gespeichert: ${FONTS.list.length} ${FONTS.list.length===1?'Schrift':'Schriften'} und ${DOCS.list.length} ${DOCS.list.length===1?'Dokument':'Dokumente'}.`));
 $('#load').onclick=()=>$('#file').click();
 $('#file').onchange=async e=>{
   const fl=e.target.files[0];e.target.value='';if(!fl)return;
@@ -3302,7 +3338,7 @@ const LNF={size:v=>Math.round(v*100)+' %',wide:v=>Math.round(v*100)+' %',slant:v
    Hefte lesen (EX), Wörter zerlegen (ZL), Unsicheres zeigen, in eine Schrift übernehmen. LN hält den laufenden Durchgang */
 let LN=null;const LNSTOP={},lnZ=n=>n.toLocaleString('de'),lnW=n=>n===1?'1 Wort':lnZ(n)+' Wörter',lnWd=n=>n===1?'1 Wort':lnZ(n)+' Wörtern';
 const lnOpen=()=>{if(!LN||!LN.busy){LN=null;$('#lnres').textContent=''}overlay('lnsheet',true)};
-$('#lnopen').onclick=lnOpen;$('#lnopen2').onclick=lnOpen;$('#lnopen3').onclick=lnOpen;
+$('#lnopen2').onclick=lnOpen;$('#lnopen3').onclick=lnOpen;
 $('#lnclose').onclick=()=>{if(LN){LN.stop=1;LN=null;$('#lnres').textContent=''}overlay('lnsheet',false)};
 $('#lnpick').onclick=()=>$('#lnfile').click();
 $('#lnfile').onchange=async e=>{const fl=[...e.target.files];e.target.value='';if(!fl.length)return;if(LN)LN.stop=1;
@@ -3813,7 +3849,7 @@ function importFont(o,src){
   let fid;
   if(!anyIn('main')){fid='main';const f=FONTS.list.find(x=>x.id==='main');if(f)f.name=name}
   else{fid=Date.now().toString(36);FONTS.list.push({id:fid,name})}
-  alignG(map);GS[fid]=map;saveLocal(fid);for(const c in map)queueDb(fid,c);{const ent=FONTS.list.find(x=>x.id===fid);if(ent&&o.style&&typeof o.style==='object')ent.st=o.style;if(ent&&okProf(o.prof)){ent.pf=o.prof;if(o.style&&typeof o.style==='object')ent.st0={...o.style}}if(ent&&typeof o.writing==='string')ent.ws=o.writing.slice(0,4000)}saveFonts();
+  alignG(map);GS[fid]=map;saveLocal(fid);for(const c in map)queueDb(fid,c);{const ent=FONTS.list.find(x=>x.id===fid);if(ent&&o.style&&typeof o.style==='object')ent.st=o.style;if(ent&&okProf(o.prof)){ent.pf=o.prof;if(o.style&&typeof o.style==='object')ent.st0={...o.style}}if(ent&&typeof o.writing==='string')ent.ws=ent.ws0=o.writing.slice(0,4000)}saveFonts();
   if(src){const m=JSON.parse(ls.get('hw.took.v1')||'{}');m[src]=fid;ls.set('hw.took.v1',JSON.stringify(m))}
   setFont(fid);toast(`„${name}“ übernommen: ${cntT(map)}.`);$('#welcome').hidden=true;return fid;
 }
@@ -3938,7 +3974,7 @@ async function loadGallery(force){
         b.onclick=()=>{const fid=tk.fid,ei=()=>FONTS.list.findIndex(x=>x.id===fid),old={g:JSON.stringify(GS[fid]||{}),e:JSON.stringify(FONTS.list[ei()]),s:Object.fromEntries(STK.map(k=>[k,S[k]])),v:tk.ver};
           const r=mergeFont(fid,one.glyphs,one.old);setTook2(f.file,fid,ver);if(S.font!==fid)setFont(fid);else{fontUI();buildGrid();select(sel);progress();sp()}
           const p0=(FONTS.list[ei()]||{}).st0,sty0=one.style&&typeof one.style==='object'?one.style:null,sty=sty0&&p0&&STK.every(k=>typeof sty0[k]!=='number'||Math.abs(sty0[k]-p0[k])<.005)?null:sty0,setAll=o=>{for(const k of STK)if(typeof o[k]==='number')S[k]=o[k];ls.set(KS,JSON.stringify(S));keepStyle();syncSet();schedule();sp()};
-          {const ent=FONTS.list[ei()];if(ent&&okProf(one.prof)){ent.pf=one.prof;if(sty)ent.st0={...sty}}if(ent&&typeof one.writing==='string'&&typeof ent.ws!=='string')ent.ws=one.writing.slice(0,4000)}
+          {const ent=FONTS.list[ei()];if(ent&&okProf(one.prof)){ent.pf=one.prof;if(sty)ent.st0={...sty}}if(ent&&typeof one.writing==='string'){const w0=one.writing.slice(0,4000);if(typeof ent.ws!=='string'||ent.ws===ent.ws0)ent.ws=w0;ent.ws0=w0}}
           /* Die Regler gehören zur Schrift: bringt die neue Fassung andere Werte mit, gelten die. Sonst bleibt, was man selbst eingestellt hat. Rückgängig holt Proben und Regler zurück */
           const moved=!!sty&&STK.some(k=>typeof sty[k]==='number'&&Math.abs(sty[k]-S[k])>.005);if(sty)setAll(sty);saveFonts();gen++;syncSet();schedule();
           const done=()=>{b.textContent='Aktuell';b.classList.remove('p');b.disabled=true;card.classList.remove('upd');info.textContent=info.textContent.replace(' · neue Version!','');galUpd.delete(f.file);galDot()};done();
@@ -4002,7 +4038,7 @@ function popClose(back=true){if(!POP)return;const p=POP;POP=null;p.anchor.setAtt
   document.removeEventListener('pointerdown',popOut,true);document.removeEventListener('keydown',popKey,true);if(back)p.anchor.focus({preventScroll:true})}
 function popOut(e){if(POP&&!POP.el.contains(e.target)&&!POP.anchor.contains(e.target))popClose(false)}
 function popKey(e){if(!POP)return;if(e.key==='Escape'){e.preventDefault();e.stopPropagation();popClose();return}
-  if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();const it=[...POP.el.querySelectorAll('[role=option],[role=menuitem],.pfoot button:not(:disabled)')],i=it.indexOf(document.activeElement);
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();const it=[...POP.el.querySelectorAll('[role=option]:not([hidden]),[role=menuitem],.pfoot button:not(:disabled)')],i=it.indexOf(document.activeElement);
     const n=it[(i+(e.key==='ArrowDown'?1:-1)+it.length)%it.length];if(n)n.focus()}}
 function popOpen(anchor,el,o={}){
   if(POP&&POP.el===el){popClose();return}popClose(false);
@@ -4027,8 +4063,12 @@ function pickSelect(sel,o={}){
   const lab=document.querySelector(`label[for="${sel.id}"]`);if(lab)lab.htmlFor=btn.id;
   const pop=document.createElement('div');pop.className='pop';pop.hidden=true;pop.innerHTML=(o.title?`<div class="ptitle">${o.title}</div>`:'')+'<div class="plist" role="listbox"></div>';
   const list=pop.querySelector('.plist');if(o.foot)pop.append(o.foot);document.body.append(pop);
+  /* Suche: o.search(Wert, Suchtext) liefert false, true oder einen Textausschnitt [davor, Treffer, danach] */
+  let q=null,none=null;if(o.search){q=document.createElement('input');q.type='search';q.className='psearch';q.placeholder=o.searchName||'Suchen';q.setAttribute('aria-label',q.placeholder);q.autocomplete='off';none=document.createElement('p');none.className='pnone';none.textContent='Nichts gefunden.';none.hidden=true;list.before(q);list.after(none);
+    q.addEventListener('input',()=>{const t=q.value.trim().toLocaleLowerCase('de');let n=0;for(const b of list.children){const r=!t||o.search(b.dataset.v,t);b.hidden=!r;if(r)n++;const old=b.querySelector('.phit');if(old)old.remove();
+      if(t&&Array.isArray(r)){const h=document.createElement('span'),m=document.createElement('b');h.className='phit';m.textContent=r[1];h.append(r[0],m,r[2]);b.querySelector('.pl').append(h)}}none.hidden=n>0})}
   const upd=()=>{const op=sel.selectedOptions[0];btn.querySelector('.pkv').textContent=op?op.textContent:'';btn.disabled=sel.disabled;btn.setAttribute('aria-label',(lab?lab.textContent+': ':'')+(op?op.textContent:''))};
-  const build=()=>{list.textContent='';for(const op of sel.options){const b=document.createElement('button');b.type='button';b.setAttribute('role','option');b.setAttribute('aria-selected',String(op.selected));b.dataset.v=op.value;
+  const build=()=>{list.textContent='';if(q){q.value='';q.hidden=sel.options.length<4;none.hidden=true}for(const op of sel.options){const b=document.createElement('button');b.type='button';b.setAttribute('role','option');b.setAttribute('aria-selected',String(op.selected));b.dataset.v=op.value;
     b.innerHTML='<span class="pck" aria-hidden="true"></span><span class="pl"></span>';b.querySelector('.pl').textContent=op.textContent;if(o.extra)o.extra(b,op);list.append(b)}};
   list.addEventListener('click',e=>{const b=e.target.closest('[role=option]');if(!b)return;popClose();if(sel.value!==b.dataset.v){sel.value=b.dataset.v;sel.dispatchEvent(new Event('change',{bubbles:true}))}});
   btn.addEventListener('click',()=>{if(!(POP&&POP.el===pop))build();popOpen(btn,pop,{min:o.min});if(POP&&o.after)o.after(pop)});
@@ -4075,7 +4115,9 @@ document.querySelectorAll('.tools,.exhead .seg,#edtools').forEach(scrollFade);
 const FPICK=pickSelect($('#font'),{title:'Schrift',foot:$('#fontfoot'),min:280,extra:(b,op)=>{const cv=document.createElement('canvas');cv.className='pfont';cv.setAttribute('aria-hidden','true');b.append(cv);
   requestAnimationFrame(()=>{if(!inkOn(cv,op.textContent.slice(0,30),{glyphs:GS[op.value]||{},fid:op.value,em:24,lw:1.3,color:cssColor('--tinte'),seed:3}))cv.remove();else b.classList.add('hasf')})}});
 const relT=t=>{if(!t)return'';const m=Math.round((Date.now()-t)/6e4);return m<1?'gerade eben':m<60?`vor ${m} Min.`:m<1440?`vor ${Math.round(m/60)} Std.`:m<2880?'gestern':new Date(t).toLocaleDateString('de-DE',{day:'numeric',month:'short'})};
-const DPICK=pickSelect($('#doc'),{title:'Dokumente',foot:$('#docfoot'),min:300,extra:(b,op)=>{const d=DOCS.list.find(x=>x.id===op.value);const t=document.createElement('span');t.className='pmeta';t.textContent=relT(d&&d.t);b.append(t)}});
+const DPICK=pickSelect($('#doc'),{title:'Dokumente',foot:$('#docfoot'),min:300,searchName:'In allen Dokumenten suchen',
+  search:(id,t)=>{const d=DOCS.list.find(x=>x.id===id);if(!d)return false;const x=(id===DOCS.cur?text:ls.get(docKey(id))||'').replace(/\s+/g,' '),i=x.toLocaleLowerCase('de').indexOf(t);if(docName(d).toLocaleLowerCase('de').includes(t))return true;
+    return i<0?false:[(i>18?'…':'')+x.slice(Math.max(0,i-18),i),x.slice(i,i+t.length),x.slice(i+t.length,i+t.length+40)]},extra:(b,op)=>{const d=DOCS.list.find(x=>x.id===op.value);const t=document.createElement('span');t.className='pmeta';t.textContent=relT(d&&d.t);b.append(t)}});
 $('#pages').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)tab(b.dataset.go)});
 $('#docplus').onclick=()=>popOpen($('#docplus'),$('#docmenu'),{min:280});
 pickSelect($('#gncpg'),{min:220});
@@ -4110,7 +4152,7 @@ $('#lktitle').oninput=e=>lookSet('title',e.target.value.trim().slice(0,24));
 $('#lktitle').onkeydown=e=>{if(e.key==='Enter')e.target.blur()};
 $('#lkreset').onclick=()=>{LOOK={};ls.del(KLOOK);$('#lktitle').value='';lookApply();lookUI();toast('Die App sieht wieder aus wie am Anfang.')};
 function lsBytes(){let b=0;for(const[k,v]of ST.m)b+=k.length+v.length;try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);b+=(k.length+(localStorage.getItem(k)||'').length)*2}}catch(e){}return b}
-async function setUI(){thUI();lookUI();const f=curF();$('#sfname').textContent=`„${f?f.name:'Meine Schrift'}“, zum Weitergeben oder für andere Apps`;$('#sgalrow').hidden=!GAL;
+async function setUI(){thUI();lookUI();bakUI();const f=curF();$('#sfname').textContent=`„${f?f.name:'Meine Schrift'}“, zum Weitergeben oder für andere Apps`;$('#sgalrow').hidden=!GAL;
   const mb=lsBytes()/1048576;$('#sstore').textContent=`${mb.toFixed(1).replace('.',',')} MB belegt.`+(ST.on?'':' Dieser Browser erlaubt etwa 5 MB, mach bei vielen Schriften ab und zu eine Sicherung.');
   if(ST.on)try{const q=((await navigator.storage.estimate()).quota||0)/1073741824;if(q>=1)$('#sstore').textContent+=` Platz ist für etwa ${q<10?q.toFixed(1).replace('.',','):Math.round(q)} GB.`}catch(e){}
   try{if(navigator.storage&&navigator.storage.persisted){const ps=await navigator.storage.persisted();$('#spersist').hidden=ps;if(ps)$('#sstore').textContent+=' Vor dem automatischen Löschen geschützt.'}}catch(e){}
@@ -4139,25 +4181,29 @@ function restoreBackup(o,nd=0){let fN=0,k=0;const ids={},fresh=!FONTS.list.some(
     if(ent&&anyIn(id)&&!same){const tw=FONTS.list.find(x=>x.id!==id&&anyIn(x.id)&&sameHand(GS[x.id],map));if(tw){ent=tw;id=tw.id}else{id=(Date.now()+Object.keys(ids).length).toString(36);ent=null}}
     const neu=!ent||!anyIn(id);if(!ent){ent={id,name:'Schrift'};FONTS.list.push(ent)}
     if(neu){ent.name=String(ft.name||'Schrift').slice(0,30);fN++}
-    if(obj(ft.st)&&(neu||!ent.st))ent.st=nums(ft.st);if(obj(ft.st0)&&!ent.st0)ent.st0=nums(ft.st0);if(okProf(ft.pf)&&!ent.pf)ent.pf=ft.pf;if(typeof ft.ws==='string'&&typeof ent.ws!=='string')ent.ws=ft.ws.slice(0,4000);
+    if(obj(ft.st)&&(neu||!ent.st))ent.st=nums(ft.st);if(obj(ft.st0)&&!ent.st0)ent.st0=nums(ft.st0);if(okProf(ft.pf)&&!ent.pf)ent.pf=ft.pf;if(typeof ft.ws==='string'&&typeof ent.ws!=='string')ent.ws=ft.ws.slice(0,4000);if(typeof ft.ws0==='string'&&typeof ent.ws0!=='string')ent.ws0=ft.ws0.slice(0,4000);
     if(neu){const now=Date.now();for(const c in map){map[c].t=now;queueDb(id,c)}GS[id]=map;saveLocal(id);gen++}else k+=mergeFont(id,map).k;ids[ft.id]=id}
   if(!Object.keys(ids).length&&!nd){toast('In dieser Sicherung ist nichts, was sich laden lässt.');return}
   if(obj(o.took)){const T=took2();for(const p in o.took){const e=o.took[p];if(!T[p]&&e&&ids[e.fid]&&typeof e.ver==='string')setTook2(p,ids[e.fid],e.ver)}}
   /* leeres Gerät: auch die übrigen Einstellungen übernehmen */
   if(fresh&&obj(o.settings))for(const q in DEF)if(q!=='font'&&typeof o.settings[q]===typeof DEF[q])S[q]=o.settings[q];
+  if(fresh&&(o.theme==='light'||o.theme==='dark')&&!ls.get(KTH)){ls.set(KTH,o.theme);document.documentElement.dataset.theme=o.theme;thUI()}
+  if(fresh&&typeof o.probe==='string'&&o.probe.trim()&&!ls.get('hw.probe.v1')){$('#ptext').value=o.probe.slice(0,300);ls.set('hw.probe.v1',$('#ptext').value)}
+  /* leeres Gerät: das unberührte Beispiel weglegen und das zuletzt benutzte Dokument öffnen */
+  if(fresh&&nd&&text===SAMPLE&&DOCS.list.length>1){const c=DOCS.cur;DOCS.list=DOCS.list.filter(x=>x.id!==c);if(c==='d0')ls.set(KT,'');const nx=[...DOCS.list].sort((a,b)=>(b.t||0)-(a.t||0))[0];DOCS.cur='';docSave();docOpen(nx.id)}
   if(fresh&&obj(o.look)&&!Object.keys(LOOK).length){LOOK=lookOk(o.look);if(Object.keys(LOOK).length){ls.set(KLOOK,JSON.stringify(LOOK));lookApply();lookUI()}}
   saveFonts();const to=fresh&&obj(o.settings)&&ids[o.settings.font]||fresh&&ids[(o.fonts.find(f=>f&&ids[f.id])||{}).id];$('#welcome').hidden=true;setFont(to||S.font);
   if(obj(o.learn)){const st=lrLoad();let ch=0;for(const k in o.learn){const x=o.learn[k];if(/^\d+$/.test(k)&&Array.isArray(x)&&Number.isFinite(x[0])&&Number.isFinite(x[1])&&!st[k]){st[k]=[Math.max(0,Math.min(5,x[0]|0)),x[1]|0];ch++}}if(ch)lrSave(st)}
   const w=[];if(fN)w.push(fN===1?'1 Schrift':fN+' Schriften');if(k)w.push(k===1?'1 neue Variante':k+' neue Varianten');if(nd)w.push(nd===1?'1 Dokument':nd+' Dokumente');
   toast(w.length?'Aus der Sicherung geladen: '+w.join(', ')+'.':'Alles aus dieser Sicherung ist schon da.')}
 function fullBackup(){docStore();docSave();
-  const docs=DOCS.list.map(d=>({id:d.id,name:d.name||'',t:d.t||0,...(d.pg?{pg:d.pg}:{}),text:ls.get(docKey(d.id))??'',edits:ls.get(edKey(d.id))||null}));
-  return JSON.stringify({format:'handschrift-backup',version:3,saved:new Date().toISOString(),fonts:FONTS.list,glyphs:GS,settings:S,took:took2(),docs,learn:lrLoad(),look:LOOK})}
+  const docs=DOCS.list.map(d=>({id:d.id,name:d.name||'',t:d.t||0,...(d.pg?{pg:d.pg}:{}),text:ls.get(docKey(d.id))??'',edits:ls.get(edKey(d.id))||null,...(ls.get('hw.rr.'+d.id)?{rr:ls.get('hw.rr.'+d.id)}:{})}));
+  return JSON.stringify({format:'handschrift-backup',version:3,saved:new Date().toISOString(),fonts:FONTS.list,glyphs:GS,settings:S,took:took2(),docs,learn:lrLoad(),look:LOOK,theme:ls.get(KTH)||'',probe:ls.get('hw.probe.v1')||''})}
 function docsImport(arr){let n=0;docStore();const have=new Set(DOCS.list.map(x=>x.id===DOCS.cur?text:ls.get(docKey(x.id))??''));
   for(const d of arr){if(!d||typeof d.id!=='string'||!/^d[0-9a-z]{0,24}$/.test(d.id)||typeof d.text!=='string')continue;
     const ex=DOCS.list.find(x=>x.id===d.id);if(have.has(d.text))continue;have.add(d.text);
     const id=ex?'d'+Date.now().toString(36)+n+Math.floor(Math.random()*1e4).toString(36):d.id;n++;
-    DOCS.list.push({id,name:String(d.name||'').slice(0,40),t:+d.t||Date.now(),...(d.pg&&typeof d.pg==='object'?{pg:d.pg}:{})});ls.set(docKey(id),d.text);if(typeof d.edits==='string')ls.set(edKey(id),d.edits)}
+    DOCS.list.push({id,name:String(d.name||'').slice(0,40),t:+d.t||Date.now(),...(d.pg&&typeof d.pg==='object'?{pg:d.pg}:{})});ls.set(docKey(id),d.text);if(typeof d.edits==='string')ls.set(edKey(id),d.edits);if(typeof d.rr==='string'&&d.rr.length<60000)ls.set('hw.rr.'+id,d.rr)}
   if(n){docSave();docUI()}return n}
 
 /* ---------- Vorlagen ---------- */
@@ -4275,7 +4321,6 @@ function introOpen(){introShow(0);overlay('intro',true)}
 function introDone(){ls.set('hw.intro.v1','1');overlay('intro',false)}
 $('#inext').onclick=()=>IST===INTRO.length-1?introDone():introShow(IST+1);
 $('#iback').onclick=()=>introShow(IST-1);$('#iskip').onclick=introDone;
-$('#introopen').onclick=()=>{overlay('drawer',false);introOpen()};
 
 /* ---------- prompt for other AIs ---------- */
 const AIP=`Du schreibst Text für meine Handschrift-App. Ich kopiere deine Antwort dort hinein, und die App schreibt sie in meiner Handschrift auf Notizbuchpapier. Halte dich genau an diese Regeln:
@@ -4318,33 +4363,18 @@ STIL: Schreib so, wie ein Mensch von Hand schreiben würde.
 
 Meine Aufgabe:
 `;
-/* Schreibstil pro Schrift: so formuliert die Person, der die Schrift gehört. Für nene aus ihren Heften abgeleitet. */
-const NENE_WS=`Ich gehe zur Schule und schreibe wie in meinen Schulheften, nicht wie eine KI:
-- Kurze, einfache Sätze. Wenn Nebensätze, dann meist mit „um … zu“, „indem“, „sobald“ oder „welche/welcher“.
-- Typische Verbindungswörter: „Zunächst“, „Auch“, „Dabei“, „Dadurch“, „also“, „aber auch“.
-- Oft „man“: „Man betrachtet also nur die eigenen Gedanken.“
-- Einfache Alltagswörter. Keine KI-Floskeln wie „Zusammenfassend lässt sich sagen“, „Es ist wichtig zu beachten“ oder „Insgesamt zeigt sich“.
-- Kommas sparsam, vor „um … zu“ und „welche“ lasse ich sie oft weg.
-- Textarbeit: Absatzangabe als eigene Zeile („Abs. 2“), darunter 1–2 Sätze, was dort steht. Zitate mit Zeilenangabe: (Z. 31-33) „…“.
-- Stilmittel so: Metapher (Z. 31-33) „…“ soll eine Veranschaulichung der neuen Regelung sein.
-- Analysen fangen direkt mit Autor und Absicht an: „Hessel möchte in seinem Essay „Empört euch“ die Leser dazu bewegen …“
-- Notizen als kurze Stichpunkte ohne Verb und ohne Punkt am Ende: „- Dunkelheit als Stilmittel“, „- Hexen als Zeichen“, „- Schnelle Schnitte“.
-- Lieber knapp: Es soll wie ein Hefteintrag aussehen, nicht wie ein Aufsatz.
-
-Beispiele aus meinem Heft:
-Abs. 2
-Beim Denken teilt man seine Gedanken in Abschnitte auf welche man anschließend verbindet und als ein Ganzes betrachtet um Gedanken zu ordnen und zu verstehen.
-Abs. 7
-Sprache entsteht durch bewusstes Nachdenken. Sobald ein Mensch seine Umwelt bewusst wahrnimmt entsteht Sprache um sich in der Umwelt zu orientieren.
-
-Hessel möchte in seinem Essay „Empört euch“ die Leser dazu bewegen gesellschaftliche Missstände wahrzunehmen und sich gegen die Missstände zu engagieren. Dabei wendet er sich an die Jugend welche er in der Verantwortung sieht. Zunächst nutzt er seine Erfahrung und Mitgliedschaft in der Résistance um Glaubwürdigkeit und Autorität zu gewinnen. Auch spricht er die Leser mit „Empört euch“ direkt an.`;
 const isNene=f=>!!f&&/nene/i.test(f.name||'');
-const wsOf=f=>!f?'':typeof f.ws==='string'?f.ws:isNene(f)?NENE_WS:'';
+/* Schreibstil pro Schrift: so formuliert die Person, der die Schrift gehört. Er kommt mit der Schriftdatei (Feld writing), ws ist der eigene Stand, ws0 der aus der Datei */
+const wsOf=f=>f&&typeof f.ws==='string'?f.ws:'';
+/* Geräte, die den Stil noch nicht haben: aus der geteilten Datei holen, wenn sie hier schon freigeschaltet ist */
+const wsTry=new Set();
+async function wsPull(){const f=curF();if(!GAL||!f||typeof f.ws0==='string'||wsTry.has(f.id))return;wsTry.add(f.id);const T=took2(),p=Object.keys(T).find(k=>T[k]&&T[k].fid===f.id)||(isNene(f)?'fonts/schrift-von-nene04673-bit.json':'');if(!p)return;
+  try{const r=await fetch(p,{cache:'no-store'});if(!r.ok)return;let o=await r.json();if(isLocked(o))o=await openKnown(o);if(!o||typeof o.writing!=='string')return;f.ws0=o.writing.slice(0,4000);if(typeof f.ws!=='string')f.ws=f.ws0;saveFonts();aiRefresh()}catch(e){wsTry.delete(f.id)}}
 const aiPrompt=()=>{const w=wsOf(curF()).trim();return w?AIP.replace('\nMeine Aufgabe:\n',`\nMEIN SCHREIBSTIL (die Formatierungsregeln oben gelten trotzdem):\nÜberleg dir zuerst, was inhaltlich hineinmuss. Schreib es dann so auf, wie ich es aufschreiben würde. Satzbau und Wortwahl nimmst du aus meinen Beispielen, den Inhalt nicht. Steht hier etwas anderes als oben unter STIL, gilt das hier.\n${w}\n\nMeine Aufgabe:\n`):AIP};
 function aiRefresh(){const f=curF();$('#wsfont').textContent=(f&&f.name)||'Schrift';const w=wsOf(f);if(document.activeElement!==$('#wstext'))$('#wstext').value=w;
-  $('#wsstate').textContent=w.trim()?'· aktiv':'· leer';$('#wsdef').hidden=!isNene(f)||w===NENE_WS;$('#aip').textContent=aiPrompt()}
+  $('#wsstate').textContent=w.trim()?'· aktiv':'· leer';$('#wsdef').hidden=!f||typeof f.ws0!=='string'||w===f.ws0;$('#aip').textContent=aiPrompt()}
 $('#wstext').addEventListener('input',()=>{const f=curF();if(!f)return;f.ws=$('#wstext').value;saveFonts();aiRefresh()});
-$('#wsdef').onclick=()=>{const f=curF();if(!f)return;f.ws=NENE_WS;saveFonts();$('#wstext').value=NENE_WS;aiRefresh()};
+$('#wsdef').onclick=()=>{const f=curF();if(!f||typeof f.ws0!=='string')return;f.ws=f.ws0;saveFonts();$('#wstext').value=f.ws;aiRefresh()};
 $('#aip').textContent=AIP;
 $('#aicopy').onclick=async()=>{try{await navigator.clipboard.writeText(aiPrompt());toast('Prompt kopiert. Jetzt in die andere KI einfügen und deine Aufgabe dahinter schreiben.')}catch(e){const r=document.createRange();r.selectNodeContents($('#aip'));const sl=getSelection();sl.removeAllRanges();sl.addRange(r);toast('Kopieren geht hier nicht automatisch. Der Text ist markiert, tipp auf „Kopieren“.')}};
 
@@ -4444,11 +4474,13 @@ function mdApply(k){
 }
 $('#tools').addEventListener('pointerdown',e=>{if(e.target.closest('button'))e.preventDefault()});
 $('#tools').addEventListener('click',e=>{const b=e.target.closest('button');if(b)mdApply(b.dataset.md)});
-const OVL=['drawer','aisheet','exsheet','gncsheet','gnrsheet','lnsheet','tplsheet','intro','setsheet','pwsheet','lrsheet'];
+const OVL=['drawer','aisheet','exsheet','gncsheet','gnrsheet','lnsheet','tplsheet','intro','setsheet','pwsheet','lrsheet','histsheet','mvsheet'];
 function overlay(id,on){if(id==='pwsheet'&&!on)pwDone(null);if(typeof popClose==='function')popClose(false);$('#'+id).hidden=!on;if(on&&typeof hwTitles==='function')hwTitles();$('#scrim').hidden=!OVL.some(k=>$('#'+k).hidden===false);document.body.classList.toggle('drawer-only',!$('#drawer').hidden&&OVL.every(k=>k==='drawer'||$('#'+k).hidden))}
-$('#setopen').onclick=$('#setopen2').onclick=()=>overlay('drawer',true);
+$('#setopen2').onclick=()=>overlay('drawer',true);
+if(ls.get('hw.more.v1')==='1')$('#more').open=true;
+$('#more').addEventListener('toggle',()=>{$('#more').open?ls.set('hw.more.v1','1'):ls.del('hw.more.v1');requestAnimationFrame(rngAll)});
 $('#dclose').onclick=()=>overlay('drawer',false);
-$('#aiopen').onclick=()=>{aiRefresh();overlay('aisheet',true)};
+$('#aiopen').onclick=()=>{aiRefresh();wsPull();overlay('aisheet',true)};
 $('#aiclose').onclick=()=>overlay('aisheet',false);
 $('#scrim').onclick=()=>OVL.forEach(k=>overlay(k,false));
 addEventListener('keydown',e=>{if(e.key==='Escape'){OVL.forEach(k=>overlay(k,false));$('#edtx').hidden=true}});
@@ -4469,7 +4501,7 @@ $('#sreset').onclick=()=>{for(const k of ['slant','wide','wsp','lift','morph','p
 
 /* ---------- text + settings ---------- */
 const ta=$('#ta');
-ta.addEventListener('input',()=>{text=ta.value;ls.set(docKey(),text);tnote();schedule();docTouch()});
+ta.addEventListener('input',()=>{histKeep(ta.value);text=ta.value;bakMark();ls.set(docKey(),text);tnote();schedule();docTouch()});
 function tnote(){$('#tnote').textContent=text===SAMPLE?'Beispieltext. Ersetze ihn durch deinen eigenen.':text.length+' Zeichen';lrBadge()}
 /* ---------- Dokumente ---------- */
 const docSave=()=>ls.set(KD,JSON.stringify(DOCS));
@@ -4486,6 +4518,39 @@ function docOpen(id){if(id===DOCS.cur){docUI();return}docStore();DOCS.cur=id;doc
 function newDoc(t='',name=''){docStore();const id='d'+Date.now().toString(36)+Math.floor(Math.random()*1e4).toString(36);
   DOCS.list.push({id,name,t:Date.now(),pg:Object.fromEntries(PGK.map(k=>[k,S[k]]))});ls.set(docKey(id),t);docSave();DOCS.cur='';docOpen(id);return id}
 $('#doc').onchange=()=>docOpen($('#doc').value);
+/* Frühere Fassungen: vor der ersten Änderung nach dem Öffnen, danach alle zehn Minuten und immer, wenn viel Text auf einmal verschwindet */
+const HMAX=24,histKey=(id=DOCS.cur)=>'hw.hist.'+id;let hAt={id:null,t:0};
+function histLoad(id){try{const a=JSON.parse(ls.get(histKey(id))||'[]');return Array.isArray(a)?a.filter(x=>x&&typeof x.x==='string'&&typeof x.t==='number'):[]}catch(e){return[]}}
+function histPut(x,force){if(!x.trim()||x===SAMPLE)return;let a=histLoad();const i=a.findIndex(q=>q.x===x);if(i===0&&!force)return;if(i>=0)a.splice(i,1);const e=JSON.stringify(ED);a.unshift({t:Date.now(),x,...(e.length<60000&&e!=='{"w":{},"ink":[],"tx":[]}'?{e}:{})});
+  /* die neuesten acht ganz, davor eine pro Tag */
+  const day=new Set();a=a.filter((q,j)=>{if(j<8)return true;const d=new Date(q.t).toDateString();if(day.has(d))return false;day.add(d);return true}).slice(0,HMAX);let n=0;a=a.filter(q=>(n+=q.x.length+(q.e||'').length)<600000);ls.set(histKey(),JSON.stringify(a))}
+function histKeep(nw){const now=Date.now(),old=text,lost=old.length-nw.length;if(nw===old)return;if(hAt.id!==DOCS.cur||now-hAt.t>6e5||lost>120&&lost>old.length*.25){histPut(old);hAt={id:DOCS.cur,t:now}}}
+const histWhen=t=>{const d=new Date(t),h=d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'}),n=new Date(),y=new Date(n-864e5);return(d.toDateString()===n.toDateString()?'Heute':d.toDateString()===y.toDateString()?'Gestern':d.toLocaleDateString('de-DE',{day:'numeric',month:'long',...(d.getFullYear()!==n.getFullYear()?{year:'numeric'}:{})}))+', '+h};
+/* erste Stelle, an der sich eine Fassung vom jetzigen Text unterscheidet */
+function histDiff(a,b){let i=0;while(i<a.length&&i<b.length&&a[i]===b[i])i++;const s=Math.max(0,i-12);return(s?'… ':'')+a.slice(s,s+90).replace(/\s+/g,' ').trim()}
+function histUI(){const L=histLoad().filter(q=>q.x!==text),b=$('#histl');b.textContent='';$('#histt').textContent=L.length?`Von „${docName(curDoc())}“. Tipp eine Fassung an, um sie anzusehen. Beim Zurückholen bleibt auch der jetzige Text erhalten.`:'Von diesem Dokument gibt es noch keine frühere Fassung. Die App merkt sich ab jetzt automatisch ältere Stände, wenn du etwas änderst.';
+  for(const q of L){const d=document.createElement('details'),m=document.createElement('summary'),w=document.createElement('b'),n=document.createElement('span'),i=document.createElement('i'),p=document.createElement('pre'),r=document.createElement('div'),g=document.createElement('button');
+    w.textContent=histWhen(q.t);n.textContent=q.x.length.toLocaleString('de-DE')+' Zeichen';i.textContent=histDiff(q.x,text);p.textContent=q.x;r.className='row';g.className='b p';g.textContent='Diese Fassung zurückholen';g.onclick=()=>histBack(q);m.append(w,n,i);r.append(g);d.append(m,p,r);b.append(d)}}
+function histSet(x,e){histPut(text,true);hAt={id:DOCS.cur,t:Date.now()};if(e!==undefined)ls.set(edKey(),e||'{}');text=x;ta.value=x;ls.set(docKey(),x);ED=edLoad();EUNDO=[];$('#edundo').disabled=true;edBadge();tnote();docTouch();docUI();bakMark();if(!$('#text').hidden)renderPreview()}
+function histBack(q){const x=text,e=JSON.stringify(ED);histSet(q.x,q.e||'');overlay('histsheet',false);toast('Fassung von '+histWhen(q.t).replace(/^./,c=>c.toLowerCase())+' ist wieder da.',()=>histSet(x,e))}
+$('#dochist').onclick=()=>{histUI();setTimeout(()=>overlay('histsheet',true),0)};
+$('#histclose').onclick=()=>overlay('histsheet',false);
+/* An die Sicherung erinnern: t letzte Sicherung, c letzte Änderung, s Ruhe bis, f zuerst gesehen */
+const KBAK='hw.bak.v1',bakGet=()=>{try{const o=JSON.parse(ls.get(KBAK)||'{}');return o&&typeof o==='object'?o:{}}catch(e){return{}}},bakSet=o=>ls.set(KBAK,JSON.stringify({...bakGet(),...o}));let bakC=0;
+function bakMark(){const n=Date.now();if(n-bakC>60000){bakC=n;bakSet({c:n})}}
+function bakAge(t){const d=Math.floor((Date.now()-t)/864e5);return d<1?'heute':d<2?'gestern':d<14?`vor ${d} Tagen`:d<60?`vor ${Math.round(d/7)} Wochen`:`vor ${Math.round(d/30)} Monaten`}
+function bakOwn(){const T=took2(),shared=new Set(Object.values(T).map(x=>x&&x.fid));if(FONTS.list.some(f=>!shared.has(f.id)&&anyIn(f.id)))return'font';let n=0;for(const d of DOCS.list){const t=d.id===DOCS.cur?text:ls.get(docKey(d.id))||'';if(t!==SAMPLE)n+=t.length}return n>400?'docs':''}
+function bakUI(){const b=bakGet(),n=Date.now(),own=bakOwn();if(!b.f&&own){b.f=n-2*864e5;bakSet({f:b.f})}
+  $('#sbakt').textContent=b.t?'Letzte Sicherung: '+bakAge(b.t)+(b.c>b.t?', seitdem hat sich etwas geändert.':'.'):own?'Noch keine Sicherung gemacht.':'';
+  const old=b.t&&n-b.t>28*864e5&&(b.c||0)>b.t,due=own&&!db&&!NEUE_ADRESSE&&!(b.s>n)&&(b.t?old:n-b.f>3*864e5);$('#bakban').hidden=!due;
+  if(due)$('#bakbt').textContent=b.t?`Deine letzte Sicherung war ${bakAge(b.t)}. Seitdem hat sich einiges geändert.`:own==='font'?'Deine Schrift gibt es nur auf diesem Gerät. Speicher sie einmal als Datei, dann ist sie auch sicher, wenn das iPad kaputtgeht oder Safari geleert wird.':'Deine Dokumente gibt es nur auf diesem Gerät. Speicher sie einmal als Datei, dann sind sie sicher.'}
+$('#bakgo').onclick=()=>$('#bak').click();$('#baklater').onclick=()=>{bakSet({s:Date.now()+14*864e5});bakUI();toast('In zwei Wochen frag ich noch mal. Eine Sicherung geht jederzeit in den Einstellungen.')};
+/* Umzug: hier die neue Adresse eintragen (mit https:// und / am Ende), dann zeigt die alte App allen den Hinweis */
+const NEUE_ADRESSE='';
+function mvOpen(){$('#mv1').classList.remove('ok');const n=NEUE_ADRESSE;$('#mvlink').hidden=!n;if(n)$('#mvlink').href=n;overlay('setsheet',false);overlay('mvsheet',true)}
+$('#mvgo').onclick=$('#mvgo2').onclick=mvOpen;$('#mvclose').onclick=()=>overlay('mvsheet',false);
+$('#mvsave').onclick=()=>bakSave('Handschrift-Umzug',()=>{$('#mv1').classList.add('ok');toast('Umzugsdatei gespeichert.')});
+$('#wload').onclick=()=>$('#file').click();
 /* Text von außen: Zwischenablage, Link (?text=…) oder Teilen-Menü (Android) */
 function takeText(t,src){t=String(t||'').replace(/\r\n?/g,'\n').trim();if(!t)return false;
   if(!text.trim()||text===SAMPLE){ta.value=t;ta.dispatchEvent(new Event('input'))}else newDoc(t);
@@ -4498,11 +4563,11 @@ $('#docnew').onclick=()=>{newDoc();tab('text');ta.focus();toast('Neues Dokument 
 $('#docren').onclick=()=>{const d=curDoc();$('#docname').value=d.name||autoName(text);$('#docform').hidden=false;$('#docname').focus();$('#docname').select()};
 $('#doccancel').onclick=()=>{$('#docform').hidden=true};
 $('#docform').onsubmit=e=>{e.preventDefault();const d=curDoc();d.name=$('#docname').value.trim();docSave();$('#docform').hidden=true;docUI()};
-$('#docdel').onclick=()=>{const d=curDoc(),i=DOCS.list.indexOf(d),keep={d:{...d},t:text,e:ls.get(edKey())};
+$('#docdel').onclick=()=>{const d=curDoc(),i=DOCS.list.indexOf(d),keep={d:{...d},t:text,e:ls.get(edKey()),h:ls.get(histKey())};ls.del(histKey());
   DOCS.list.splice(i,1);if(d.id!=='d0'){ls.del?ls.del(docKey(d.id)):localStorage.removeItem(docKey(d.id));ls.del?ls.del(edKey(d.id)):localStorage.removeItem(edKey(d.id))}else{ls.set(KT,'');ls.set(edKey('d0'),'{}')}
   if(!DOCS.list.length){const id='d'+Date.now().toString(36);DOCS.list.push({id,name:'',t:Date.now()});ls.set(docKey(id),'')}
   const nx=[...DOCS.list].sort((a,b)=>(b.t||0)-(a.t||0))[0];DOCS.cur='';docSave();docOpen(nx.id);
-  toast(`„${keep.d.name||autoName(keep.t)||'Dokument'}“ gelöscht.`,()=>{DOCS.list.push(keep.d);ls.set(docKey(keep.d.id),keep.t);if(keep.e)ls.set(edKey(keep.d.id),keep.e);docSave();DOCS.cur='';docOpen(keep.d.id)})};
+  toast(`„${keep.d.name||autoName(keep.t)||'Dokument'}“ gelöscht.`,()=>{DOCS.list.push(keep.d);ls.set(docKey(keep.d.id),keep.t);if(keep.e)ls.set(edKey(keep.d.id),keep.e);if(keep.h)ls.set(histKey(keep.d.id),keep.h);docSave();DOCS.cur='';docOpen(keep.d.id)})};
 function syncSet(){
   document.querySelectorAll('.seg[data-k]').forEach(g=>g.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(S[g.dataset.k])===b.dataset.v?'true':'false')));
   document.querySelectorAll('input[type=range][data-k]').forEach(r=>{r.value=S[r.dataset.k];if(r._out)r._out()});if(typeof presetSync==='function')presetSync();
@@ -4567,6 +4632,7 @@ if(URLIN)setTimeout(()=>takeText(URLIN,'Geteilter Text'),50);
 const lt=LOOK.start||ls.get(KTAB);lookApply();tab(lt==='gal'?'gal':lt==='ws'&&anyG?'ws':lt==='text'&&anyG?'text':'learn');
 if(GAL&&!FONTS.list.some(f=>anyIn(f.id)))$('#welcome').hidden=false;
 if(FIRST&&!ls.get('hw.intro.v1')&&!URLIN)setTimeout(introOpen,400);
+bakUI();$('#mvban').hidden=!NEUE_ADRESSE||location.href.startsWith(NEUE_ADRESSE);
 connectDb();
 if(anyG&&navigator.storage&&navigator.storage.persist&&!/firefox/i.test(navigator.userAgent))navigator.storage.persisted().then(p=>p||navigator.storage.persist()).catch(()=>{});
 window.dispatchEvent(new Event('hs-ready'))}

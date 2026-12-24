@@ -32,7 +32,12 @@ die Schrift bleibt auf dem eigenen Gerät.
 * **Eigene Schriftart (.ttf):** die gelernte Schrift als installierbare Schriftart; die Varianten jedes
   Buchstabens wechseln sich automatisch ab, Buchstabenpaare werden als Ligaturen eingesetzt.
 * **Fehlende Wörter:** Der Schrift-Check zeigt häufige Wörter (auch aus den eigenen Dokumenten), die noch aus Stücken
-  zusammengesetzt werden. Man schreibt sie direkt in der App oder auf einem Wörterblatt in GoodNotes.
+  zusammengesetzt werden oder erst eine Aufnahme haben. Man schreibt sie direkt in der App oder auf einem Wörterblatt
+  in GoodNotes.
+* **Dokumente:** Suche in allen Texten und frühere Fassungen je Dokument (automatisch vor der ersten Änderung nach dem
+  Öffnen, alle zehn Minuten und wenn viel Text auf einmal verschwindet).
+* **Sicherung:** alles in einer Datei. Die App erinnert daran, wenn es noch keine gibt oder die letzte älter als vier
+  Wochen ist und sich seitdem etwas geändert hat.
 * **App anpassen** (Einstellungen): Name, Tinte, Papier und Textmarkerfarbe der App, Startseite, Schriftgröße im Textfeld
   und welche Knöpfe über dem Textfeld stehen. Gilt je Gerät (`hw.look.v1`) und steht in der Sicherung.
 
@@ -52,6 +57,18 @@ pro Gerät ein.
 HS_PASSWORT='…' node tools/schrift-schutz.mjs oeffnen fonts/name.json name.klar.json
 HS_PASSWORT='…' node tools/schrift-schutz.mjs sperren name.klar.json fonts/name.json
 ```
+
+Der Schreibstil für den Prompt gehört zur Schrift (Feld `writing`) und steht deshalb nur in der verschlüsselten Datei.
+
+## Auf eine neue Adresse umziehen
+
+Schriften und Dokumente hängen an der Adresse, unter der die App geöffnet wird. So kommen sie mit:
+
+1. App an der neuen Adresse bereitstellen (alle Dateien aus diesem Ordner).
+2. Hier in `index.html` bei `NEUE_ADRESSE` die neue Adresse eintragen und die Version in `sw.js` erhöhen. Ab dann zeigt
+   die alte App allen den Hinweis „Die App ist umgezogen“ mit einer Anleitung.
+3. Alle speichern dort ihre Umzugsdatei und laden sie in der neuen App über „Ich habe schon eine Sicherung“.
+4. Die alte Adresse erst abschalten, wenn alle umgezogen sind.
 
 ## Schriften mit echten Wörtern
 
