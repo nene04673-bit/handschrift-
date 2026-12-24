@@ -377,6 +377,13 @@ textarea:focus-visible{outline:0;border-color:var(--ink);box-shadow:0 0 0 1px va
 .exi[aria-pressed=false]{opacity:.3;background:transparent}
 /* Aus echten Notizen lernen */
 #welcome{flex-wrap:wrap}#welcome .grow{flex:1 1 100%}
+.learn.qs{grid-template-columns:minmax(0,820px);justify-content:center}.learn.qs>div:last-child,.learn.qs #vars,.learn.qs .hint,.learn.qs .chk,.learn.qs #prev,.learn.qs #next{display:none}.learn.qs .write{position:static}
+.learn.qs .big{font-size:clamp(34px,7vw,54px);height:auto;min-height:76px;padding:6px 22px}.learn.qs .head{margin:4px 0 14px}
+.qshead{display:grid;grid-template-columns:1fr auto;gap:8px 12px;align-items:center;margin-bottom:14px}.qshead[hidden]{display:none}.qshead .qst b{font-size:18px;display:block}.qshead .prog{grid-column:1/-1;margin:0}
+#qspage{display:block;width:100%;margin:18px 0 0;background:var(--paper);border-radius:12px;border:1px solid var(--line)}#qspage[hidden]{display:none}
+.qscard{padding:14px 16px;display:flex;gap:14px;align-items:center;justify-content:space-between;margin:0 0 14px}.qscard[hidden]{display:none}.qscard p{margin:4px 0 0}.qscard .b{flex:none}
+#qssheet h4{margin:14px 0 4px}#qswait{margin:14px 0 6px}
+@media(max-width:560px){.qscard{flex-direction:column;align-items:stretch}}
 .lnw{margin:18px 0 4px}.lnw p{margin:0 0 6px;font-variant-numeric:tabular-nums}
 .lnpv{display:block;width:100%;height:172px;margin:16px 0 0;border:1px solid var(--line);border-radius:12px;background:var(--paper)}
 .lnsum{margin:12px 0 10px;font-size:16px;line-height:1.45}
@@ -670,9 +677,10 @@ details.fmt .md{margin:4px 0 8px}
 <main>
 <div class="banner" id="mvban" hidden><span class="grow"><b>Die App ist umgezogen.</b> Hier kommen keine neuen Versionen mehr. Nimm deine Schriften und Dokumente mit, das dauert eine Minute.</span><button class="b p" id="mvgo2">Jetzt umziehen</button></div>
 <div class="banner" id="bakban" hidden><span class="grow" id="bakbt"></span><button class="b p" id="bakgo">Sicherung speichern</button><button class="b" id="baklater">Später</button></div>
-<div class="welcome" id="welcome" hidden><span class="grow"><b>Willkommen!</b> Schreib jeden Buchstaben ein paar Mal mit dem Apple Pencil, füg dann Text ein und bekommst ihn in deiner Handschrift als PDF für GoodNotes. Noch schneller und am ähnlichsten: Lass die App aus deinen GoodNotes-Notizen lernen.</span><button class="b p" id="lnopen3">Aus Notizen lernen</button><button class="b" id="gogal">Geteilte Schriften</button><button class="b" id="wload">Ich habe schon eine Sicherung</button></div>
+<div class="welcome" id="welcome" hidden><span class="grow"><b>Willkommen!</b> Schreib ein paar Dutzend kurze Wörter mit dem Apple Pencil. Die App zerlegt sie in Buchstaben und schreibt danach jeden Text in deiner Handschrift. Hast du schon Notizen in GoodNotes, geht es damit noch schneller und wird am ähnlichsten.</span><button class="b p" id="qsopen">Schnellstart mit Wörtern</button><button class="b" id="lnopen3">Aus Notizen lernen</button><button class="b" id="gogal">Geteilte Schriften</button><button class="b" id="wload">Ich habe schon eine Sicherung</button></div>
 <section id="learn" class="learn">
   <div class="write">
+    <div class="qshead" id="qshead" hidden><div class="qst"><b id="qsn"></b><span class="small" id="qsm"></span></div><button class="b" id="qsend">Später weiter</button><div class="prog" role="progressbar" aria-label="Fortschritt" aria-valuemin="0" id="qsprog"><div id="qsbar"></div></div></div>
     <div class="banner" id="wordban" hidden><span class="grow">Schreib das ganze Wort in einem Zug, so wie du es normal schreibst. Danach geht es zurück zur Vorschau.</span><button class="b" id="backpv">Zurück zur Vorschau</button></div>
     <div class="banner" id="wordban2" hidden><span class="grow">Schreib das ganze Wort in einem Zug, so wie du es normal schreibst. Danach kommt gleich das nächste.</span><button class="b" id="wdskip">Überspringen</button><button class="b" id="wdend">Fertig</button></div>
     <div class="head">
@@ -686,9 +694,11 @@ details.fmt .md{margin:4px 0 8px}
       <button class="b" id="undo">Strich zurück</button>
       <button class="b" id="clear">Leeren</button>
       <span class="grow"></span>
+      <button class="b" id="qsskip" hidden>Überspringen</button>
       <button class="b p" id="save">Speichern</button>
     </div>
     <p class="hint">Großbuchstaben und Ziffern reichen bis zur oberen gepunkteten Linie, kleine Buchstaben bis zur gestrichelten. g, j, p, q und y gehen unter die Grundlinie. Nach genug Varianten geht es automatisch weiter.</p>
+    <canvas id="qspage" hidden role="img" aria-label="Schon geschrieben"></canvas>
     <div class="vars" id="vars"></div>
     <p class="hint" id="oddhint" hidden>Rot umrandete Varianten weichen stark von den anderen ab. Die App gleicht sie automatisch an, neu schreiben sieht aber noch besser aus.</p>
     <label class="chk"><input type="checkbox" id="finger"> Mit dem Finger schreiben erlauben. Aus: Sobald du einmal mit dem Apple Pencil geschrieben hast, werden Finger und Handballen ignoriert.</label>
@@ -696,6 +706,7 @@ details.fmt .md{margin:4px 0 8px}
   <div>
     <div class="probe"><canvas id="probe" aria-label="Probesatz in deiner Schrift"></canvas><input id="ptext" aria-label="Probesatz ändern"></div>
     <div class="pchips" id="pchips" aria-label="Probesatz wählen"><button type="button" data-p="0">Alle Buchstaben</button><button type="button" data-p="1">Wiederholungen</button><button type="button" data-p="2">Umlaute und ß</button><button type="button" data-p="3">Zahlen</button></div>
+    <div class="card qscard" id="qscard" hidden><div><b id="qsch">Schnellstart mit Wörtern</b><p class="small" id="qsct"></p></div><button class="b p" id="qsgo">Los geht’s</button></div>
     <div class="row" style="margin:0 0 10px"><button class="b" id="lnopen2">✦ Aus echten Notizen lernen</button><button class="b" id="exopen">Schriftprobe auslesen</button></div>
     <div class="small"><span id="progt"></span></div>
     <div class="prog"><div id="progb"></div></div>
@@ -973,6 +984,17 @@ details.fmt .md{margin:4px 0 8px}
   <div class="row"><button class="b p" id="lnpick">Hefte auswählen</button><span class="grow"></span><button class="b" id="lnclose">Schließen</button></div>
   <input type="file" id="lnfile" multiple hidden>
   <div id="lnres"></div>
+</div>
+<div id="qssheet" class="modal" hidden role="dialog" aria-label="Schnellstart">
+  <h2 id="qsh">Deine Schrift entsteht</h2>
+  <div id="qswait"><p class="small" id="qsstep">Einen Moment …</p><div class="prog" role="progressbar" aria-label="Fortschritt" aria-valuemin="0" aria-valuemax="100" id="qsp2"><div id="qsb2"></div></div></div>
+  <div id="qsres" hidden>
+    <canvas class="lnpv" id="qspv" role="img" aria-label="Probesatz in deiner Schrift"></canvas>
+    <p class="lnsum" id="qssum"></p>
+    <div id="qsbad" hidden><h4>Unklar</h4><p class="small">Hier war nicht eindeutig, welcher Strich zu welchem Buchstaben gehört. Tipp ein Wort an und schreib es noch einmal, etwas deutlicher.</p><div class="miss" id="qsbadl"></div></div>
+    <div id="qsmis" hidden><h4>Fehlen noch</h4><div class="miss" id="qsmisl"></div></div>
+    <div class="row"><button class="b p" id="qstext">Text schreiben</button><button class="b" id="qsmore">Fehlende Zeichen schreiben</button><span class="grow"></span><button class="b" id="qsundo">Rückgängig</button><button class="b" id="qsclose">Schließen</button></div>
+  </div>
 </div>
 <div id="gncsheet" class="modal" hidden role="dialog" aria-label="In GoodNotes weiterschreiben">
   <h2>In GoodNotes weiterschreiben</h2>
@@ -1338,7 +1360,7 @@ function dbWrite(id,fn){chain[id]=(chain[id]||Promise.resolve()).then(fn).catch(
 function queueDb(f,k){
   if(!db||!uid)return;const id=docId(f,k);clearTimeout(qT[id]);
   /* Aufnahmen aus Notizen (tausend und mehr) bleiben auf dem Gerät, sie kommen aus der Schriftdatei */
-  {const e=(GS[f]||{})[k];if(e&&e.w&&e.v.some(v=>v.m))return}
+  {const e=(GS[f]||{})[k];if(e&&e.w&&e.v.some(v=>v.m&&!v.own))return}
   qT[id]=setTimeout(()=>{const e=(GS[f]||{})[k];if(!e)return;const body={c:k,f,t:e.t||0,v:JSON.stringify(e.v)};if(e.w)body.w=1;dbWrite(id,()=>ref(id).set(body))},700);
 }
 function persist(k){gen++;saveLocal();bakMark();queueDb(S.font,k);sp()}
@@ -1397,7 +1419,7 @@ const pad=$('#pad');
 function redrawPad(){
   const [x,w,h]=fitCanvas(pad);
   const X=v=>v/PW*w,Y=v=>(PT-v)/PH*h;
-  const guide=(y,dash,col,lab)=>{x.setLineDash(dash);x.strokeStyle=col;x.lineWidth=1.2;x.beginPath();x.moveTo(0,Y(y));x.lineTo(w,Y(y));x.stroke();x.setLineDash([]);if(lab){x.fillStyle='#9a9a8e';x.font='12px -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif';x.textAlign='right';x.fillText(lab,w-10,Y(y)-6)}};
+  const guide=(y,dash,col,lab)=>{x.setLineDash(dash);x.strokeStyle=col;x.lineWidth=1.2;x.beginPath();x.moveTo(0,Y(y));x.lineTo(w,Y(y));x.stroke();x.setLineDash([]);if(lab&&w/PW>84){x.fillStyle='#9a9a8e';x.font='12px -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif';x.textAlign='right';x.fillText(lab,w-10,Y(y)-6)}};
   guide(.7,[2,5],'#b9b8aa','Großbuchstaben');guide(.4,[9,7],'#c4c3b4','Kleinbuchstaben');guide(0,[],'#8f9aa8','Grundlinie');guide(-.3,[2,7],'#d3d2c4','Unterlänge');
   const vs=vars(sel);
   if(vs.length){x.globalAlpha=.13;x.strokeStyle=schr();for(const st of clean(vs[vs.length-1],sel).s)strokePath(x,st,a=>X(a+.25),Y,()=>3);x.globalAlpha=1}
@@ -1446,6 +1468,7 @@ function saveVar(){
   {let al=0,zx=0,zy=0,n=0;for(const st of cur)if(st.na){al+=st.al;zx+=st.zx;zy+=st.zy;n+=st.na}if(n)meta.a=[Math.round(al/n*100)/100,Math.round(Math.atan2(zy,zx)*100)/100]}
   e.v.push({w:r3(c0.w),s:c0.s.map(st=>st.map(r3)),...meta});alignG({[sel]:e},G());e.t=Date.now();persist(sel);
   cur=[];
+  if(wordMode==='qs'){/* neu geschrieben: ersetzt die unklare Fassung */if(qsExtra&&qsExtra.redo){e.v=[...e.v.filter(v=>v.m&&!v.own),e.v[e.v.length-1]];persist(sel)}qsNext();return}
   if(wordMode==='list'){progress();wdNext(sel);return}
   if(wordMode){wordMode=false;buildGrid();progress();tab('text');toast(`„${sel}“ gespeichert. Es wird jetzt überall so geschrieben.`);return}
   updateCell(sel);progress();{const b=cellEl.get(sel);if(b){b.classList.remove('just');void b.offsetWidth;b.classList.add('just')}}
@@ -1463,7 +1486,7 @@ function renderHead(){
   const what=clen(sel)===1?'Zeichen':isLig(sel)?'Buchstabenpaar':'Wort';
   $('#vinfo').textContent=n>=MAXV?MAXV+' Varianten gespeichert':n>=t?`${n} ${n===1?'Variante':'Varianten'}, du kannst noch mehr hinzufügen`:`Variante ${n+1} von ${t}`;
   $('#vsub').textContent=n?'Die blasse Form zeigt deine letzte Variante als Orientierung.':`Schreib das ${what} so, wie du es normal schreibst${clen(sel)>1?', in einem Zug':''}.`;
-  $('#wordban').hidden=wordMode!==true;$('#wordban2').hidden=wordMode!=='list';
+  $('#wordban').hidden=wordMode!==true;$('#wordban2').hidden=wordMode!=='list';qsHead();
 }
 function drawFixed(cv,v,c){
   const [x,w,h]=fitCanvas(cv);v=clean(v,c);const tp=Math.max(...v.s.map(q=>sBox(q).hi)),lw=Math.min(...v.s.map(q=>sBox(q).lo)),by=h*.72,em=Math.min(h/1.45,by*.93/Math.max(.1,tp),h*.25/Math.max(.05,-lw),(w-6)/Math.max(.1,v.w)),ox=(w-v.w*em)/2;
@@ -1523,7 +1546,7 @@ function vedHit(ev){if(!VED||!VED.tf)return;const e=G()[VED.c],v=e&&e.v[VED.i];i
   vedSet(vedNorm(v.s.filter((_,k)=>k!==best)),v.m&&v.m.filter((_,k)=>k!==best))}
 function select(c){
   if(VED){VED=null;popClose(false)}
-  sel=c;cur=[];PW=padW(c);$('#padbox').style.aspectRatio=PW+'/'+PH;
+  sel=c;cur=[];PW=wordMode==='qs'&&innerWidth>700?Math.max(6.4,Math.min(9,($('#padbox').parentNode.clientWidth||700)/104)):padW(c);$('#padbox').style.aspectRatio=PW+'/'+PH;
   renderHead();renderVars();redrawPad();updBtns();
   cellEl.forEach((b,k)=>b.setAttribute('aria-current',k===c?'true':'false'));
 }
@@ -1531,7 +1554,7 @@ function select(c){
 /* ---------- grid ---------- */
 function buildGrid(){
   const g=$('#grid');g.textContent='';cellEl.clear();
-  const bare=k=>k.replace(/^[^\p{L}\p{N}]+/u,''),all=Object.keys(G()).filter(k=>G()[k].w&&vars(k).length).sort((a,b)=>/^\d/.test(bare(a))-/^\d/.test(bare(b))||bare(a).localeCompare(bare(b),'de')),words=all.filter(k=>vars(k).some(v=>!v.m)),real=all.filter(k=>vars(k).every(v=>v.m)&&!vars(k).some(v=>v.h));
+  const bare=k=>k.replace(/^[^\p{L}\p{N}]+/u,''),all=Object.keys(G()).filter(k=>G()[k].w&&vars(k).length).sort((a,b)=>/^\d/.test(bare(a))-/^\d/.test(bare(b))||bare(a).localeCompare(bare(b),'de')),words=all.filter(k=>vars(k).some(v=>!v.m||v.own)),real=all.filter(k=>vars(k).every(v=>v.m&&!v.own)&&!vars(k).some(v=>v.h));
   const secs=[...SETS.map(([n,c])=>[n,Array.from(c)]),['Buchstabenpaare und kurze Wörter (optional, wirkt flüssiger)',LIGS],['In einem Zug geschriebene Gruppen (aus deinen Notizen)',LIG2.filter(k=>vars(k).length)],['Von Hand geschriebene Wörter',words]];
   const cell=c=>{const b=document.createElement('button');b.className='cell'+(clen(c)>1?' wide':'');b.setAttribute('aria-label',(clen(c)>1?'':'Zeichen ')+c);
       const sp=document.createElement('span');sp.textContent=c;const cv=document.createElement('canvas');const i=document.createElement('i');
@@ -1609,12 +1632,77 @@ function wdUI(){const b=$('#wdol');if(!b||!$('#chk').open)return;const L=weakCha
   for(const w of L){const x=document.createElement('button');x.textContent=w;if(vars(w).length){const t=document.createElement('small');t.textContent='2. Mal';x.append(' ',t)}x.onclick=()=>wdGo(w);b.append(x)}}
 function wdGo(w){cur=[];wordMode='list';select(w);const el=$('.write');if(el)el.scrollIntoView({behavior:'smooth',block:'start'})}
 function wdNext(done){if(done)wdSkip.add(done);const w=wordsToDo(2).filter(x=>x!==done)[0];wdUI();if(done)toast(`„${done}“ gespeichert.`);if(w)wdGo(w);else wdStop()}
-function wdStop(){cur=[];wordMode=false;buildGrid();select('a');progress()}
+function wdStop(){cur=[];wordMode=false;buildGrid();select('a');progress();qsAgain()}
 $('#wdskip').onclick=()=>{wdSkip.add(sel);wdNext()};
 $('#wdend').onclick=wdStop;
 $('#chk').addEventListener('toggle',wdUI);
 $('#chkex').onclick=()=>{$('#exsample').textContent=shText||practiceLines().join('\n');overlay('exsheet',true)};
-function progress(){chkUI();wdUI();const n=CORE.filter(c=>vars(c).length).length;$('#progt').textContent=`${n} von ${CORE.length} wichtigen Zeichen geschrieben`;$('#progb').style.width=(n/CORE.length*100)+'%'}
+function progress(){chkUI();wdUI();qsCard();const n=CORE.filter(c=>vars(c).length).length;$('#progt').textContent=`${n} von ${CORE.length} wichtigen Zeichen geschrieben`;$('#progb').style.width=(n/CORE.length*100)+'%'}
+
+/* ---------- Schnellstart: Wörter nach Vorlage schreiben, die App zerlegt sie selbst in Buchstaben ----------
+   Die Liste enthält jeden Buchstaben groß und klein, häufige öfter. Was schon geschrieben ist, steht in der Schrift selbst: So geht es nach einer Pause einfach weiter.
+   Danach bekommt jede Aufnahme ihre Marken (m, own:1), die Buchstaben daraus liegen als einzelne Varianten (q:1) dabei und werden bei jedem neuen Lauf ersetzt. */
+const QSW='und die nicht Handy mit werden der auch Zeit ist für Leben zwischen Natur eine Stück jedoch Bild Wasser können Frage auf Mensch groß Jahr wichtig Text Vogel oder Klasse möglich Regen Computer sich über Aufgabe viel Deutschland Geschichte Projekt Umwelt Quelle später Energie typisch Platz bequem Öfen Ihre Xaver Yoga heißt Übung Äpfel jetzt extra Osten während'.split(' '),
+  QSZ=['1953','2024','687','4790','8126','35',...'.,!?:-()"'],QSMIN=30;
+let qsSkip=new Set(),qsExtra=null,qsBusy=false;
+const qsHas=k=>vars(k).length>0,qsList=()=>qsExtra||[...QSW,...QSZ],qsTodo=()=>qsList().filter(k=>!qsHas(k)&&!qsSkip.has(k)),qsWords=()=>QSW.filter(qsHas).length;
+/* Wörter aus Heften: Wer davon schon genug hat, braucht den Schnellstart nicht */
+function qsReal(){const g=G();let n=0;for(const k in g)if(g[k]&&g[k].w&&g[k].v)for(const v of g[k].v)if(v.m&&!v.own&&!v.h&&++n>=30)return n;return n}
+function qsCard(){const c=$('#qscard');if(!c)return;const n=qsWords(),t=QSW.length;c.hidden=wordMode==='qs'||n>=t||qsReal()>=30;if(c.hidden)return;
+  $('#qsch').textContent=n?'Schnellstart fortsetzen':'Schnellstart mit Wörtern';$('#qsct').textContent=n?`${n} von ${t} Wörtern sind geschafft.`+(n<QSMIN?` Ab ${QSMIN} kann die App daraus eine Schrift bauen.`:''):`${t} kurze Wörter statt hunderter einzelner Buchstaben, etwa fünf Minuten. So lernt die App auch, wie du Buchstaben verbindest und wie viel Platz du lässt.`;
+  $('#qsgo').textContent=n?'Weiter':'Los geht’s'}
+function qsHead(){const on=wordMode==='qs';$('#learn').classList.toggle('qs',on);$('#qshead').hidden=$('#qspage').hidden=!on;$('#qsskip').hidden=!on;$('#save').textContent=on?'Weiter':'Speichern';if(!on)return;
+  const L=qsList(),d=L.filter(k=>qsHas(k)||qsSkip.has(k)).length,n=qsWords();$('#qsn').textContent=qsExtra?(L.length===1?'Noch einmal':`${Math.min(d+1,L.length)} von ${L.length}`):`${Math.min(d+1,L.length)} von ${L.length}`;
+  $('#qsm').textContent=qsExtra?'':n<QSMIN?`Noch ${QSMIN-n} Wörter bis zur ersten Fassung deiner Schrift.`:'Das reicht schon. Mit jedem weiteren Wort wird es besser.';$('#qsend').textContent=!qsExtra&&n>=QSMIN?'Schrift jetzt bauen':'Später weiter';
+  $('#qsbar').style.width=100*d/L.length+'%';$('#qsprog').setAttribute('aria-valuemax',L.length);$('#qsprog').setAttribute('aria-valuenow',d);
+  $('#vinfo').textContent=clen(sel)>1?/\d/.test(sel)?'Schreib diese Zahl':'Schreib dieses Wort':'Schreib dieses Zeichen';$('#vsub').textContent=clen(sel)>1?'Ganz normal, so wie in deinem Heft.':'So, wie du es normal schreibst.';requestAnimationFrame(qsPage)}
+/* das Blatt unter der Schreibfläche: alles, was schon geschrieben ist */
+function qsPage(){const cv=$('#qspage');if(cv.hidden)return;const w=cv.clientWidth,em=w<520?19:25,LS=em*1.62,ln=[[]];let x=0;
+  for(const k of[...QSW,...QSZ])if(qsHas(k)&&vars(k).some(v=>!v.q)){const l=vars(k),v=clean(l[l.length-1],k),vw=v.w*em;if(x&&x+vw>w-16){ln.push([]);x=0}ln[ln.length-1].push([v,x]);x+=vw+em*.62}
+  const n=Math.max(4,ln.length+(x>w*.8?1:0));cv.style.height=Math.round(n*LS+em*.7)+'px';const[c]=fitCanvas(cv),rule='#d0d2d3';c.fillStyle=rule;for(let i=0;i<n;i++)c.fillRect(0,Math.round(LS*(i+1))-.5,w,1);c.strokeStyle=inkC();
+  ln.forEach((l,i)=>{for(const[v,x]of l)for(const st of v.s)strokePath(c,st,a=>8+x+a*em,b=>LS*(i+1)-b*em,()=>1.35)})}
+function qsStart(L){qsExtra=L||null;if(!L)qsSkip=new Set();overlay('qssheet',false);$('#welcome').hidden=true;tab('learn');const t=L||qsTodo();if(!t.length){qsLearn();return}
+  wordMode='qs';$('#learn').classList.add('qs');select(t[0]);scrollTo({top:0})}
+function qsNext(){const L=qsExtra;let k;if(L){L.done=(L.done||0)+1;k=L[L.done]}else k=qsTodo()[0];if(k===undefined){qsLearn();return}select(k)}
+function qsQuit(){wordMode=false;qsExtra=null;cur=[];$('#learn').classList.remove('qs');buildGrid();select('a');progress()}
+$('#qsgo').onclick=$('#qsopen').onclick=()=>qsStart();
+$('#qsskip').onclick=()=>{qsSkip.add(sel);qsNext()};
+$('#qsend').onclick=()=>{if(!qsExtra&&qsWords()>=QSMIN)qsLearn();else{qsQuit();toast('Gespeichert. Du kannst jederzeit weitermachen.')}};
+/* alle in der App geschriebenen Wörter dieser Schrift zerlegen; gibt {n Wörter, l Buchstaben, bad unklare Wörter} zurück oder null */
+async function qsTeach(tick){const fid=S.font,g=G(),W=[],src=[],gl={};let x=0;
+  for(const k in g){const e=g[k];if(!e||!e.v)continue;if(clen(k)===1){const v=e.v.filter(v=>!v.m&&!v.q);if(v.length)gl[k]={v:v.map(v=>clean(v,k))}}
+    if(!/^(\p{L}{2,20}|\p{N}{2,8})$/u.test(k))continue;
+    for(const v of e.v){if(v.m&&!v.own)continue;const n=src.length;W.push({lab:k,pg:'1',s:v.s,ids:v.s.map((_,i)=>n*1000+i),p:v.s.map(q=>q.map((a,i)=>i%3===0?(a+x)*100:i%3===1?-a*100:(.55+.9*a)*3))});src.push({k,v});x+=v.w+.9}}
+  const r=W.length>=12?await ZL.teach(W,gl,tick):null;if(!r||S.font!==fid)return null;
+  const good=[],bad=new Set();for(const q of r.R){const o=src[Math.floor(q.w.id[0]/1000)];if(!o)continue;const n=clen(o.k),nx=(q.v.x||[]).length,m=q.q.reduce((a,b)=>a+Math.max(b,-6),0)/n;if(nx>.34*n||m<-2){bad.add(o.k);continue}
+    const e=g[o.k],i=e.v.indexOf(o.v);if(i<0)continue;const v={...q.v,own:1};for(const f of['ms','a'])if(o.v[f]!==undefined)v[f]=o.v[f];e.v[i]=v;e.w=1;e.t=Date.now();good.push(q);queueDb(fid,o.k)}
+  if(good.length<8)return null;
+  const P=ZL.pack(good).letters,L={};let l=0;for(const c in P){const v=P[c].slice(0,8).map(v=>({w:v.w,s:v.s,q:1}));if(v.length&&/[\p{L}\p{N}]/u.test(c))L[c]={v}}
+  alignG(L,g);for(const c in g)if(clen(c)===1&&g[c]&&g[c].v&&g[c].v.some(v=>v.q)){g[c].v=g[c].v.filter(v=>!v.q);if(!L[c])queueDb(fid,c)}
+  for(const c in L){const e=g[c]||(g[c]={t:0,v:[]});const add=L[c].v.slice(0,Math.max(0,MAXV-e.v.length));e.v=[...e.v,...add];l+=add.length;e.t=Date.now();queueDb(fid,c)}
+  const H=ZL.hand(r,good),f=curF();if(f&&H.sp)f.pf={...(f.pf||{v:1}),n:good.length,r:{...H.r},sp:H.sp,...(H.dsc?{dsc:H.dsc}:{})};
+  saveLocal(fid);saveFonts();bakMark();gen++;return{n:good.length,l,bad:[...bad]}}
+async function qsLearn(){if(qsBusy)return;const extra=qsExtra;if(qsWords()<QSMIN&&!Object.keys(G()).some(k=>vars(k).some(v=>v.own))){qsQuit();toast(`Ab ${QSMIN} Wörtern baut die App daraus deine Schrift.`);return}
+  qsBusy=true;const g0=JSON.stringify(G()),fid=S.font,f=curF(),pf0=f&&f.pf,s0=Object.fromEntries([...STK,'own','conn'].map(k=>[k,S[k]])),first=!Object.keys(G()).some(k=>vars(k).some(v=>v.m));
+  qsQuit();$('#qswait').hidden=false;$('#qsres').hidden=true;$('#qsh').textContent='Deine Schrift entsteht';$('#qsb2').style.width='0';overlay('qssheet',true);let last=0;
+  const tick=async(p)=>{if(performance.now()-last<50)return;$('#qsb2').style.width=Math.round(100*p)+'%';$('#qsp2').setAttribute('aria-valuenow',Math.round(100*p));$('#qsstep').textContent='Wörter werden in Buchstaben zerlegt …';await new Promise(r=>setTimeout(r));last=performance.now()};
+  let r=null;try{await new Promise(r=>setTimeout(r,60));r=await qsTeach(tick)}catch(e){console.error(e)}qsBusy=false;
+  if(S.font!==fid)return;
+  if(!r){overlay('qssheet',false);toast('Das hat noch nicht geklappt. Schreib ein paar Wörter mehr, möglichst deutlich, dann versuch es noch einmal.');buildGrid();return}
+  /* Regler, die nur für einzeln gezeichnete Buchstaben gedacht sind, auf neutral */
+  if(first){Object.assign(S,{gap:.115,wide:1,slant:0,messy:.5,lift:.8,conn:'aus',own:'an'});ls.set(KS,JSON.stringify(S));keepStyle();syncSet()}
+  gen++;buildGrid();select(sel);progress();schedule();sp();
+  const miss=CORE.filter(c=>!vars(c).length);$('#qswait').hidden=true;$('#qsres').hidden=false;$('#qsh').textContent=extra?'Aktualisiert':'Deine Schrift ist da';
+  $('#qssum').textContent=`Aus ${lnWd(r.n)} sind ${lnZ(r.l)} einzelne Buchstaben und Ziffern geworden.`+(first?' Ab jetzt setzt die App deinen Text aus deinen eigenen Wörtern und Wortteilen zusammen.':'');
+  const chips=(b,L,go)=>{b.textContent='';for(const c of L){const x=document.createElement('button');x.textContent=c;x.onclick=()=>go(c);b.append(x)}};
+  $('#qsbad').hidden=!r.bad.length;chips($('#qsbadl'),r.bad,c=>qsStart(Object.assign([c],{redo:1})));
+  $('#qsmis').hidden=$('#qsmore').hidden=!miss.length;chips($('#qsmisl'),miss,c=>qsStart([c]));$('#qsmore').onclick=()=>qsStart(miss.slice());
+  requestAnimationFrame(()=>{const g=G(),ok=t=>[...t].every(c=>c===' '||g[c]&&g[c].v&&g[c].v.length),t=['So sieht das aus, wenn die App für mich schreibt.','Das ist jetzt meine eigene Schrift.','Das ist meine Schrift'].find(ok)||QSW.filter(qsHas).slice(0,8).join(' ');drawSample($('#qspv'),g,'qs',f&&f.pf,t)});
+  $('#qsundo').hidden=!first;$('#qsundo').onclick=()=>{GS[fid]=JSON.parse(g0);saveLocal(fid);if(f){if(pf0)f.pf=pf0;else delete f.pf}Object.assign(S,s0);ls.set(KS,JSON.stringify(S));keepStyle();saveFonts();overlay('qssheet',false);gen++;buildGrid();select('a');progress();syncSet();schedule();sp()}}
+/* später einzeln geschriebene Wörter leise mit einbauen */
+async function qsAgain(){if(qsBusy||qsReal()>=30||!Object.keys(G()).some(k=>vars(k).some(v=>v.own)))return;const n=Object.keys(G()).reduce((a,k)=>a+(clen(k)>1?vars(k).filter(v=>!v.m).length:0),0);if(!n)return;
+  qsBusy=true;let last=0;try{const r=await qsTeach(async()=>{if(performance.now()-last<24)return;await new Promise(r=>setTimeout(r));last=performance.now()});if(r){buildGrid();progress();schedule();sp()}}catch(e){console.error(e)}qsBusy=false}
+$('#qsclose').onclick=()=>overlay('qssheet',false);$('#qstext').onclick=()=>{overlay('qssheet',false);tab('text')};
 
 /* ---------- fonts ---------- */
 function fontUI(){
@@ -3151,7 +3239,7 @@ function prep(W,rp){const o=[],hs=[];
   for(const w of ws)if(/^\p{L}{3,}$/u.test(w.lab)){const t=core(w.S,g);xs.push(t[1]-t[0])}const dx=(med(xs)||g)/1.18;
   for(const w of ws){const[t,b]=core(w.S,dx*1.25);w.x=Math.max(.75*dx,Math.min(1.35*dx,.6*dx+.4*(b-t)/1.18));w.b=LET.test(w.lab)?b-.03*dx:w.bx[3];w.dx=dx;if(rp)w.S=w.S.map(p=>taper(p,dx/XE,rp))}
   /* Überschriften und andere viel zu groß geschriebene Wörter bleiben draußen */
-  for(const w of ws)if(LET.test(w.lab)){const up=/[\p{Lu}\p{N}bdfhkltß]/u.test(w.lab),dn=/[gjpqyJQ]/.test(w.lab);if((w.bx[3]-w.bx[2])/dx>((up?2.75:1.25)+(dn?1.1:0))*1.42)w.big=1}
+  for(const w of ws)if(LET.test(w.lab)){const up=/[\p{Lu}\p{N}bdfhkltßiäöüj]/u.test(w.lab),dn=/[gjpqyJQ]/.test(w.lab);if((w.bx[3]-w.bx[2])/dx>((up?2.75:1.25)+(dn?1.1:0))*1.42)w.big=1}
   for(let i=ws.length-1;i>=0;i--)if(ws[i].big)ws.splice(i,1);
   /* Nachbarn in derselben Zeile */
   const by={};ws.forEach(w=>(by[w.pg]=by[w.pg]||[]).push(w));for(const w of ws)w.nb=by[w.pg].filter(v=>v!==w&&Math.abs(v.b-w.b)<.8*dx&&Math.min(Math.abs(v.bx[0]-w.bx[1]),Math.abs(w.bx[0]-v.bx[1]))<14*dx&&ISL.test(v.lab)&&v.lab.length>2);
@@ -3195,19 +3283,19 @@ function stuff(ws,A,th){const X=[],y=[];ws.forEach((w,i)=>{const v=A[i];if(!v||v
 /* je Runde: Anteil der schlechtesten Wörter, die nicht mitlernen · Linie und Größe nachschätzen · wie stark die übliche Lage im Wort zählt */
 const NF=4,QT=[.35,.22,.15,.1,.1],RG=[1,0,1,0,0],LA=[2,1,.5,.2,.1],LAM=.25;
 /* all: vorbereitete Wörter (mehrere Dateien möglich), gl: vorhandene Schrift, tick(Anteil): Fortschritt */
-async function learn(all,gl,tick,max=350){RS=7;const sd=seeds(gl||{});let use=all.filter(w=>WORD.test(w.lab));if(use.length>max){const st=use.length/max;use=Array.from({length:max},(_,i)=>use[Math.floor(i*st)])}
-  use.forEach((w,i)=>{w.f=i%NF});let q=0;for(const w of all)if(w.f===undefined)w.f=q++%NF;
+async function learn(all,gl,tick,max=350,tx){RS=7;/* tx: der Text ist bekannt, fast alles darf mitlernen */const nf=tx?8:NF,qt=tx?[.3,.15,.08,.04,.03]:QT;const sd=seeds(gl||{});let use=all.filter(w=>WORD.test(w.lab));if(use.length>max){const st=use.length/max;use=Array.from({length:max},(_,i)=>use[Math.floor(i*st)])}
+  use.forEach((w,i)=>{w.f=i%nf});let q=0;for(const w of all)if(w.f===undefined)w.f=q++%nf;
   const X0=[...sd.X],y0=[...sd.y];apart(all,X0,y0);if(use.length<8||new Set(y0).size<8)return null;
   {const n={},mu=muster();for(const c of y0)n[c]=(n[c]||0)+1;mu.X.forEach((f,i)=>{if((n[mu.y[i]]||0)<3){X0.push(f);y0.push(mu.y[i])}})}
 
-  const n=use.length*(QT.length+3);let done=0;const step=async()=>{done++;if(tick)await tick(done/n)};
+  const n=use.length*(qt.length+3);let done=0;const step=async()=>{done++;if(tick)await tick(done/n)};
   for(const w of use){w.G=groups(w);await step()}
   let K=train(X0,y0,.5),A,E=null;
-  for(let it=0;it<QT.length;it++){A=[];for(const w of use){w.LP=null;A.push(solve(w,K,[...w.lab],LA[it]));await step()}
-    const s=A.filter(Boolean).map(v=>v.m).sort((a,b)=>a-b);if(s.length<8)return null;const th=s[Math.floor(s.length*QT[it])];
+  for(let it=0;it<qt.length;it++){A=[];for(const w of use){w.LP=null;A.push(solve(w,K,[...w.lab],LA[it]));await step()}
+    const s=A.filter(Boolean).map(v=>v.m).sort((a,b)=>a-b);if(s.length<8)return null;const th=s[Math.floor(s.length*qt[it])];
     if(RG[it]){const ok=[];use.forEach((w,i)=>{w.O=A[i]&&A[i].m>=th?parts(w,A[i]):null;if(w.O)ok.push(w)});E=geo(ok);rest(all);for(const w of use){w.G=groups(w);await step()}}
-    const T=stuff(use,A,th);if(it<QT.length-1)K=train([...T.X,...sd.X],[...T.y,...sd.y],LAM);
-    else{const F=[];for(let f=0;f<NF;f++){const ix=use.map((_,i)=>i).filter(i=>use[i].f!==f),T=stuff(ix.map(i=>use[i]),ix.map(i=>A[i]),th);F.push(train([...T.X,...sd.X],[...T.y,...sd.y],LAM));if(tick)await tick(1)}K={F}}}
+    const T=stuff(use,A,th);if(it<qt.length-1)K=train([...T.X,...sd.X],[...T.y,...sd.y],LAM);
+    else{const F=[];for(let f=0;f<nf;f++){const ix=use.map((_,i)=>i).filter(i=>use[i].f!==f),T=stuff(ix.map(i=>use[i]),ix.map(i=>A[i]),th);F.push(train([...T.X,...sd.X],[...T.y,...sd.y],LAM));if(tick)await tick(1)}K={F,all:tx?train([...T.X,...sd.X],[...T.y,...sd.y],LAM):null}}}
   for(const w of all){drop(w);w.O=null}K.geo=E;return K}
 /* ---- Lesung wählen ---- */
 let DIC=null;const dic=()=>DIC||(DIC=new Set(DWORDS.split(' ')));
@@ -3299,7 +3387,18 @@ function hand(res,R){const{mu,db}=res.E,n={};for(const r of R)for(const c of r.t
   if(sp){const y=[],z=[];for(const q of R){const w=q.w,l=w.nb.filter(v=>v.O);if(!w.O||l.length<2)continue;y.push((w.b-med(l.map(v=>v.b)))/w.x*XE);if(l.length>2)z.push(Math.log(w.x)-med(l.map(v=>Math.log(v.x))))}const sd=a=>1.48*med(a.map(v=>Math.abs(v-med(a))));
     o.sp={m:sp.m,s:sp.s,g:.115,pn:.14,dy:y.length>30?r3(Math.max(.012,Math.min(.06,.72*sd(y)))):.032,sz:z.length>30?r3(Math.max(.015,Math.min(.09,.75*sd(z)))):.045,r:sp.r,l:sp.l,p:{'.':.14,',':.16,':':.19,';':.16,'!':.25,'?':.22,')':.14}}}
   return o}
-const API={run,pack,hand,look,prep,learn,solve,choose,reads,parts,geo,rest,drop,groups,make,cut,tied,edge,gaps,thin,box,med,mean,dens,ISL,LET,known};return API
+/* Wörter, die in der App nach Vorlage geschrieben wurden: Der Text steht fest, gesucht ist nur, welcher Strich zu welchem Buchstaben gehört. Etwa 40 Wörter reichen.
+   Zahlen: jede Ziffer steht für sich, dann ergibt sich die Zuordnung aus der Lage */
+async function teach(W,gl,tick){const all=prep(W),K=await learn(all,gl,tick,350,1);if(!K)return null;const ok=[],R=[],
+    /* Buchstaben, die nur in diesem einen Wort vorkommen, kennt das unabhängige Modell nicht: dann zählt das gemeinsame */
+    md=w=>{const a=[...w.lab],m=K.F[w.f];return a.every(c=>m.ix.has(c))||!a.some(c=>!m.ix.has(c)&&K.all.ix.has(c))?m:K.all};
+  for(const w of all){if(!ISL.test(w.lab))continue;w.v=solve(w,md(w),[...w.lab]);if(w.v){w.O=parts(w,w.v);if(w.v.m>-1.5)ok.push(w);else w.O=null}}
+  if(ok.length<8)return null;const E=geo(ok);rest(all);
+  for(const w of all){drop(w);let k=md(w);if(/^\p{N}+$/u.test(w.lab)){k=null;w.v=null;const a=[...w.lab],c=clus(w);if(c.length!==a.length)continue;w.U=units(w.S,w.x);const O=[],p=[];for(const g of c){const i=O.length;w.U.forEach((u,j)=>{if(g.i.includes(u.j))O.push(j)});p.push([i,O.length-i])}w.Os=[O];w.v={r:0,p,L:a,q:a.map(()=>-.5),m:-.5}}
+    else{w.v=solve(w,k,[...w.lab]);if(w.v)w.O=parts(w,w.v)}
+    if(!w.v)continue;const r=make(w,w.v,k);if(!r)continue;r.p=1;r.w=w;R.push(r)}
+  return{R,K,E,all}}
+const API={run,teach,pack,hand,look,prep,learn,solve,choose,reads,parts,geo,rest,drop,groups,make,cut,tied,edge,gaps,thin,box,med,mean,dens,ISL,LET,known};return API
 })();
 /* Gemessenen Stil in Regler-Werte für die aktuelle Schrift umrechnen */
 function styleFor(st){
@@ -4308,7 +4407,7 @@ $('#tplg').onclick=e=>{const b=e.target.closest('button');if(!b)return;const t=T
 
 /* ---------- Einführung beim ersten Start ---------- */
 const INTRO=[
- ['✍️','Deine Schrift','Am ähnlichsten wird sie, wenn die App aus deinen GoodNotes-Notizen lernt. Du kannst auch jedes Zeichen ein paar Mal mit dem Apple Pencil schreiben oder eine geteilte Schrift übernehmen.'],
+ ['✍️','Deine Schrift','Schreib ein paar Dutzend Wörter mit dem Apple Pencil, das dauert etwa fünf Minuten. Oder die App lernt aus deinen GoodNotes-Notizen, dann wird sie am ähnlichsten. Geteilte Schriften gehen auch.'],
  ['📄','Dein Text','Tipp oder füg Text ein. Er kommt auch direkt aus ChatGPT: dort auf Teilen tippen und diese App wählen. Für den Anfang helfen die Vorlagen.'],
  ['🪄','Anpassen','Unter „Anpassen“ stellst du Größe, Neigung und Verbindungen ein. Mit „Bearbeiten“ verschiebst und löschst du Wörter direkt auf der Seite. Hell oder dunkel, Sicherung und Schrift-Dateien findest du oben unter „Einstellungen“.'],
  ['📤','Weitergeben','Unten wählst du GoodNotes, OneNote, Notability, Samsung Notes oder PDF. Bei GoodNotes kannst du auch auf einer Seite weiterschreiben, die du schon hast.']];
@@ -4474,7 +4573,7 @@ function mdApply(k){
 }
 $('#tools').addEventListener('pointerdown',e=>{if(e.target.closest('button'))e.preventDefault()});
 $('#tools').addEventListener('click',e=>{const b=e.target.closest('button');if(b)mdApply(b.dataset.md)});
-const OVL=['drawer','aisheet','exsheet','gncsheet','gnrsheet','lnsheet','tplsheet','intro','setsheet','pwsheet','lrsheet','histsheet','mvsheet'];
+const OVL=['drawer','aisheet','exsheet','gncsheet','gnrsheet','lnsheet','tplsheet','intro','setsheet','pwsheet','lrsheet','histsheet','mvsheet','qssheet'];
 function overlay(id,on){if(id==='pwsheet'&&!on)pwDone(null);if(typeof popClose==='function')popClose(false);$('#'+id).hidden=!on;if(on&&typeof hwTitles==='function')hwTitles();$('#scrim').hidden=!OVL.some(k=>$('#'+k).hidden===false);document.body.classList.toggle('drawer-only',!$('#drawer').hidden&&OVL.every(k=>k==='drawer'||$('#'+k).hidden))}
 $('#setopen2').onclick=()=>overlay('drawer',true);
 if(ls.get('hw.more.v1')==='1')$('#more').open=true;

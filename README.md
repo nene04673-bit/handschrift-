@@ -34,6 +34,8 @@ die Schrift bleibt auf dem eigenen Gerät.
 * **Fehlende Wörter:** Der Schrift-Check zeigt häufige Wörter (auch aus den eigenen Dokumenten), die noch aus Stücken
   zusammengesetzt werden oder erst eine Aufnahme haben. Man schreibt sie direkt in der App oder auf einem Wörterblatt
   in GoodNotes.
+* **Schnellstart:** 58 kurze Wörter nach Vorlage schreiben statt hunderter einzelner Buchstaben (etwa fünf Minuten). Die App
+  zerlegt sie selbst in Buchstaben und setzt Text danach aus den eigenen Wörtern und Wortteilen zusammen. Pausen sind möglich.
 * **Dokumente:** Suche in allen Texten und frühere Fassungen je Dokument (automatisch vor der ersten Änderung nach dem
   Öffnen, alle zehn Minuten und wenn viel Text auf einmal verschwindet).
 * **Sicherung:** alles in einer Datei. Die App erinnert daran, wenn es noch keine gibt oder die letzte älter als vier
