@@ -199,7 +199,7 @@ html.boot main{opacity:0}main{transition:opacity .15s}.lost{max-width:520px;marg
 .miss{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}
 .miss button{min-width:40px;min-height:40px;border-radius:8px;border:1px dashed var(--acc);background:none;color:var(--acc);font:600 17px -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;cursor:pointer}
 .empty{padding:40px 20px;border-radius:12px;background:var(--panel);color:var(--mute);text-align:center}
-#toast{animation:up .3s cubic-bezier(.2,.8,.2,1);position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:12px;display:none;gap:12px;align-items:center;z-index:9;width:max-content;max-width:min(560px,calc(100vw - 32px));box-sizing:border-box;font-size:15px}
+#toast{animation:up .3s cubic-bezier(.2,.8,.2,1);position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:12px;display:none;gap:12px;align-items:center;z-index:50;width:max-content;max-width:min(560px,calc(100vw - 32px));box-sizing:border-box;font-size:15px}
 #tmsg{min-width:0}
 #toast button{background:none;border:0;color:inherit;font:600 15px -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui;text-decoration:underline;min-height:36px;cursor:pointer;flex:none;white-space:nowrap;padding:0 4px;min-width:auto}
 #sheet{animation:up .3s cubic-bezier(.2,.8,.2,1);position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(560px,calc(100vw - 24px));background:var(--bg);border:1px solid var(--line);border-radius:16px;box-shadow:0 20px 50px -10px rgba(0,0,0,.35);padding:14px 16px;z-index:8}
@@ -279,6 +279,15 @@ textarea{min-height:340px;border-radius:14px;background:var(--bg2);border-color:
 #scrim{position:fixed;inset:0;background:rgba(10,12,20,.32);z-index:19;animation:fade .25s}
 .modal{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(660px,calc(100vw - 24px));max-height:calc(100vh - 40px);overflow:auto;background:var(--card);border-radius:22px;padding:22px;z-index:21;box-shadow:0 30px 90px -20px rgba(0,0,0,.55);animation:zoom .28s cubic-bezier(.2,.8,.2,1)}
 .modal h2{font-size:24px}
+.lrm{width:min(620px,calc(100vw - 24px))}.lrh{display:flex;align-items:baseline;gap:12px;justify-content:space-between}.lrh h2{margin:0}
+.lrp{height:4px;border-radius:2px;background:var(--line);margin:12px 0 16px;overflow:hidden}.lrp i{display:block;height:100%;width:0;background:var(--tinte);border-radius:2px;transition:width .3s}
+#lrcard{position:relative;display:block;width:100%;height:min(46vh,340px);min-height:200px;padding:0;border:1px solid var(--line);border-radius:10px;background:var(--paper);cursor:pointer;overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.08),0 16px 34px -20px rgba(30,20,10,.5);-webkit-tap-highlight-color:transparent}
+#lrcard canvas{display:block;width:100%;height:100%}#lrside{position:absolute;left:14px;top:10px;font:600 12.5px var(--sf,system-ui);color:#6f6a5c}#lrcard:focus-visible{outline:3px solid var(--tinte);outline-offset:3px}
+#lrtx{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}#lrcard.typed canvas{visibility:hidden}#lrcard.typed #lrtx{inset:34px 20px 14px;width:auto;height:auto;clip-path:none;display:grid;place-items:center;text-align:center;font:500 22px/1.4 var(--sf,system-ui);color:#1b1d22;overflow:auto}
+#lrcard.flip{animation:lrflip .26s cubic-bezier(.2,.8,.2,1)}@keyframes lrflip{from{transform:perspective(900px) rotateY(70deg);opacity:.5}}
+.lra{min-height:64px;margin-top:14px;display:grid;align-items:center}.lra p{margin:0;text-align:center}#lrans{display:grid;grid-template-columns:1fr 1fr;gap:10px}#lrans[hidden]{display:none}#lrans .b{min-height:52px;justify-content:center;font-size:17px}
+#lrend{padding:26px 0 10px;text-align:center}#lrres{font-size:22px;font-weight:600;margin:0 0 6px}#lrend .row{justify-content:center;margin-top:18px}.lrf{margin-top:12px;align-items:center}.lrf .chk{display:inline-flex;align-items:center;gap:8px;font-size:15px;min-height:44px;padding:0}.lrf .chk input{margin:0}
+#wssrc{min-height:150px}
 #shbox summary{font-weight:600;cursor:pointer;padding:10px 14px}.shtxt{padding:0 14px 12px;font-size:14.5px;line-height:1.5}.shtxt ol{padding-left:20px;margin:6px 0}.shtxt code{background:var(--bg2);border-radius:5px;padding:1px 5px;font-size:12.5px;word-break:break-all}
 #aip{white-space:pre-wrap;font:13px/1.55 ui-monospace,Menlo,monospace;background:var(--bg2);padding:14px;border-radius:12px;margin:0;max-height:46vh;overflow:auto}
 .chk{align-items:flex-start;padding-top:10px}.chk input{margin-top:2px;flex:none}
@@ -678,19 +687,22 @@ details.fmt .md{margin:4px 0 8px}
     <form id="docform" class="docbar" hidden><input id="docname" maxlength="40" aria-label="Name des Dokuments" placeholder="z. B. Deutsch: Macbeth"><button class="b p">OK</button><button class="b" type="button" id="doccancel">Abbrechen</button></form>
     <div class="edhead"><h2 class="hw" data-hw="Dein Text" data-em="36">Dein Text</h2><span class="small" id="tnote"></span></div>
     <div class="tools" id="tools" aria-label="Formatieren">
-      <button data-md="h1">Überschrift</button><button data-md="h2">Unterüberschrift</button><button data-md="li">Aufzählung</button><button data-md="ol">Nummeriert</button><button data-md="b"><b>Fett</b></button><button data-md="hl"><mark>Markieren</mark></button><button data-md="u"><u>Unterstreichen</u></button><button data-md="s"><s>Durchstreichen</s></button><button data-md="ci">Einkreisen</button><button data-md="col" style="color:#c62828">Rot</button><button data-md="m">Formel</button><button data-md="box">Kasten</button><button data-md="tbl">Tabelle</button><button data-md="mm">Mindmap</button><button data-md="card">Lernkarte</button><button data-md="pb">Neue Seite</button>
+      <button data-md="h1">Überschrift</button><button data-md="h2">Unterüberschrift</button><button data-md="li">Aufzählung</button><button data-md="ol">Nummeriert</button><button data-md="b"><b>Fett</b></button><button data-md="hl"><mark>Markieren</mark></button><button data-md="u"><u>Unterstreichen</u></button><button data-md="s"><s>Durchstreichen</s></button><button data-md="ci">Einkreisen</button><button data-md="col" style="color:#c62828">Rot</button><button data-md="m">Formel</button><button data-md="box">Kasten</button><button data-md="tbl">Tabelle</button><button data-md="mm">Mindmap</button><button data-md="card">Lernkarte</button><button data-md="gap">Lücke</button><button data-md="pb">Neue Seite</button>
     </div>
     <textarea id="ta" aria-label="Text, der in Handschrift umgewandelt wird" placeholder="Schreib oder füg hier deinen Text ein. Er erscheint rechts in deiner Handschrift."></textarea>
     <div class="row">
       <button class="b" id="aiopen">Prompt für ChatGPT &amp; Co.</button>
       <button class="b" id="setopen">Schrift und Seite anpassen</button>
+      <button class="b" id="lropen" hidden>Karten abfragen</button>
     </div>
     <details class="md fmt"><summary>Formatieren mit Zeichen: Überschrift, fett, Formeln, Tabellen …</summary>
     <p class="md">Tipp: Markier Text und tipp oben auf eine Formatierung. Oder tipp direkt: <code># Überschrift</code> · <code>- Punkt</code> · <code>1. Punkt</code> · <code>**fett**</code> · <code>==markiert==</code> · <code>__unterstrichen__</code> · <code>~~durchgestrichen~~</code> · <code>((eingekreist))</code> · <code>[rot]farbig[/]</code> · <code>-&gt;</code> Pfeil · <code>---</code> neue Seite</p>
       <p style="margin:4px 0">Formel: <code>$a^2 + b^2 = c^2$</code>, Bruch <code>$3/4$</code> oder <code>$(a+b)/2$</code>, Wurzel <code>$sqrt(16)$</code>, tief <code>$x_1$</code>, Zeichen <code>*</code> → ·, <code>&lt;=</code> → ≤, <code>!=</code> → ≠, <code>pi</code> → π.<br>
       Kasten: Zeilen mit <code>&gt; </code> beginnen. Tabelle: <code>| Spalte | Spalte |</code> je Zeile.<br>
       Mindmap: <code>[mindmap]</code>, dann das Thema, darunter <code>- Ast</code> und eingerückt <code>  - Unterpunkt</code>, zum Schluss <code>[/mindmap]</code>.<br>
-      Lernkarten: <code>Begriff :: Erklärung</code>, je Zeile eine Karte (Vorderseite, Rückseite). Farben: rot, blau, grün, lila, orange, schwarz, grau, pink, petrol.</p></details>
+      Lernkarten: <code>Begriff :: Erklärung</code>, je Zeile eine Karte (Vorderseite, Rückseite).<br>
+      Lückentext: <code>Die Hauptstadt ist {{Berlin}}.</code> lässt eine Lücke. Unter „Anpassen“ → „Text und Formatierung“ kannst du die Lösung einblenden.<br>
+      Farben: rot, blau, grün, lila, orange, schwarz, grau, pink, petrol.</p></details>
   </div>
   <div class="pv">
     <div class="bar">
@@ -833,6 +845,7 @@ details.fmt .md{margin:4px 0 8px}
       <span>Angleichen</span><div class="seg" data-k="norm"><button data-v="an">Höhe und Linie automatisch</button><button data-v="aus">Aus</button></div>
       <span>Satzzeichen</span><div class="seg" data-k="punct"><button data-v="an">Leerzeichen davor weg</button><button data-v="aus">Wie getippt</button></div>
       <span>Tabellen und Kästen</span><div class="seg" data-k="lines"><button data-v="gerade">Gerade Linien</button><button data-v="hand">Von Hand gezeichnet</button></div>
+      <span>Lücken im Lückentext</span><div class="seg" data-k="gaps"><button data-v="leer">Leer</button><button data-v="voll">Lösung zeigen</button></div>
       <span>Farbe der Überschriften</span><div class="seg" data-k="hcol"><button data-v="">Wie die Tinte</button><button data-v="#c62828">Rot</button><button data-v="#2e7d32">Grün</button><button data-v="#6a1b9a">Lila</button><button data-v="#e46c0a">Orange</button></div>
     </div></details>
     <div class="row" style="margin:14px 2px 0"><button class="b" id="sreset">Schrift-Regler auf Standard</button></div>
@@ -925,7 +938,13 @@ details.fmt .md{margin:4px 0 8px}
   <details id="wsbox" class="card"><summary><span>Mein Schreibstil für „<span id="wsfont"></span>“ <span class="small" id="wsstate" style="font-weight:400"></span></span></summary>
     <p class="small" style="margin:8px 0">Steht im Prompt, damit die KI so formuliert wie du. Gilt für die oben ausgewählte Schrift und wird mit ihr gespeichert und geteilt. Leer lassen, wenn du keinen Stil willst.</p>
     <textarea id="wstext" aria-label="Mein Schreibstil" spellcheck="false"></textarea>
-    <div class="row"><button class="b" id="wsdef" hidden>Vorschlag für nene wiederherstellen</button></div>
+    <div class="row"><button class="b" id="wsmk" aria-expanded="false" aria-controls="wsown">Aus meinen Texten ableiten …</button><button class="b" id="wsdef" hidden>Vorschlag für nene wiederherstellen</button></div>
+    <div id="wsown" hidden>
+      <p class="small" style="margin:12px 0 8px">Füg Texte ein, die du <b>selbst</b> geschrieben hast, zum Beispiel aus dem Heft, einer Klausur oder einem langen Chat. Ab etwa einer halben Seite klappt es, mit zwei bis drei verschiedenen Texten am besten. Die App zählt nur aus: Satzlänge, Satzanfänge, Verbindungswörter, Kommas. Das passiert auf deinem Gerät, ohne KI.</p>
+      <textarea id="wssrc" aria-label="Eigene Texte" spellcheck="false" placeholder="Eigene Texte hier einfügen …"></textarea>
+      <p class="small" style="margin:8px 0">Bis zu drei Stellen daraus kommen als Beispiel in den Prompt. Nimm Namen und Privates vorher raus.</p>
+      <div class="row"><button class="b p" id="wsgo">Stil erstellen</button><span class="small" id="wsn"></span></div>
+    </div>
   </details>
   <pre id="aip"></pre>
   <div class="row"><button class="b p" id="aicopy">Prompt kopieren</button><span class="grow"></span><button class="b" id="aiclose">Schließen</button></div>
@@ -942,6 +961,17 @@ details.fmt .md{margin:4px 0 8px}
       <p class="small">Der Kurzbefehl öffnet Safari. Nutzt du die App sonst vom Homescreen, ist deine Schrift dort getrennt gespeichert – dann lieber „📋 Einfügen“. Auf Android (z. B. Samsung) erscheint die installierte App direkt im Teilen-Menü.</p>
       <div class="row"><button class="b" id="shcopy">Link-Anfang kopieren</button></div>
     </div></details>
+</div>
+<div id="lrsheet" class="modal lrm" hidden role="dialog" aria-label="Karten abfragen">
+  <div class="lrh"><h2>Karten abfragen</h2><span class="small" id="lrn" aria-live="polite"></span></div>
+  <div class="lrp" aria-hidden="true"><i id="lrbar"></i></div>
+  <div id="lrplay">
+    <button id="lrcard" aria-label="Karte umdrehen" aria-describedby="lrtx"><span id="lrside">Frage</span><canvas id="lrcv" aria-hidden="true"></canvas><span id="lrtx" aria-live="polite"></span></button>
+    <div class="lra"><p class="small" id="lrhint">Überleg kurz, dann tipp auf die Karte.</p>
+      <div id="lrans" hidden><button class="b" id="lrno">Noch mal</button><button class="b p" id="lryes">Gewusst</button></div></div>
+  </div>
+  <div id="lrend" hidden><p id="lrres"></p><p class="small" id="lrnext"></p><div class="row"><button class="b p" id="lragain">Noch mal</button><button class="b" id="lrall">Alle durchgehen</button></div></div>
+  <div class="row lrf"><label class="chk"><input type="checkbox" id="lrrev"> Antwort zuerst zeigen</label><span class="grow"></span><button class="b" id="lrclose">Schließen</button></div>
 </div>
 <div id="sheet" hidden role="dialog" aria-label="Wort bearbeiten">
   <h2 id="sword"></h2>
@@ -980,7 +1010,7 @@ const ORDER=[...SETS.flatMap(s=>Array.from(s[1])),...LIGS];
 const CORE=Array.from('abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.,!?-');
 const MAXV=12,PH=1.4,PT=1.0;
 const FORMATS={a4:{w:593,h:842},a4q:{w:842,h:593},a5:{w:420,h:595},a6q:{w:420,h:298}},LSS={eng:17.5,mittel:24,heft:25.4,weit:31,karo:28.35};
-const DEF={paper:'liniert',bg:'creme',size:1.1,messy:.5,vary:.6,gap:.09,thick:.9,ink:'#1f3a93',step:1,seed:1,format:'a4',ls:'eng',rand:'aus',hyph:'an',fatigue:.4,font:'main',norm:'an',punct:'an',slant:0,wide:1,wsp:.34,lift:.8,morph:'an',pen:'druck',oops:'aus',shade:'an',own:'an',tempo:.35,shapev:.5,conn:'aus',connp:.6,conns:'bogen',connw:.85,calm:.6,hcol:'',lines:'gerade'};
+const DEF={paper:'liniert',bg:'creme',size:1.1,messy:.5,vary:.6,gap:.09,thick:.9,ink:'#1f3a93',step:1,seed:1,format:'a4',ls:'eng',rand:'aus',hyph:'an',fatigue:.4,font:'main',norm:'an',punct:'an',slant:0,wide:1,wsp:.34,lift:.8,morph:'an',pen:'druck',oops:'aus',shade:'an',own:'an',tempo:.35,shapev:.5,conn:'aus',connp:.6,conns:'bogen',connw:.85,calm:.6,hcol:'',lines:'gerade',gaps:'leer'};
 const INKS=[['#1f3a93','Blau'],['#1b1b1f','Schwarz'],['#4a4f58','Graphit'],['#0d6b5f','Petrol'],['#a3242f','Rot']];
 const SAMPLE='# Mein Wochenende\n\nLiebe Lena,\n\ndanke für deinen Brief! Die letzten Wochen waren ziemlich voll:\n- Schule und **viele** Tests\n- Training am Dienstag\n- Omas 80. Geburtstag\n\nWir haben Kuchen gebacken und bis spät abends gefeiert. ==Wann kommst du uns besuchen?==\n\nViele Grüße';
 /* ---------- Speicher ----------
@@ -1625,13 +1655,15 @@ function pick(c,rng,prev,pos,raw){
   {const e=eig();if(e)v=dotify(v,c,e,rng)}
   return{v,i,c,src:list[i]};
 }
-/* Inline-Formatierung: **fett** ==markiert== __unterstrichen__ ~~durchgestrichen~~ ((eingekreist)) [rot]farbig[/] $Formel$ und Pfeile -> => <- */
+/* Inline-Formatierung: {{Lücke}} **fett** ==markiert== __unterstrichen__ ~~durchgestrichen~~ ((eingekreist)) [rot]farbig[/] $Formel$ und Pfeile -> => <- */
 const COLS={rot:'#c62828',blau:'#1f3a93',gruen:'#2e7d32','grün':'#2e7d32',schwarz:'#1b1b1f',orange:'#e46c0a',lila:'#6a1b9a',grau:'#5f646c',pink:'#c2185b',petrol:'#0d6b5f'};
 const ARW=[['<->','↔'],['<=>','⇔'],['->','→'],['=>','⇒'],['<-','←']];
 let grpN=0;
-function parseInline(str){const out=[];let b=false,h=false,u=0,st=0,ci=0,col=null,m=0;
+function parseInline(str){const out=[];let b=false,h=false,u=0,st=0,ci=0,col=null,m=0,gp=0;
   for(let i=0;i<str.length;){
     if(m){if(str[i]==='$'){m=0;i++;continue}}
+    else if(!gp&&str.startsWith('{{',i)&&str.indexOf('}}',i+3)>0){gp=++grpN;i+=2;continue}
+    else if(gp&&str.startsWith('}}',i)){gp=0;i+=2;continue}
     else{
       if(str.startsWith('**',i)){b=!b;i+=2;continue}
       if(str.startsWith('==',i)){h=!h;i+=2;continue}
@@ -1641,12 +1673,12 @@ function parseInline(str){const out=[];let b=false,h=false,u=0,st=0,ci=0,col=nul
       if(ci&&str.startsWith('))',i)){ci=0;i+=2;continue}
       if(str[i]==='['){const cm=str.slice(i,i+12).match(/^\[(\/|[a-zäöü]+)\]/i);if(cm&&(cm[1]==='/'||COLS[cm[1].toLowerCase()])){col=cm[1]==='/'?null:COLS[cm[1].toLowerCase()];i+=cm[0].length;continue}}
       if(str[i]==='$'&&str.indexOf('$',i+1)>i+1){m=++grpN;i++;continue}
-      const ar=ARW.find(a=>str.startsWith(a[0],i));if(ar){out.push({c:ar[1],b,hl:h,u,st,ci,col,m});i+=ar[0].length;continue}
+      const ar=ARW.find(a=>str.startsWith(a[0],i));if(ar){out.push({c:ar[1],b,hl:h,u,st,ci,col,m,gp});i+=ar[0].length;continue}
     }
-    const c=String.fromCodePoint(str.codePointAt(i));out.push({c,b,hl:h,u,st,ci,col,m});i+=c.length}
+    const c=String.fromCodePoint(str.codePointAt(i));out.push({c,b,hl:h,u,st,ci,col,m,gp});i+=c.length}
   return out}
 /* Leerzeichen in Formeln trennen keine Wörter */
-function splitWords(chars){const ws=[[]];for(const ch of chars){if((ch.c===' '||ch.c==='\t')&&!ch.m)ws.push([]);else ws[ws.length-1].push(ch)}return ws}
+function splitWords(chars){const ws=[[]];for(const ch of chars){if((ch.c===' '||ch.c==='\t')&&!ch.m&&!(ch.gp&&S.gaps!=='voll'))ws.push([]);else ws[ws.length-1].push(ch)}return ws}
 const V=c=>/[aeiouäöüy]/i.test(c||''),LT=c=>/\p{L}/u.test(c||'');
 function breaks(chars){
   const a=chars.map(c=>c.c),n=a.length,res=[];let end=n;while(end>0&&!LT(a[end-1]))end--;
@@ -1684,14 +1716,14 @@ function recs(){const g=G();let r=recC.get(g);if(r&&r.gen===gen)return r;const m
   r={gen,n,m,tie:tn>40?tp/tn:0,lt:null};recC.set(g,r);return r}
 /* Maße je Buchstabe einer Aufnahme: Breite, Höhe, Fuß, Strichlänge, Strichbreite (Mitte) */
 const msC=new WeakMap();
-function msr(v,L){let r=msC.get(v);if(r)return r;r=Array.from({length:L},()=>({a:1e9,b:-1e9,f:1e9,t:-1e9,l:0,p:[]}));
-  v.s.forEach((st,q)=>{const mm=v.m?v.m[q]||[0]:[0];let p=0;for(let t=0;t<mm.length;t+=2){const b=t+1<mm.length?mm[t+1]:st.length/3-1,o=r[mm[t]];if(o)for(let k=p;k<=b;k++){const x=st[3*k],y=st[3*k+1];if(x<o.a)o.a=x;if(x>o.b)o.b=x;if(y<o.f)o.f=y;if(y>o.t)o.t=y;if(k>p)o.l+=Math.hypot(x-st[3*k-3],y-st[3*k-2]);o.p.push(.55+.9*st[3*k+2])}p=b}});
-  r=r.map(o=>o.p.length?{w:o.b-o.a+.08,h:Math.max(.05,o.t-o.f),f:o.f,l:o.l+.05,p:med(o.p)}:null);msC.set(v,r);return r}
+function msr(v,L){let r=msC.get(v);if(r)return r;r=Array.from({length:L},()=>({a:1e9,b:-1e9,f:1e9,t:-1e9,l:0,p:[],g:0,gw:0}));
+  v.s.forEach((st,q)=>{const mm=v.m?v.m[q]||[0]:[0];let p=0;for(let t=0;t<mm.length;t+=2){const b=t+1<mm.length?mm[t+1]:st.length/3-1,o=r[mm[t]];if(o)for(let k=p;k<=b;k++){const x=st[3*k],y=st[3*k+1];if(x<o.a)o.a=x;if(x>o.b)o.b=x;if(y<o.f)o.f=y;if(y>o.t)o.t=y;if(k>p){const dx=x-st[3*k-3],dy=y-st[3*k-2],d=Math.hypot(dx,dy);o.l+=d;if(Math.abs(dx)<.68*Math.abs(dy)){o.g+=d*dx/dy;o.gw+=d}}o.p.push(.55+.9*st[3*k+2])}p=b}});
+  r=r.map(o=>o.p.length?{w:o.b-o.a+.08,h:Math.max(.05,o.t-o.f),f:o.f,l:o.l+.05,p:med(o.p),g:o.gw>.08?o.g/o.gw:null}:null);msC.set(v,r);return r}
 /* Wie weit ein Buchstabe aus der Reihe fällt (0 = üblich): doppelt nachgefahren, verrutscht, viel zu groß, klein, breit oder dick.
    Solche Proben kommen seltener dran, solange es andere gibt */
 const oddC=new WeakMap();
 function odd(v,a,raw){const R=recs();if(!R.lt){const T={},g=G();for(const k in g){const e=g[k],b=Array.from(k);if(!e||!e.v)continue;for(const u of e.v){if(!u.m&&b.length>1)continue;msr(u,b.length).forEach((o,i)=>{if(o&&!(u.x&&u.x.includes(i)))(T[b[i]]=T[b[i]]||[]).push(u.m?o:{...o,raw:1})})}}
-    R.lt={};for(const c in T){const l=T[c];if(l.length<5)continue;const r=l.filter(o=>!o.raw),q=r.length>4?r:l;R.lt[c]={w:med(l.map(o=>o.w/o.h)),l:med(l.map(o=>o.l/o.h)),h:med(q.map(o=>o.h)),f:med(q.map(o=>o.f)),p:r.length>4?med(r.map(o=>o.p)):0}}}
+    R.lt={};for(const c in T){const l=T[c];if(l.length<5)continue;const r=l.filter(o=>!o.raw),q=r.length>4?r:l;R.lt[c]={w:med(l.map(o=>o.w/o.h)),l:med(l.map(o=>o.l/o.h)),h:med(q.map(o=>o.h)),f:med(q.map(o=>o.f)),p:r.length>4?med(r.map(o=>o.p)):0,g:med(l.map(o=>o.g).filter(x=>x!==null))}}}
   const hit=oddC.get(v);if(hit&&hit.R===R)return hit.o;
   const ex=(x,t)=>Math.max(0,Math.abs(x)-t),ln=Math.log,dot=/[iäöüÄÖÜéè]/;
   const o=msr(v,a.length).map((o,i)=>{const M=R.lt[a[i]];if(!o||!M||v.x&&v.x.includes(i)||!/[\p{L}\p{N}]/u.test(a[i]))return 0;let z=dot.test(a[i])?0:ex(ln(o.w/o.h/M.w),.5)+1.3*Math.max(0,ln(o.l/o.h/M.l)-.3);
@@ -1714,7 +1746,7 @@ function even(v,u){let r=evC.get(v);if(r)return r;const R=(eig()||{}).r||{},lo=[
 /* Strichbreite angleichen: jede Aufnahme wurde etwas anders aufgedrückt. Das Stück kommt nah an die übliche Breite, einzelne Striche nur, wenn sie deutlich abweichen.
    Der Verlauf innerhalb eines Strichs (Ansatz, Auslauf, Druck) bleibt, wie er war */
 const evK=new WeakMap();
-function evInk(v){const e=S.evenp??1;if(!e)return v;let r=evK.get(v);if(r&&r.e===e)return r.v;const W=st=>{const a=[];for(let i=2;i<st.length;i+=3)a.push(.55+.9*st[i]);return a},al=v.s.map(W),m=med(al.flat())||1,k0=Math.exp(-.85*e*(x=>x>0.14?x-0.14:x<-0.14?x+0.14:0)(Math.log(m))),q=x=>x>0.32?x-0.32:x<-0.32?x+0.32:0;
+function evInk(v){const e=S.evenp??1;if(!e)return v;let r=evK.get(v);if(r&&r.e===e)return r.v;const W=st=>{const a=[];for(let i=2;i<st.length;i+=3)a.push(.55+.9*st[i]);return a},al=v.s.map(W),m=med(al.flat())||1,k0=Math.exp(-.85*e*(x=>x>0.25?x-0.25:x<-0.25?x+0.25:0)(Math.log(m))),q=x=>x>0.5?x-0.5:x<-0.5?x+0.5:0;
   const o={...v,s:v.s.map((st,j)=>{const k=k0*(st.length>18?Math.exp(-.8*e*q(Math.log(med(al[j])/m))):1);if(Math.abs(k-1)<.01)return st;return st.map((n,i)=>i%3===2?((.55+.9*n)*k-.55)/.9:n)})};
   evK.set(v,{e,v:o});return o}
 /* dickerer Stift als in den Notizen: Buchstaben innerhalb des Stücks auseinanderrücken */
@@ -1722,7 +1754,7 @@ function spread(v,d){if(!(d>.002))return v;let mx=0;const s=v.s.map((st,q)=>{con
 const isLet=c=>!!c&&/\p{L}/u.test(c);
 /* bestes Stück für a[i…j-1]: gleiche Stellung im Wort, gleiche Nachbarn, kein Schnitt durch einen Strich, lange nicht benutzt */
 const HIGH=new Set('bovwröBOVWPT');
-function recPick(C,a,i,j,rng,mem,tie){const n=a.length,N=C.length,k=Math.min(N,j-i>1?24:16);let q=Math.floor(rng()*N);const st=N>k?1+Math.floor(rng()*(N/k)):1;let B=null;
+function recPick(C,a,i,j,rng,mem,tie,top){const n=a.length,N=C.length,k=Math.min(N,j-i>1?24:16);let q=Math.floor(rng()*N);const st=N>k?1+Math.floor(rng()*(N/k)):1;let B=null;
   const s0=i===0||!isLet(a[i-1]),e0=j===n||!isLet(a[j]),T=S.tempo??.35,cl=CLR||(T<.35?1+(.35-T)*5:Math.max(.3,1-(T-.35)*1.5));
   for(let t=0;t<k;t++,q=(q+st)%N){const c=C[q];let z=rng()*.3;
     if(c.s===undefined){c.s=c.i===0||!isLet(c.a[c.i-1]);c.e=c.j===c.L||!isLet(c.a[c.j]);
@@ -1733,17 +1765,27 @@ function recPick(C,a,i,j,rng,mem,tie){const n=a.length,N=C.length,k=Math.min(N,j
     if(s0!==c.s)z+=.12;else if(!s0&&a[i-1]===c.a[c.i-1])z-=.12;else if(!s0&&tie>.35&&HIGH.has(a[i-1])!==HIGH.has(c.a[c.i-1]))z+=.4;
     if(e0!==c.e)z+=.12;else if(!e0&&a[j]===c.a[c.j])z-=.12;
     const u=mem&&mem.u.get(c.v);if(u)z+=1.2*u.c*Math.exp((u.t-mem.t)/(j-i>1?40:12));
-    if(!B||z<B.z)B={z,c}}
-  return B}
-/* Wort in echte Stücke zerlegen (dynamische Programmierung von hinten) */
-function tile(a,rng,R,mem,own){const n=a.length,best=new Array(n+1);best[n]={z:0};
-  for(let i=n-1;i>=0;i--){let B=null,t='';
-    for(let j=i+1;j<=n&&j-i<=RECL;j++){t+=a[j-1];const C=R.m.get(t);if(!C){if(j===i+1&&!B)B={z:1.6+best[j].z,j,c:null};break}
-      const r=recPick(C,a,i,j,rng,mem,R.tie),z=1+r.z+best[j].z;if(!B||z<B.z)B={z,j,c:r.c}}
-    if(own&&own.i===i){const z=.4+best[own.j].z;if(z<B.z)B={z,j:own.j,own:1}}
-    best[i]=B}
-  const o=[];for(let i=0;i<n;i=best[i].j){const b=best[i];o.push({u:a.slice(i,b.j).join(''),c:b.c,own:b.own});if(b.c&&mem){const u=mem.u.get(b.c.v);mem.u.set(b.c.v,{t:mem.t,c:u?Math.min(2,1+u.c*Math.exp((u.t-mem.t)/40)):1})}}
-  o.z=best[0].z;return o}
+    if(top){if(top.length<TOPK)top.push({z,c});else{let w=0;for(let h=1;h<TOPK;h++)if(top[h].z>top[w].z)w=h;if(z<top[w].z)top[w]={z,c}}}else if(!B||z<B.z)B={z,c}}
+  return top||B}
+/* Naht zwischen zwei Stücken: wie gut passen Druck, Größe, Höhe und Schräge der Buchstaben links und rechts davon zusammen?
+   Dieselbe Idee wie bei Sprachausgabe aus echten Tonschnipseln: lieber Stücke nehmen, die von sich aus passen, als sie hinterher glattzuziehen */
+const TOPK=4,JW=1.8,edC=new WeakMap();
+function edge(c){let r=edC.get(c);const R=recs();if(r&&r.R===R)return r;if(!R.lt)odd(c.v,c.a,c.raw);const o=msr(c.v,c.L),one=k=>{const x=o[k],M=x&&R.lt[c.a[k]];if(!M||c.v.x&&c.v.x.includes(k))return null;return[c.raw||!M.p?0:Math.log(x.p/M.p),c.raw?0:Math.log(x.h/M.h),c.raw?0:(x.f-M.f)/.37,x.g===null||M.g==null?0:x.g-M.g]},
+    mix=l=>{const q=l.map(one);let w=0;const z=[0,0,0,0];q.forEach((v,t)=>{if(v){const g=t?.5:1;w+=g;for(let k=0;k<4;k++)z[k]+=g*Math.max(-.6,Math.min(.6,v[k]))}});return w?z.map(v=>v/w):null},ix=Array.from({length:c.j-c.i},(_,k)=>c.i+k);
+  r={R,l:mix(ix.slice(0,3)),r:mix(ix.slice(-3).reverse())};edC.set(c,r);return r}
+function seam(a,b){if(!a||!b)return 0;const p=edge(a).r,q=edge(b).l;if(!p||!q)return .12;const ex=(x,t)=>Math.max(0,Math.abs(x)-t);
+  return JW*Math.min(1.6,3*ex(p[0]-q[0],.05)+1.6*ex(p[1]-q[1],.08)+.8*ex(p[2]-q[2],.08)+2*ex(p[3]-q[3],.06))}
+/* Wort in echte Stücke zerlegen (dynamische Programmierung von hinten, an jeder Stelle bleiben mehrere Möglichkeiten im Rennen) */
+function tile(a,rng,R,mem,own){const n=a.length,S0=[{z:0,c:null}],best=new Array(n+1);best[n]=S0;
+  const via=(c,j)=>{let B=null;for(const s of best[j]){const z=s.z+seam(c,s.c);if(!B||z<B.z)B={z,s}}return B};
+  for(let i=n-1;i>=0;i--){let L=[],t='';
+    for(let j=i+1;j<=n&&j-i<=RECL;j++){t+=a[j-1];const C=R.m.get(t);if(!C){if(j===i+1){const v=via(null,j);L.push({z:1.6+v.z,j,c:null,nx:v.s})}break}
+      for(const r of recPick(C,a,i,j,rng,mem,R.tie,[])){const v=via(r.c,j);L.push({z:1+r.z+v.z,j,c:r.c,nx:v.s})}}
+    if(own&&own.i===i){const v=via(null,own.j);L.push({z:.4+v.z,j:own.j,own:1,c:null,nx:v.s})}
+    if(L.length>8){L.sort((p,q)=>p.z-q.z);L=L.slice(0,8)}
+    best[i]=L}
+  let s=best[0].reduce((p,q)=>q.z<p.z?q:p);const z=s.z,o=[];for(let i=0;i<n;i=s.j,s=s.nx){o.push({u:a.slice(i,s.j).join(''),c:s.c,own:s.own});if(s.c&&mem){const u=mem.u.get(s.c.v);mem.u.set(s.c.v,{t:mem.t,c:u?Math.min(2,1+u.c*Math.exp((u.t-mem.t)/40)):1})}}
+  o.z=z;return o}
 /* waagerechter Versatz, bei dem sich zwei Stücke gerade berühren würden (Mittellinien) */
 function touch(pv,psc,cv,csc,psl,csl){const a=prof(pv),b=prof(cv),yc=i=>(i+.5)*.1-.45;let d=-1e9;
   for(let i=0;i<15;i++){if(a.R[i]===null)continue;for(let j=Math.max(0,i-1);j<=Math.min(14,i+1);j++){if(b.L[j]===null)continue;d=Math.max(d,a.R[i]*psc+psl*yc(i)-b.L[j]*csc-csl*yc(j))}}
@@ -1755,7 +1797,7 @@ function buildRec(chars,seed,em,fat,R){
   const T=S.tempo??.35,fT=.4+1.7*T,hx=Math.max(0,T-.35),rng=mulberry(seed),N=()=>(rng()+rng()+rng()-1.5)*2,mm=S.messy*2*(1+fat)*fT,q=S.vary/.6*fT,items=[],miss=[];em*=1+.07*fat;
   const txt=chars.map(c=>c.c).join(''),bold=chars.some(c=>c.b),hl=chars.some(c=>c.hl),pf=eig(),sp=pf&&pf.sp||SP0,pwb=bold?1+(BOLDK-1)*.68:1,ex=Math.max(0,penEm(em,pwb)-(sp.pn||.13)),dg=S.gap-(sp.g??.115);
   /* das Wort als Ganzes: Höhe über der Linie, Größe, Steigung, Schräglage (Streuung wie gemessen) */
-  const wdy=capS(N()*(sp.dy??.032)*mm,.1)*em,wsc=1+capS(N()*(sp.sz??.04)*mm*.6,.07),wt0=capS(N()*mm,2.4),wsl=capS(N()*.025*q,.07)+.07*fat+S.slant+.2*hx,wpw=1+capS(N()*.025*q,.06);
+  const wdy=capS(N()*(sp.dy??.032)*mm,.1)*em,wsc=1+capS(N()*(sp.sz??.04)*mm*.6,.07),wt0=capS(N()*mm,2.4),wsl=capS(N()*.025*q,.07)+.07*fat+S.slant+.2*hx,wpw=1+capS(N()*.02*q,.05);
   const a=Array.from(txt).flatMap(c=>R.m.has(c)?[c]:expand(c)),mem=VMEM&&(VMEM.get('#')||(VMEM.set('#',{t:0,u:new Map()}),VMEM.get('#')));if(mem)mem.t++;
   /* selbst in der App geschriebene Wörter gehen vor */
   const mt=txt.match(/^([^\p{L}\p{N}]*)([\p{L}\p{N}](?:[\p{L}\p{N}-]*[\p{L}\p{N}])?)([^\p{L}\p{N}]*)$/u),hand=mt&&G()[mt[2]]&&G()[mt[2]].w?vars(mt[2]).filter(v=>!v.m):[];let own=null;
@@ -1781,7 +1823,17 @@ function buildRec(chars,seed,em,fat,R){
           if(Math.abs(dy)<.3&&xx>l.gx/em+ls*l.v.w*.3&&xx<x+.35){x=xx+e;l.v=bend(l.v,l.v.oe,true,e/2/ls,-dy/2/ly);v=bend(v,v.os,false,-e/2/cs,dy/2/cy)}}}}
     items.push({ch:u,v,gx:x*em,s,r,dy:wdy+x*em*wtl+(E.y*s+capS(N()*.01*k*mm,.04))*em,wp,adv:(v.w*s*(1+wp.sx)+S.gap)*em});prev=g}
   const l=items[items.length-1];return{items,width:l?l.gx+l.adv:0,miss,whole:false,hl,em,fl:wflags(chars),z:ps.z}}
+/* Lückentext: {{Wort}} lässt Platz zum Hineinschreiben, mit einer Linie darunter. Mit „Lösung zeigen“ steht das Wort darauf */
+function buildGap(chars,seed,em,fat){const runs=[];for(const c of chars){const l=runs[runs.length-1];if(l&&!l.g===!c.gp)l.a.push(c);else runs.push({g:c.gp,a:[c]})}
+  const out={items:[],width:0,miss:[],whole:false,hl:false,em,fl:wflags(chars),gaps:[]};let x=0;
+  runs.forEach((r,i)=>{let w0=0;const ws=r.g?[[]]:[r.a];if(r.g)for(const c of r.a){if(c.c===' '&&!c.m)ws.push([]);else ws[ws.length-1].push({...c,gp:0})}
+    ws.forEach((a,j)=>{if(!a.length)return;const w=buildWord(a,hash(seed,i,j),em,fat);out.em=w.em;out.miss.push(...w.miss);if(w.math)out.math=true;if(w.hl)out.hl=true;
+      if(!r.g||S.gaps==='voll')for(const it of w.items)out.items.push(r.g?{...it,gx:it.gx+x+w0,gp:1}:{...it,gx:it.gx+x+w0});w0+=w.width+(j<ws.length-1?em*S.wsp:0)});
+    if(r.g){const L=S.gaps==='voll'?w0:Math.max(1.5*em,Math.min(13*em,w0*1.3+.4*em));out.gaps.push([x+(i?.06*em:0),x+L]);w0=L+.08*em}
+    x+=w0});
+  out.width=x;return out}
 function buildWord(chars,seed,em,fat){
+  if(chars.some(c=>c.gp))return buildGap(chars,seed,em,fat);
   if(chars.some(c=>c.m))return buildMath(chars,seed,em,fat);
   {const R=S.own==='aus'?null:recs();if(R&&R.n>=30)return buildRec(chars,seed,em,fat,R)}
   const T=S.tempo??.35,fT=.4+1.7*T,hx=Math.max(0,T-.35),rng=mulberry(seed),m=S.messy*(1+fat)*fT,q=S.vary*fT,items=[],miss=[];let gx=0,prev=null;em*=1+.07*fat;
@@ -1974,7 +2026,9 @@ function layout(opt={}){
   const newLine=()=>{k+=S.step;if(k>g.LAST)newPage();else setLine()};
   const yAt=X=>base+slope*(X-g.ML);
   /* langsame, zusammenhängende Schwankung von Größe, Neigung und Höhe über mehrere Wörter */
-  const dft=X=>{const u=(k*g.W+X)/em0,p=pg.ph,A=S.messy*fT;if(RC)return{s:A*.03*Math.sin(u/9+p[0]),sl:A*.03*Math.sin(u/14+p[2]),y:0};return{s:A*.05*(Math.sin(u/9+p[0])+.6*Math.sin(u/23+p[1])),sl:A*.06*(Math.sin(u/14+p[2])+.5*Math.sin(u/37+p[3])),y:A*.08*Math.sin(u/11+p[4])}};
+  const dft=X=>{const u=(k*g.W+X)/em0,p=pg.ph,A=S.messy*fT;if(RC)return{s:A*.03*Math.sin(u/9+p[0]),sl:A*.03*Math.sin(u/14+p[2]),y:0,
+      /* der Druck wandert langsam mit, über mehrere Wörter und Zeilen, statt von Wort zu Wort zu springen (in den Heften gemessen) */
+      k:A*(.028*Math.sin(u/19+p[1])+.022*Math.sin(u/53+p[3]))};return{s:A*.05*(Math.sin(u/9+p[0])+.6*Math.sin(u/23+p[1])),sl:A*.06*(Math.sin(u/14+p[2])+.5*Math.sin(u/37+p[3])),y:A*.08*Math.sin(u/11+p[4])}};
   const box=(x0,x1,w,core,wiN)=>{const e=w.em;pg.words.push({wi:wiN,sk:curSK,core,x0,x1,y0:base-e*.9,y1:base+e*.4,f0:SF,f1:pg.ink.full.length,r0:SR,r1:pg.ink.length,hi:w.hl?pg.hl.length:-1});SF=pg.ink.full.length;SR=pg.ink.length;
     /* Textmarker mit Keilspitze: schräge Enden, mal etwas zu früh oder zu spät angesetzt, nicht ganz parallel zur Zeile */
     if(w.hl){const r=mulberry(hash(wsd,88)),a=x0-e*(.08+.16*r()),b=x1+e*(.06+.2*r()),sk=e*(.1+.06*r()),tl=(r()-.5)*.1*e,t0=e*(.46+.08*r()),b0=e*(.1+.08*r());
@@ -2008,18 +2062,19 @@ function layout(opt={}){
     for(const it of w.items){
       let X=x+it.gx-shift;
       if(!w.math&&X+it.adv>MR+w.em*.3&&X>lineStart+4&&it.gx>shift){box(x0,X,w,core,wiN);newLine();if(LIM&&LIM.low){LIM.low=pg.low;LIM.cur=pg.cur}SF=pg.ink.full.length;SR=pg.ink.length;shift=it.gx;x0=x;X=x;prv=null}
-      const D=dft(X),f0=pg.ink.full.length,B0=yAt(X)+it.dy+D.y*w.em;inkGlyph(pg.ink,it.v,X,B0,w.em,it.s*(1+D.s),it.r,{...it.wp,sl:it.wp.sl+D.sl});end=X+it.adv;
+      const D=dft(X),f0=pg.ink.full.length,B0=yAt(X)+it.dy+D.y*w.em;inkGlyph(pg.ink,it.v,X,B0,w.em,it.s*(1+D.s),it.r,{...it.wp,sl:it.wp.sl+D.sl,pw:it.wp.pw*(1+(D.k||0))});end=X+it.adv;
       const cur={ch:it.ch,P:pg.ink.full.slice(f0),base:B0,e:w.em*it.s,gap:it.gapAfter};
       if(prv&&S.conn!=='aus'&&!w.whole&&!w.math&&!prv.gap)connect(prv,cur);prv=cur;
     }
-    x=w.math?x0+w.width-shift:w.items.length?end:x+w.width;box(x0,x,w,core,wiN);CUR=CDEF;LIM=null;
+    if(w.gaps)for(const[a,b]of w.gaps){const r=mulberry(hash(wsd,a*10|0,61)),n=Math.max(4,Math.ceil((b-a)/6)),ph=r()*6,P=[];for(let i=0;i<=n;i++){const X=x0+a-shift+(b-a)*i/n;P.push(X,yAt(X)+w.em*.13+Math.sin(i/n*4+ph)*.3,S.thick*.62)}addStroke(pg.ink,P)}
+    x=w.math||w.gaps?x0+w.width-shift:w.items.length?end:x+w.width;box(x0,x,w,core,wiN);CUR=CDEF;LIM=null;
   };
   const place=(chars,seed,mul,core,wiN)=>{
     let w=buildWord(chars,seed,em0*mul*lsz,fatOf());w.miss.forEach(c=>missing.add(c));
     if(x+w.width>MR&&x>lineStart+4){
       const over=x+w.width-MR;
       if(over<w.width*.13&&w.items.length){const c=(w.width-over)/w.width;for(const it of w.items){it.gx*=c;it.adv*=c;it.wp={...it.wp,sx:(1+it.wp.sx)*c-1}}w.width*=c;emit(w,core,wiN);return}
-      if(S.hyph==='an'&&!w.whole&&!w.math){const br=breaks(chars);
+      if(S.hyph==='an'&&!w.whole&&!w.math&&!w.gaps){const br=breaks(chars);
         for(let j=br.length-1;j>=0;j--){const pre=[...chars.slice(0,br[j]),{...chars[br[j]-1],c:'-'}];const wp=buildWord(pre,hash(seed,1),em0*mul*lsz,fatOf());
           if(x+wp.width<=MR){emit(wp,core,wiN);newLine();place(chars.slice(br[j]),hash(seed,2),mul,core,wiN);return}}}
       newLine();if(RC)w=buildWord(chars,seed,em0*mul*lsz,fatOf());
@@ -2036,7 +2091,7 @@ function layout(opt={}){
     place(wd,wsd,mul,core,wi);
   })};
   const oops=(wd,core,mul)=>{
-    const a=Array.from(core);if(S.oops==='aus'||head||a.length<4||!/^\p{L}+$/u.test(core)||wd.some(c=>c.m))return;
+    const a=Array.from(core);if(S.oops==='aus'||head||a.length<4||!/^\p{L}+$/u.test(core)||wd.some(c=>c.m||c.gp))return;
     const r=mulberry(hash(wsd,313));if(r()>(S.oops==='oft'?.035:.012))return;
     const L=Math.min(a.length-1,2+Math.floor(r()*2)),pre=a.slice(0,L);if(r()<.6&&a.length>L+1)pre[L-1]=a[L];
     const t=wd.find(c=>/[\p{L}]/u.test(c.c))||wd[0],w=buildWord(pre.map(c=>({...t,c})),hash(wsd,314),em0*mul*lsz,fatOf());
@@ -3328,7 +3383,7 @@ function exApply(){
 
 
 /* ---------- OneNote: Tinte als durchsichtiges Bild, alle Seiten untereinander ---------- */
-const plain=t=>t.replace(/^\s*(#+|[-*>]|\d+\.)\s*/,'').replace(/\*\*|==|__|~~|\(\(|\)\)|\$|\[\/\]|\[(rot|blau|gr(ue|ü)n|schwarz|orange|lila|grau|pink|petrol)\]|^\s*\[\/?mindmap\]\s*$/gi,'').replace(/\s+::\s+.*/,'').replace(/\|/g,' ').trim();
+const plain=t=>t.replace(/^\s*(#+|[-*>]|\d+\.)\s*/,'').replace(/\*\*|==|__|~~|\(\(|\)\)|\{\{|\}\}|\$|\[\/\]|\[(rot|blau|gr(ue|ü)n|schwarz|orange|lila|grau|pink|petrol)\]|^\s*\[\/?mindmap\]\s*$/gi,'').replace(/\s+::\s+.*/,'').replace(/\|/g,' ').trim();
 function docTitle(){return(text.split('\n').map(plain).find(Boolean)||'Handschrift').slice(0,60)}
 /* Nur die Schrift, durchsichtig, auf den beschriebenen Bereich zugeschnitten: zum Einfügen in jede vorhandene Seite */
 async function inkPng(){
@@ -3995,11 +4050,12 @@ function restoreBackup(o,nd=0){let fN=0,k=0;const ids={},fresh=!FONTS.list.some(
   /* leeres Gerät: auch die übrigen Einstellungen übernehmen */
   if(fresh&&obj(o.settings))for(const q in DEF)if(q!=='font'&&typeof o.settings[q]===typeof DEF[q])S[q]=o.settings[q];
   saveFonts();const to=fresh&&obj(o.settings)&&ids[o.settings.font]||fresh&&ids[(o.fonts.find(f=>f&&ids[f.id])||{}).id];$('#welcome').hidden=true;setFont(to||S.font);
+  if(obj(o.learn)){const st=lrLoad();let ch=0;for(const k in o.learn){const x=o.learn[k];if(/^\d+$/.test(k)&&Array.isArray(x)&&Number.isFinite(x[0])&&Number.isFinite(x[1])&&!st[k]){st[k]=[Math.max(0,Math.min(5,x[0]|0)),x[1]|0];ch++}}if(ch)lrSave(st)}
   const w=[];if(fN)w.push(fN===1?'1 Schrift':fN+' Schriften');if(k)w.push(k===1?'1 neue Variante':k+' neue Varianten');if(nd)w.push(nd===1?'1 Dokument':nd+' Dokumente');
   toast(w.length?'Aus der Sicherung geladen: '+w.join(', ')+'.':'Alles aus dieser Sicherung ist schon da.')}
 function fullBackup(){docStore();docSave();
   const docs=DOCS.list.map(d=>({id:d.id,name:d.name||'',t:d.t||0,...(d.pg?{pg:d.pg}:{}),text:ls.get(docKey(d.id))??'',edits:ls.get(edKey(d.id))||null}));
-  return JSON.stringify({format:'handschrift-backup',version:3,saved:new Date().toISOString(),fonts:FONTS.list,glyphs:GS,settings:S,took:took2(),docs})}
+  return JSON.stringify({format:'handschrift-backup',version:3,saved:new Date().toISOString(),fonts:FONTS.list,glyphs:GS,settings:S,took:took2(),docs,learn:lrLoad()})}
 function docsImport(arr){let n=0;docStore();const have=new Set(DOCS.list.map(x=>x.id===DOCS.cur?text:ls.get(docKey(x.id))??''));
   for(const d of arr){if(!d||typeof d.id!=='string'||!/^d[0-9a-z]{0,24}$/.test(d.id)||typeof d.text!=='string')continue;
     const ex=DOCS.list.find(x=>x.id===d.id);if(have.has(d.text))continue;have.add(d.text);
@@ -4144,6 +4200,7 @@ $Formel$             → Mathe: $x^2$ hoch, $x_1$ tief, $3/4$ oder $(a+b)/2$ Bru
 | a | b |            → Tabelle, eine Zeile pro Tabellenzeile, erste Zeile = Kopfzeile
 [mindmap] … [/mindmap] → Mindmap auf eigener Seite: erste Zeile Thema, dann "- Ast" und eingerückt "  - Unterpunkt"
 Begriff :: Erklärung → Lernkarte (Vorderseite Begriff, Rückseite Erklärung), eine Karte pro Zeile
+{{Wort}}             → Lücke zum Ausfüllen (nur wenn ich einen Lückentext will)
 ---                  → allein in einer Zeile: neue Seite beginnen
 Leere Zeile          → neuer Absatz
 
@@ -4154,7 +4211,13 @@ VERBOTEN:
 
 ERLAUBTE ZEICHEN: Buchstaben (auch ä ö ü ß Ä Ö Ü), Ziffern, Leerzeichen und . , ! ? : ; - – ( ) " „ “ ' / & + = % € @ * # _ < > sowie → ⇒ · × ÷ ≈ ≠ ≤ ≥ ° π ² ³
 
-STIL: Schreib so, wie ein Mensch von Hand schreiben würde: klare, nicht zu lange Sätze, keine Wörter komplett in Großbuchstaben, Absätze statt Textwänden. Formatierungen gezielt einsetzen, nicht in jedem Satz.
+STIL: Schreib so, wie ein Mensch von Hand schreiben würde.
+- Sag gleich, worum es geht. Keine Einleitungsfloskel und keine Zusammenfassung am Ende, außer ich will eine.
+- Kurze und etwas längere Sätze abwechseln. Absätze statt Textwänden, keine Wörter komplett in Großbuchstaben.
+- Lieber ein konkretes Beispiel als ein allgemeiner Satz, der überall passen würde.
+- Keine Gedankenstriche als Stilmittel, nicht immer drei Beispiele hintereinander, kein „nicht nur …, sondern auch …“.
+- Formatierungen gezielt einsetzen, nicht in jedem Satz.
+- Erfinde keine Fakten, Zitate oder Quellen. Fehlt dir etwas, schreib (?) an die Stelle.
 
 Meine Aufgabe:
 `;
@@ -4180,7 +4243,7 @@ Sprache entsteht durch bewusstes Nachdenken. Sobald ein Mensch seine Umwelt bewu
 Hessel möchte in seinem Essay „Empört euch“ die Leser dazu bewegen gesellschaftliche Missstände wahrzunehmen und sich gegen die Missstände zu engagieren. Dabei wendet er sich an die Jugend welche er in der Verantwortung sieht. Zunächst nutzt er seine Erfahrung und Mitgliedschaft in der Résistance um Glaubwürdigkeit und Autorität zu gewinnen. Auch spricht er die Leser mit „Empört euch“ direkt an.`;
 const isNene=f=>!!f&&/nene/i.test(f.name||'');
 const wsOf=f=>!f?'':typeof f.ws==='string'?f.ws:isNene(f)?NENE_WS:'';
-const aiPrompt=()=>{const w=wsOf(curF()).trim();return w?AIP.replace('\nMeine Aufgabe:\n',`\nMEIN SCHREIBSTIL (schreib so, dass es klingt wie ich selbst; die Formatierungsregeln oben gelten trotzdem):\n${w}\n\nMeine Aufgabe:\n`):AIP};
+const aiPrompt=()=>{const w=wsOf(curF()).trim();return w?AIP.replace('\nMeine Aufgabe:\n',`\nMEIN SCHREIBSTIL (die Formatierungsregeln oben gelten trotzdem):\nÜberleg dir zuerst, was inhaltlich hineinmuss. Schreib es dann so auf, wie ich es aufschreiben würde. Satzbau und Wortwahl nimmst du aus meinen Beispielen, den Inhalt nicht. Steht hier etwas anderes als oben unter STIL, gilt das hier.\n${w}\n\nMeine Aufgabe:\n`):AIP};
 function aiRefresh(){const f=curF();$('#wsfont').textContent=(f&&f.name)||'Schrift';const w=wsOf(f);if(document.activeElement!==$('#wstext'))$('#wstext').value=w;
   $('#wsstate').textContent=w.trim()?'· aktiv':'· leer';$('#wsdef').hidden=!isNene(f)||w===NENE_WS;$('#aip').textContent=aiPrompt()}
 $('#wstext').addEventListener('input',()=>{const f=curF();if(!f)return;f.ws=$('#wstext').value;saveFonts();aiRefresh()});
@@ -4188,10 +4251,90 @@ $('#wsdef').onclick=()=>{const f=curF();if(!f)return;f.ws=NENE_WS;saveFonts();$(
 $('#aip').textContent=AIP;
 $('#aicopy').onclick=async()=>{try{await navigator.clipboard.writeText(aiPrompt());toast('Prompt kopiert. Jetzt in die andere KI einfügen und deine Aufgabe dahinter schreiben.')}catch(e){const r=document.createRange();r.selectNodeContents($('#aip'));const sl=getSelection();sl.removeAllRanges();sl.addRange(r);toast('Kopieren geht hier nicht automatisch. Der Text ist markiert, tipp auf „Kopieren“.')}};
 
+/* Schreibstil aus eigenen Texten: reines Auszählen, keine KI. Heraus kommt ein kurzer Steckbrief mit echten Beispielen */
+const BIND={de:'zunächst zuerst danach dann dabei dadurch damit außerdem zudem auch also deshalb deswegen daher weil denn wenn sobald während obwohl trotzdem jedoch aber doch allerdings sondern indem somit schließlich insgesamt darüber hinaus'.split(' '),en:'first then after also so because since when while although but however though therefore still actually finally instead'.split(' ')},
+  FLOS={de:['darüber hinaus','zudem','somit','letztlich','insgesamt','zusammenfassend','jedoch','entscheidend','maßgeblich','vielfältig'],en:['moreover','furthermore','additionally','overall','crucial','delve','ultimately','in conclusion']},
+  LOCK='halt eigentlich irgendwie einfach voll echt mega krass safe digga joa nh ne naja quasi genau eh mal bisschen'.split(' ');
+function styleOf(src){
+  const t=src.replace(/\r/g,'').replace(/\b(z|d|u|o|s|i)\. ?(B|h|a|ä|o|d|U|T)\./g,'$1$2').trim(),W=x=>x.match(/\p{L}+(?:[-'’]\p{L}+)*/gu)||[],all=W(t),N=all.length;if(N<60)return null;
+  const low=all.map(w=>w.toLowerCase()),cnt=new Map();for(const w of low)cnt.set(w,(cnt.get(w)||0)+1);const c=w=>cnt.get(w)||0,sum=a=>a.reduce((n,w)=>n+c(w),0),
+    en=sum(['the','and','of','to','is','that'])>sum(['der','die','und','das','ist','nicht']),bul=[],par=[];
+  for(const l of t.split('\n')){const q=l.trim();if(!q)continue;if(/^([-*•]|\d+[.)])\s/.test(q)){bul.push(q.replace(/^([-*•]|\d+[.)])\s+/,''));continue}
+    const sn=(q.match(/[^.!?…]+(?:[.!?…]+["“”»)]*|$)/g)||[]).map(x=>x.trim()).filter(x=>W(x).length>1);if(sn.length)par.push(sn)}
+  const sn=par.flat(),out=[],q=a=>a.map(x=>`„${x}“`).join(', '),r=Math.round;
+  if(sn.length>2){const L=sn.map(x=>W(x).length).sort((a,b)=>a-b),av=L.reduce((a,b)=>a+b,0)/L.length,sd=Math.sqrt(L.reduce((a,b)=>a+(b-av)**2,0)/L.length);
+    out.push(`Meine Sätze haben im Schnitt ${r(av)} Wörter, die längsten etwa ${L[Math.floor((L.length-1)*.92)]}.`+(sd/av>.42?' Kurze und lange wechseln sich ab.':' Sie sind alle ähnlich lang.'));
+    const st=new Map();for(const x of sn){const w=W(x)[0];st.set(w,(st.get(w)||0)+1)}const top=[...st].filter(e=>e[1]>1).sort((a,b)=>b[1]-a[1]).slice(0,6).map(e=>e[0]);if(top.length>1)out.push(`Sätze fange ich oft so an: ${q(top)}.`);
+    const km=(t.match(/,/g)||[]).length/sn.length;out.push(km<.45?'Kommas setze ich selten.':km>1.5?'Viele Nebensätze, oft mehrere Kommas in einem Satz.':'Meistens höchstens ein oder zwei Kommas im Satz.');
+    if(sn.filter(x=>/^\p{Ll}/u.test(x)).length>sn.length*.5)out.push('Am Satzanfang schreibe ich klein.');
+    if(par.length>2){const p=sn.length/par.length;out.push(p<2.2?'Kurze Absätze mit ein bis zwei Sätzen.':`Absätze mit etwa ${r(p)} Sätzen.`)}}
+  const bi=BIND[en?'en':'de'].filter(w=>c(w)).sort((a,b)=>c(b)-c(a)).slice(0,9);if(bi.length>1)out.push(`Typische Verbindungswörter: ${q(bi)}.`);
+  const lt=' '+low.join(' ')+' ',no=N>150?FLOS[en?'en':'de'].filter(w=>!lt.includes(' '+w+' ')).slice(0,6):[];if(no.length)out.push(`Diese Wörter benutze ich nicht: ${q(no)}.`);
+  const lo=LOCK.filter(w=>c(w)>1);if(!en&&lo.length>1)out.push(`Ich schreibe locker, mit Wörtern wie ${q(lo.slice(0,6))}.`);
+  const ps=(en?[['I',c('i')],['you',c('you')],['we',c('we')]]:[['ich',c('ich')],['man',c('man')],['wir',c('wir')],['du',c('du')]]).filter(e=>e[1]/N>.008).sort((a,b)=>b[1]-a[1]).slice(0,2).map(e=>e[0]);if(ps.length)out.push(`Oft mit ${q(ps)}.`);
+  const lg=all.filter(w=>w.length>12).length/N;out.push(lg<.035?'Einfache, eher kurze Wörter.':lg>.08?'Gern auch lange Fachwörter.':'Normale Alltagswörter, Fachwörter nur wo nötig.');
+  const z=[];if(!/ [–—-] |—/.test(t.replace(/^\s*[-–] /gm,'')))z.push('Gedankenstriche');if(!t.includes(';'))z.push('Semikolons');if(!t.includes('!'))z.push('Ausrufezeichen');if(z.length)out.push(`Keine ${z.length>1?z.slice(0,-1).join(', ')+' und '+z[z.length-1]:z[0]}.`);
+  if((t.match(/!/g)||[]).length>sn.length*.2)out.push('Ausrufezeichen benutze ich gern.');
+  if(bul.length>2){const b=bul.reduce((n,x)=>n+W(x).length,0)/bul.length;out.push(`Stichpunkte sind kurz, etwa ${r(b)} Wörter`+(bul.filter(x=>/[.!?]$/.test(x)).length<bul.length*.3?', ohne Punkt am Ende.':'.'))}
+  /* Beispiele: je eine typische Stelle aus Anfang, Mitte und Ende */
+  const av=sn.length?sn.reduce((n,x)=>n+W(x).length,0)/sn.length:0,cd=[];par.forEach((p,i)=>{for(let k=0;k<p.length;k++){const m=k+1<p.length?[p[k],p[k+1]]:p.length===1?[p[k]]:null;if(!m)continue;const n=W(m.join(' ')).length;if(n>=10&&n<=55)cd.push({i:cd.length,x:m.join(' '),z:Math.abs(Math.log(n/m.length/av))+(m.length<2?.4:0)})}});
+  const ex=[];for(let k=0;k<3;k++){const a=cd.filter(e=>e.i>=cd.length*k/3&&e.i<cd.length*(k+1)/3).sort((p,q)=>p.z-q.z).find(e=>!ex.some(h=>h.includes(e.x.slice(0,30))||e.x.includes(h.slice(-30))));if(a)ex.push(a.x)}
+  return{n:N,s:sn.length,text:'So schreibe ich:\n'+out.map(x=>'- '+x).join('\n')+(ex.length?'\n\nBeispiele aus meinen Texten (nur der Stil zählt, nicht der Inhalt):\n'+ex.join('\n\n'):'')}}
+$('#wsmk').onclick=()=>{const o=$('#wsown'),h=o.hidden;o.hidden=!h;$('#wsmk').setAttribute('aria-expanded',h);if(h)$('#wssrc').focus()};
+$('#wssrc').addEventListener('input',()=>{const n=($('#wssrc').value.match(/\p{L}+/gu)||[]).length;$('#wsn').textContent=n?n<60?`${n} Wörter, ab 60 geht es los`:`${n} Wörter`:''});
+$('#wsgo').onclick=()=>{const f=curF(),r=styleOf($('#wssrc').value);if(!f)return;if(!r){toast('Das ist noch zu wenig Text. Ab etwa 60 Wörtern klappt es.');return}
+  const old=f.ws;f.ws=r.text;saveFonts();$('#wstext').value=r.text;$('#wssrc').value='';$('#wsn').textContent='';$('#wsown').hidden=true;$('#wsmk').setAttribute('aria-expanded',false);aiRefresh();
+  toast(`Stil aus ${r.n} Wörtern erstellt. Lies ihn kurz durch und änder, was nicht passt.`,()=>{f.ws=old;saveFonts();$('#wstext').value=wsOf(f);aiRefresh()})};
+
+/* ---------- Karten abfragen: Lernkarten, zweispaltige Tabellen und Lückentexte, in der eigenen Handschrift ----------
+   Fünf Fächer wie im Karteikasten: gewusst = später wieder, nicht gewusst = gleich noch mal und morgen wieder */
+const LRI=[0,1,3,7,16,35],KL='hw.learn.v1';
+function lrCards(t){const o=[],seen=new Set(),add=(q,a,gp)=>{q=q.trim();a=a.trim();if(!q||!a)return;const k=strH(q+'\n'+a);if(!seen.has(k)){seen.add(k);o.push({q,a,k,gp})}},L=t.replace(/\r/g,'').split('\n');let mm=false;
+  for(let i=0;i<L.length;i++){const l=L[i];if(/^\s*\[mindmap\]/i.test(l))mm=true;if(/^\s*\[\/mindmap\]/i.test(l)){mm=false;continue}if(mm)continue;
+    if(/^\s*\|.*\|\s*$/.test(l)){const T=[];while(i<L.length&&/^\s*\|.*\|\s*$/.test(L[i]))T.push(L[i++].trim().replace(/^\||\|$/g,'').split('|').map(c=>c.trim()));i--;const R=T.filter(r=>!r.every(c=>/^:?-{2,}:?$/.test(c)));if(R.length>2&&R.every(r=>r.length===2))R.slice(1).forEach(r=>add(r[0],r[1]));continue}
+    const p=l.replace(/^\s*(#{1,2} |> ?|[-*•] |\d+[.)] )/,''),m=p.match(/^\s*(.+?)\s+::\s+(.+)$/);
+    if(m)add(m[1],m[2]);else if(/\{\{.+?\}\}/.test(p))add(p,p,1)}
+  return o}
+let LR=null;
+const lrDay=(d=new Date())=>Math.floor((d.getTime()-d.getTimezoneOffset()*6e4)/864e5),lrLoad=()=>{try{const o=JSON.parse(ls.get(KL)||'{}');return o&&typeof o==='object'&&!Array.isArray(o)?o:{}}catch(e){return{}}},
+  lrSave=o=>{const k=Object.keys(o);if(k.length>4000)for(const q of k.sort((a,b)=>o[a][1]-o[b][1]).slice(0,k.length-4000))delete o[q];ls.set(KL,JSON.stringify(o))};
+function lrBadge(){const b=$('#lropen'),n=/::|\{\{|\|/.test(text)?lrCards(text).length:0;b.hidden=!n;if(n)b.textContent=n===1?'1 Karte abfragen':n+' Karten abfragen'}
+/* Karte zeichnen: so groß wie möglich, mittig, auf Karteikarten-Papier */
+function lrInk(cv,str,seed,full){const[c,w,h]=fitCanvas(cv);if(!w)return true;const em=15*S.size,sp=em*S.wsp,og=S.gaps;let B=null;VMEM=new Map();S.gaps=full?'voll':'leer';
+  try{const ws=splitWords(parseInline(str)).filter(x=>x.length).map((x,i)=>{const b=buildWord(x,hash(S.seed,seed,i),em,0);b.col=(x.find(q=>q.col)||{}).col||null;return b});if(!ws.length||ws.some(x=>x.miss.length))return false;
+    for(const k of [3.4,3,2.6,2.3,2,1.75,1.5,1.3,1.1,.95,.8]){const W=(w-44)/k,LH=em*1.42,ls=[];let l=null;for(const x of ws){if(!l||l.w+sp+x.width>W&&l.a.length){l={a:[],w:0};ls.push(l)}const g=l.a.length?sp:0;l.a.push([x,l.w+g]);l.w+=g+x.width}
+      if(ls.length*LH*k<=h-46&&ls.every(q=>q.w<=W)||k===.8){B={k,ls,LH};break}}
+    const{k,ls,LH}=B,oc=CUR;LIM=null;c.fillStyle='rgba(60,90,150,.16)';for(let y=(h/2-ls.length*LH*k/2)%(LH*k);y<h-8;y+=LH*k)if(y>30)c.fillRect(0,Math.round(y),w,1);
+    c.save();c.scale(k,k);const y0=h/2/k-ls.length*LH/2;
+    ls.forEach((l,i)=>{const x0=(w/k-l.w)/2,b=y0+LH*(i+1)-em*.14;for(const[x,dx]of l.a){const out=[];for(const it of x.items){CUR=it.gp?COLS.rot:x.col;const n=out.length;inkGlyph(out,it.v,x0+dx+it.gx,b+it.dy,x.em,it.s,it.r,it.wp);for(let j=n;j<out.length;j++)out[j].k=CUR}
+      for(const r of out){c.strokeStyle=r.k||inkC();c.lineWidth=r.w;c.beginPath();c.moveTo(r.p[0],r.p[1]);for(let j=2;j<r.p.length;j+=2)c.lineTo(r.p[j],r.p[j+1]);c.stroke()}
+      if(x.gaps){c.strokeStyle=inkC();c.lineWidth=S.thick*.7;for(const[a,e]of x.gaps){c.beginPath();c.moveTo(x0+dx+a,b+em*.13);c.lineTo(x0+dx+e,b+em*.11);c.stroke()}}}});
+    c.restore();CUR=oc;return true}catch(e){return false}finally{S.gaps=og;VMEM=null}}
+function lrDraw(){if(!LR||!LR.q.length)return;const c=LR.q[0],front=LR.up!==(LR.rev&&!c.gp),str=front?c.q:c.a,ok=lrInk($('#lrcv'),str,c.k%99991+(front||c.gp?0:1),!front),p=plain(front?str.replace(/\{\{.+?\}\}/g,' … '):str)||str;$('#lrtx').textContent=p;$('#lrcard').classList.toggle('typed',!ok)}
+function lrShow(){const e=!LR.q.length;$('#lrend').hidden=!e;$('#lrplay').hidden=e;$('#lrbar').style.width=(100*LR.done/Math.max(1,LR.n))+'%';
+  $('#lrn').textContent=e?'':`noch ${LR.n-LR.done}`;
+  if(!e){$('#lrans').hidden=LR.up;$('#lrhint').hidden=!LR.up;$('#lrside').textContent=LR.up?'Frage':'Antwort';lrDraw();return}
+  const st=lrLoad(),d=lrDay(),by=new Map();for(const c of LR.all){const x=st[c.k];if(x)by.set(x[1],(by.get(x[1])||0)+1)}
+  const nx=[...by].filter(x=>x[0]>d).sort((a,b)=>a[0]-b[0]).slice(0,3).map(([t,n])=>`${t-d===1?'morgen':`in ${t-d} Tagen`} ${n===1?'1 Karte':n+' Karten'}`),ms=LR.miss.size;
+  $('#lrres').textContent=LR.n?ms?`${LR.n-ms} von ${LR.n} sofort gewusst.`:LR.n===1?'Gewusst!':`Alle ${LR.n} sofort gewusst!`:'Für heute ist alles gelernt.';
+  $('#lrnext').textContent=nx.length?`Wieder dran: ${nx.join(', ')}.`:'';$('#lragain').hidden=!ms;$('#lragain').textContent=ms===1?'Die schwierige noch mal':`Die ${ms} schwierigen noch mal`}
+function lrStart(list){LR={all:LR?LR.all:list,q:list.slice(),n:list.length,done:0,miss:new Set(),up:true,rev:$('#lrrev').checked};for(let i=LR.q.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[LR.q[i],LR.q[j]]=[LR.q[j],LR.q[i]]}lrShow()}
+function lrFlip(){if(!LR||!LR.q.length)return;LR.up=!LR.up;const b=$('#lrcard');b.classList.remove('flip');void b.offsetWidth;b.classList.add('flip');lrShow()}
+function lrMark(ok){if(!LR||LR.up||!LR.q.length)return;const c=LR.q.shift(),st=lrLoad(),d=lrDay(),x=st[c.k]||[0,d];
+  if(ok){const b=LR.miss.has(c.k)?1:Math.min(5,(x[0]||0)+1);st[c.k]=[b,d+LRI[b]];LR.done++}else{LR.miss.add(c.k);st[c.k]=[0,d];LR.q.splice(Math.min(3,LR.q.length),0,c)}
+  lrSave(st);LR.up=true;lrShow()}
+$('#lropen').onclick=()=>{const all=lrCards(text);if(!all.length)return;const st=lrLoad(),d=lrDay(),due=all.filter(c=>!st[c.k]||st[c.k][1]<=d);LR={all};overlay('lrsheet',true);lrStart(due);$('#lrcard').focus({preventScroll:true})};
+$('#lrcard').onclick=lrFlip;$('#lrno').onclick=()=>lrMark(false);$('#lryes').onclick=()=>lrMark(true);$('#lrclose').onclick=()=>overlay('lrsheet',false);
+$('#lragain').onclick=()=>lrStart(LR.all.filter(c=>LR.miss.has(c.k)));$('#lrall').onclick=()=>lrStart(LR.all);
+$('#lrrev').onchange=()=>{if(LR&&LR.q.length){LR.rev=$('#lrrev').checked;LR.up=true;lrShow()}};
+addEventListener('keydown',e=>{if($('#lrsheet').hidden||e.metaKey||e.ctrlKey||e.altKey||/^(INPUT|TEXTAREA)$/.test(e.target.tagName))return;
+  if(e.key===' '||e.key==='Enter'&&e.target.id!=='lrno'&&e.target.id!=='lryes'&&!e.target.closest('#lrend,#lrclose')){if(LR&&LR.q.length){e.preventDefault();lrFlip()}}else if(e.key==='ArrowRight'||e.key==='2')lrMark(true);else if(e.key==='ArrowLeft'||e.key==='1')lrMark(false)});
+new ResizeObserver(()=>{if(!$('#lrsheet').hidden)lrDraw()}).observe($('#lrcv'));
+
 /* ---------- editor toolbar, drawer, prompt ---------- */
 function mdApply(k){
   const t=ta,a=t.selectionStart,b=t.selectionEnd,v=t.value;
-  const W={b:['**','**','fett'],hl:['==','==','markiert'],u:['__','__','unterstrichen'],s:['~~','~~','durchgestrichen'],ci:['((','))','eingekreist'],col:['[rot]','[/]','rot'],m:['$','$','a^2 + b^2 = c^2']}[k];
+  const W={b:['**','**','fett'],hl:['==','==','markiert'],u:['__','__','unterstrichen'],s:['~~','~~','durchgestrichen'],ci:['((','))','eingekreist'],col:['[rot]','[/]','rot'],m:['$','$','a^2 + b^2 = c^2'],gap:['{{','}}','Wort']}[k];
   const BL={tbl:'| Begriff | Bedeutung |\n| --- | --- |\n| Wort | Erklärung |\n',mm:'[mindmap]\nThema\n- Ast eins\n  - Unterpunkt\n- Ast zwei\n- Ast drei\n[/mindmap]\n',card:'Begriff :: Erklärung\n'}[k];
   if(W){const w=v.slice(a,b)||W[2];t.setRangeText(W[0]+w+W[1],a,b,'end');if(a===b){t.selectionStart=a+W[0].length;t.selectionEnd=a+W[0].length+w.length}}
   else if(k==='pb'){t.setRangeText((a>0&&v[a-1]!=='\n'?'\n':'')+'---\n',a,b,'end')}
@@ -4204,7 +4347,7 @@ function mdApply(k){
 }
 $('#tools').addEventListener('pointerdown',e=>{if(e.target.closest('button'))e.preventDefault()});
 $('#tools').addEventListener('click',e=>{const b=e.target.closest('button');if(b)mdApply(b.dataset.md)});
-const OVL=['drawer','aisheet','exsheet','gncsheet','gnrsheet','lnsheet','tplsheet','intro','setsheet','pwsheet'];
+const OVL=['drawer','aisheet','exsheet','gncsheet','gnrsheet','lnsheet','tplsheet','intro','setsheet','pwsheet','lrsheet'];
 function overlay(id,on){if(id==='pwsheet'&&!on)pwDone(null);if(typeof popClose==='function')popClose(false);$('#'+id).hidden=!on;if(on&&typeof hwTitles==='function')hwTitles();$('#scrim').hidden=!OVL.some(k=>$('#'+k).hidden===false);document.body.classList.toggle('drawer-only',!$('#drawer').hidden&&OVL.every(k=>k==='drawer'||$('#'+k).hidden))}
 $('#setopen').onclick=$('#setopen2').onclick=()=>overlay('drawer',true);
 $('#dclose').onclick=()=>overlay('drawer',false);
@@ -4230,7 +4373,7 @@ $('#sreset').onclick=()=>{for(const k of ['slant','wide','wsp','lift','morph','p
 /* ---------- text + settings ---------- */
 const ta=$('#ta');
 ta.addEventListener('input',()=>{text=ta.value;ls.set(docKey(),text);tnote();schedule();docTouch()});
-function tnote(){$('#tnote').textContent=text===SAMPLE?'Beispieltext. Ersetze ihn durch deinen eigenen.':text.length+' Zeichen'}
+function tnote(){$('#tnote').textContent=text===SAMPLE?'Beispieltext. Ersetze ihn durch deinen eigenen.':text.length+' Zeichen';lrBadge()}
 /* ---------- Dokumente ---------- */
 const docSave=()=>ls.set(KD,JSON.stringify(DOCS));
 const autoName=t=>((t||'').split('\n').map(plain).find(Boolean)||'').slice(0,40);

@@ -14,7 +14,13 @@ die Schrift bleibt auf dem eigenen Gerät.
 * **Formatierung:** Überschriften, Listen, **fett**, ==markiert==, `__unterstrichen__`, `~~durchgestrichen~~`,
   `((eingekreist))`, `[rot]farbig[/]`, Pfeile `->` `=>`, Formeln `$a^2 + b^2 = c^2$` mit Brüchen und Wurzeln,
   Merksatz-Kästen (`> `), handgezeichnete Tabellen (`| a | b |`), Mindmaps (`[mindmap] … [/mindmap]`)
-  und Lernkarten (`Begriff :: Erklärung`, auch im Format Karteikarte A6).
+  Lernkarten (`Begriff :: Erklärung`, auch im Format Karteikarte A6) und Lückentexte (`Hauptstadt ist {{Berlin}}`,
+  Lösung unter „Anpassen“ einblendbar).
+* **Karten abfragen:** Lernkarten, zweispaltige Tabellen und Lücken aus dem Dokument direkt in der App lernen, in der
+  eigenen Handschrift. Fünf Fächer wie im Karteikasten: Gewusstes kommt nach 1, 3, 7, 16 und 35 Tagen wieder.
+* **Prompt mit eigenem Schreibstil:** Vorlage für ChatGPT & Co. mit allen Formatierungen. Aus eigenen Texten zählt die
+  App Satzlänge, Satzanfänge, Verbindungswörter und Kommas aus und schreibt daraus einen kurzen Steckbrief mit
+  Beispielen. Das passiert auf dem Gerät, ohne KI.
 * **Arbeitsblatt ausfüllen:** PDF oder Foto öffnen, an eine Stelle tippen, Text eingeben – er erscheint dort
   in der eigenen Schrift. Speichern als PDF oder als GoodNotes-Datei mit dem Arbeitsblatt als Papier.
 * **In GoodNotes weiterschreiben:** eine exportierte `.goodnotes`-Datei wählen, der Text wird unter die letzte
@@ -50,6 +56,9 @@ setzt die App den Text zusammen („Schreiben mit echten Stücken“ in `index.h
 
 * `m` je Strich: zu welchem Buchstaben er gehört, `[Buchstabe]` oder `[Buchstabe,Punkt,Buchstabe,Punkt,…]`
 * `x` Buchstaben, die sich nicht herauslösen lassen, `y`/`o` kaum oder etwas undeutliche, `h` nicht in der Wortliste zeigen
+
+Welche Stücke nebeneinander kommen, entscheiden Naht-Kosten wie bei einer Sprachausgabe aus Aufnahmen (`edge`, `seam`,
+`tile`): Druck, Größe, Fußhöhe und Neigung sollen an der Nahtstelle zusammenpassen. So muss kaum geglättet werden.
 
 Neben `prof` (Abstände und Schwankung dieser Hand) steht in `old`, welche Proben frühere Fassungen der Datei hatten. Beim
 Aktualisieren ersetzt die App genau diese, alles Selbstgeschriebene bleibt. Wer eine Fassung ablöst, muss ihre Kennungen
