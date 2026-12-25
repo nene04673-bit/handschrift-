@@ -30,7 +30,7 @@ Für dich, falls du ohne KI weitermachst, und für alle, die später helfen (Men
 Geht komplett im Browser auf github.com, auch am iPad:
 
 1. `index.html` öffnen, Stift-Symbol antippen, mit der Suche die Stelle finden (zum Beispiel den Text eines Knopfs), ändern.
-2. In `sw.js` die Zahl in der ersten Zeile um eins erhöhen (`handschrift-v59` → `handschrift-v60`). Ohne das kann es länger
+2. In `sw.js` die Zahl in der ersten Zeile um eins erhöhen (`handschrift-v60` → `handschrift-v61`). Ohne das kann es länger
    dauern, bis Geräte die neue Fassung zeigen.
 3. „Commit changes“. Nach ein paar Minuten ist sie live. Auf dem iPad die App ganz schließen und zweimal öffnen.
 
@@ -65,6 +65,7 @@ Die Abschnitte in `index.html` haben Überschriften der Form `/* ---------- Name
 * **Verschlüsselte Schrift:** `handschrift-locked`, AES-256-GCM, Schlüssel aus dem Passwort mit PBKDF2 (600 000 Runden).
   Ohne Passwort kommt niemand mehr heran, auch du nicht.
 * **Sicherung:** `handschrift-backup`, enthält alles, was die App auf dem Gerät gespeichert hat.
+* **Offenes Arbeitsblatt:** eigene Datenbank `handschrift-blatt` (Datei + Einträge), damit es ein Neuladen übersteht. Absichtlich nicht in der Sicherung.
 
 ## Testen
 
@@ -84,6 +85,7 @@ Die Tests benutzen eine künstliche Schrift aus `tests/kunstschrift.mjs`, keine 
 | `heft` | GoodNotes-Heft öffnen, ändern, speichern, wieder öffnen |
 | `suchen` | Suchen und Ersetzen im Heft |
 | `blatt` | PDF ausfüllen, auch gedreht und beschnitten, Original bleibt scharf |
+| `bleibt` | angefangenes Arbeitsblatt oder Heft übersteht Neuladen, Schließen und Öffnen anderer Dateien |
 | `hilfeseite` | Fragen und Antworten; alle dort genannten Knöpfe gibt es wirklich |
 | `teilen` | Teilen-Menü: sofort, abgebrochen, zu spät, verboten |
 | `ansicht` | alle Seiten und Fenster auf Tablet und Handy, hell und dunkel: nichts abgeschnitten |

@@ -407,7 +407,7 @@ textarea:focus-visible{outline:0;border-color:var(--ink);box-shadow:0 0 0 1px va
 .wsed{position:absolute;z-index:4;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px;width:min(360px,92%);box-shadow:0 14px 30px -14px rgba(30,20,10,.45)}
 .wsed textarea{min-height:62px;font-size:16px}
 .wsedh{font-weight:600;font-size:14px;margin:0 2px 6px}.wsedr{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:6px}
-.wschk{display:inline-flex;align-items:center;gap:7px;font-size:14px}.wssz{display:inline-flex;align-items:center;gap:8px;font-size:14px;flex:1 1 150px}.wssz input{flex:1;min-width:70px}.wsbar .grow{flex:1}.wsstat{max-width:920px;margin:0 auto 12px;min-height:1.4em}
+.wschk{display:inline-flex;align-items:center;gap:7px;font-size:14px}.wssz{display:inline-flex;align-items:center;gap:8px;font-size:14px;flex:1 1 150px}.wssz input{flex:1;min-width:70px}.wsbar .grow{flex:1}.wsline{max-width:920px;margin:0 auto 8px;display:flex;align-items:flex-start;gap:16px;justify-content:space-between}.wsstat{margin:0;padding:6px 0;min-height:1.4em}.wsline .lk{flex:none;border:0;background:none;padding:6px 2px;min-height:32px;font:inherit;font-size:14px;color:var(--mute);text-decoration:underline;text-underline-offset:3px;cursor:pointer}.wsline .lk[hidden]{display:none}
 #ws.on #wsopen{background:var(--card);color:var(--ink);border-color:var(--line)}
 @media (max-width:700px){.wsbar{gap:6px;flex-wrap:nowrap}.wsbar .lg{display:none}.wsbar .b{padding-left:11px;padding-right:11px;font-size:14px}#ws:not(.on) .wsbar{flex-wrap:wrap}}
 #ws:not(.on) .wstool{display:none}#wsfind[aria-expanded=true]{background:var(--mark);color:var(--markink,var(--ink))}
@@ -855,7 +855,7 @@ details.fmt .md{margin:4px 0 8px}
       <label class="wschk"><input type="checkbox" id="wsfw" checked> nur ganze Wörter</label>
     </form>
   </div>
-  <p class="small wsstat" id="wsstat" aria-live="polite"></p>
+  <div class="wsline"><p class="small wsstat" id="wsstat" aria-live="polite"></p><button class="lk" id="wszu" hidden>Blatt schließen</button></div>
   <input type="file" id="wsfile" hidden>
   <div id="wsempty" class="wsintro">
     <div><h2>Arbeitsblatt oder Heft ausfüllen</h2>
@@ -1014,7 +1014,7 @@ details.fmt .md{margin:4px 0 8px}
   <div class="fq">
     <details><summary>Wie kommt mein Text in GoodNotes?</summary><p>Schreib ihn unter „Text → PDF“, wähl dort „GoodNotes“ und tipp auf „GoodNotes-Datei“. Im Teilen-Menü wählst du GoodNotes. Die Schrift ist dort echte Tinte: Du kannst sie radieren, verschieben und umfärben.</p></details>
     <details><summary>Kann ich in einem Heft weiterschreiben, das ich schon habe?</summary><p>Ja. In GoodNotes: Teilen → Exportieren → Format „GoodNotes“. Hier dann „Weiterschreiben …“ antippen und die Datei wählen. Mit „Wörter ändern …“ tauschst du einzelne Wörter aus oder suchst und ersetzt sie im ganzen Heft. Du bekommst immer ein neues Heft, das alte bleibt, wie es ist.</p></details>
-    <details><summary>Wie fülle ich ein Arbeitsblatt aus?</summary><p>Unter „Arbeitsblatt“ ein PDF oder Foto öffnen und auf die Stelle tippen, an der etwas stehen soll. Auf Linien rastet die Schrift ein. Speichern kannst du als PDF oder als GoodNotes-Datei.</p></details>
+    <details><summary>Wie fülle ich ein Arbeitsblatt aus?</summary><p>Unter „Arbeitsblatt“ ein PDF oder Foto öffnen und auf die Stelle tippen, an der etwas stehen soll. Auf Linien rastet die Schrift ein. Speichern kannst du als PDF oder als GoodNotes-Datei. Ein angefangenes Blatt bleibt auf diesem Gerät, bis du „Blatt schließen“ antippst oder ein anderes öffnest.</p></details>
     <details><summary>Geht das auch mit OneNote, Samsung Notes oder Notability?</summary><p>Ja, als Bild oder PDF. „Bild kopieren“ und in der Notiz einfügen ist am schnellsten, der Hintergrund ist durchsichtig. Echte Tinte zum Weiterbearbeiten nehmen diese Apps von außen nicht an.</p></details>
     <details><summary>Wie wird meine Schrift ähnlicher?</summary><p>Am meisten bringen echte Wörter: „Schrift lernen → Aus echten Notizen lernen“ holt sie aus einem GoodNotes-Heft. Sonst hilft das Übungsblatt im Schrift-Check. Schon drei Varianten pro Buchstabe machen einen großen Unterschied.</p></details>
     <details><summary>Ein Buchstabe sieht komisch aus. Was tun?</summary><p>In der Vorschau auf das Wort tippen: Dort mischst du es neu oder schreibst es selbst. Stört immer derselbe Buchstabe, tipp ihn unter „Schrift lernen“ an und lösch die schlechte Variante.</p></details>
@@ -4037,21 +4037,26 @@ let pdfjsP=null;
 const loadPdfjs=()=>pdfjsP||(pdfjsP=import('./vendor/pdfjs/pdf.min.mjs').then(m=>{m.GlobalWorkerOptions.workerSrc=new URL('vendor/pdfjs/pdf.worker.min.mjs',location.href).href;return m}).catch(e=>{pdfjsP=null;throw e}));
 $('#wsopen').onclick=$('#wsopen2').onclick=()=>$('#wsfile').click();
 $('#wsfile').onchange=e=>{const fl=e.target.files[0];e.target.value='';if(fl)wsLoad(fl)};
-async function wsLoad(fl){
-  const st=$('#wsstat');st.textContent='Wird geöffnet …';
+let wsRun=0;
+async function wsLoad(fl,R){
+  const run=++wsRun,st=$('#wsstat');st.textContent='Wird geöffnet …';/* werden zwei Dateien kurz nacheinander gewählt, zählt die letzte */
   try{const bytes=new Uint8Array(await fl.arrayBuffer());let pages=[],src,say='Tipp auf die Stelle, an der du schreiben willst.';const mag=String.fromCharCode(...bytes.slice(0,4));
     if(mag==='%PDF'||fl.type==='application/pdf'){
-      let lib;try{lib=await loadPdfjs()}catch(err){st.textContent='PDFs lassen sich hier nicht öffnen. Öffne die App im Browser oder nimm ein Foto bzw. einen Screenshot des Arbeitsblatts.';return}
+      let lib;try{lib=await loadPdfjs()}catch(err){if(run===wsRun)st.textContent='PDFs lassen sich hier nicht öffnen. Öffne die App im Browser oder nimm ein Foto bzw. einen Screenshot des Arbeitsblatts.';return}
       const doc=await lib.getDocument({data:bytes.slice()}).promise;
       for(let i=1;i<=Math.min(doc.numPages,120);i++){const p=await doc.getPage(i),v=p.getViewport({scale:1});pages.push({W:v.width,H:v.height,pdf:p})}
       src={kind:'pdf',bytes,name:fl.name,doc}}
     else if(mag==='PK\x03\x04'){let g=null;try{g=await gnOpen(bytes,fl.name)}catch(err){console.error(err)}
-      if(!g){st.textContent='Das ist keine lesbare GoodNotes-Datei. In GoodNotes: Teilen → Exportieren → Format „GoodNotes“.';return}
+      if(!g){if(run===wsRun)st.textContent='Das ist keine lesbare GoodNotes-Datei. In GoodNotes: Teilen → Exportieren → Format „GoodNotes“.';return}
       pages=g.pages;src=g.src;say='Tipp auf ein Wort, um es zu ändern oder zu löschen, oder auf eine freie Stelle zum Schreiben.'}
     else{const url=URL.createObjectURL(new Blob([bytes],{type:fl.type||'image/jpeg'})),img=new Image();await new Promise((r,j)=>{img.onload=r;img.onerror=j;img.src=url});
       const W=595.28,H=W*img.naturalHeight/img.naturalWidth;pages=[{W,H,img}];src={kind:'img',bytes,name:fl.name,img}}
-    WS.src=src;WS.pages=pages;WS.ents=[];WS.sel=null;WS.hist=[];WS.snap='[]';wsBuild();st.textContent=(pages.length===1?'':`${pages.length} Seiten. `)+say;
-  }catch(err){console.error(err);st.textContent='Diese Datei konnte nicht geöffnet werden.'}
+    if(run!==wsRun)return;
+    if(WS.sel)wsDone();const alt=wsAlt();src.type=fl.type;
+    WS.src=src;WS.pages=pages;WS.ents=R?R.ents.filter(e=>e.pi<pages.length+R.add):[];WS.sel=null;WS.hist=[];if(R){WS.nid=WS.ents.reduce((m,e)=>Math.max(m,e.id+1),WS.nid);if(src.kind==='gn')for(let i=0;i<R.add;i++)wsNeu()}WS.snap=wsJson();wsBuild();
+    st.textContent=R&&WS.ents.length?`„${fl.name}“ mit deinen Einträgen vom letzten Mal.`:(WS.pages.length===1?'':`${WS.pages.length} Seiten. `)+say;WK.datei();if(!R)wsOben();else if(R.pg&&WS.pages[R.pg])WS.pages[R.pg].wrap.scrollIntoView({block:'start',behavior:'instant'});
+    if(alt)toast(`„${alt.src.name}“ geschlossen.`,()=>wsZurueck(alt),'Zurückholen');
+  }catch(err){console.error(err);if(run===wsRun)st.textContent='Diese Datei konnte nicht geöffnet werden.'}
 }
 /* Dateien hierher ziehen (Computer, iPad mit Split View) */
 for(const n of['dragover','drop'])$('#ws').addEventListener(n,e=>{if(![...(e.dataTransfer?.types||[])].includes('Files'))return;e.preventDefault();if(n==='drop'&&e.dataTransfer.files[0])wsLoad(e.dataTransfer.files[0])});
@@ -4098,10 +4103,35 @@ const gnCol=c=>'#'+c.slice(0,3).map(v=>Math.round(Math.max(0,Math.min(1,v))*255)
 function gnBase0(u,k){if(!u.lab)return u.b[3];const o=wsOwn(u.lab);return o[4]?((u.b[1]-o[0]*k)+(u.b[3]-o[1]*k))/2:u.b[3]}
 
 /* Zustand für Tests und zum Nachsehen in der Konsole */
-function wsInfo(){return{ents:WS.ents.map(({chain,...e})=>({...e,chain:chain&&chain.length})),pages:WS.pages.map(p=>({W:p.W,H:p.H,vis:!!p.vis,...(p.gn?{k:p.gn.k,wk:p.gn.wk,fu:p.gn.fu,ph:p.gn.ph,LS:p.gn.LS,col:p.gn.col,units:p.gn.units.map(u=>({lab:u.lab,b:u.b,y:u.y,n:u.ids.length,form:u.form}))}:{})}))}}
+function wsInfo(){return{name:WS.src?WS.src.name:'',ents:WS.ents.map(({chain,...e})=>({...e,chain:chain&&chain.length})),pages:WS.pages.map(p=>({W:p.W,H:p.H,vis:!!p.vis,...(p.gn?{k:p.gn.k,wk:p.gn.wk,fu:p.gn.fu,ph:p.gn.ph,LS:p.gn.LS,col:p.gn.col,units:p.gn.units.map(u=>({lab:u.lab,b:u.b,y:u.y,n:u.ids.length,form:u.form}))}:{})}))}}
 /* Nur für Tests: den Einheiten der ersten Seite in Lesereihenfolge Wörter geben, als hätte GoodNotes sie erkannt */
 function wsBeschriften(W){const p=WS.pages[0],U=p.gn.units.filter(u=>!u.form),LS=p.gn.LS||17.5;U.sort((a,b)=>a.b[3]-b.b[3]);
   const Z=[];for(const u of U){const m=(u.b[1]+u.b[3])/2,l=Z.find(l=>Math.abs(l.m-m)<.6*LS);if(l)l.u.push(u);else Z.push({m,u:[u]})}const L=Z.sort((a,b)=>a.m-b.m).flatMap(l=>l.u.sort((a,b)=>a.b[0]-b.b[0]));L.forEach((u,i)=>{if(W[i]){u.lab=W[i];u.y=u.b[3]}});$('#wsfind').hidden=false;return L.length}
+/* ---- Das offene Blatt merken: Wirft das iPad die App aus dem Speicher, ist es beim nächsten Mal wieder da.
+   Eigene Datenbank, damit die Datei weder den Start bremst noch in die Sicherung kommt. Klappt das Speichern nicht, geht alles andere trotzdem ---- */
+const WK={db:null,id:0,tm:0,seen:false,MAX:8e7,
+  open(){return this.db||(this.db=new Promise((ok,no)=>{const r=indexedDB.open('handschrift-blatt',1);r.onupgradeneeded=()=>r.result.createObjectStore('b');r.onerror=()=>no(r.error);r.onblocked=()=>no(new Error('blocked'));r.onsuccess=()=>{const d=r.result;d.onclose=()=>this.db=null;d.onversionchange=()=>{d.close();this.db=null};ok(d)}}).catch(e=>{this.db=null;throw e}))},
+  async tx(mode,fn){for(let i=0;;i++)try{const d=await this.open();return await new Promise((ok,no)=>{const t=d.transaction('b',mode),o=fn(t.objectStore('b'));t.oncomplete=()=>ok(o&&o.map?o.map(r=>r.result):0);t.onerror=t.onabort=()=>no(t.error||new Error('blatt'))})}catch(e){this.db=null;if(i||e&&e.name==='QuotaExceededError')throw e}},
+  stand(){return{id:this.id,ents:JSON.parse(wsJson()).filter(e=>e.rep||(e.t||'').trim()),add:WS.pages.filter(p=>p.neu).length,pg:Math.max(0,WS.pages.findIndex(p=>p.wrap&&p.wrap.getBoundingClientRect().bottom>innerHeight/2)),t:Date.now()}},
+  /* neue Datei: Datei und leerer Stand zusammen, damit nie Einträge zu einem fremden Blatt gehören */
+  datei(){const s=WS.src;clearTimeout(this.tm);this.id=Date.now()+Math.random();if(s.bytes.length>this.MAX)return this.weg();
+    const f={id:this.id,name:s.name,type:s.type||'',bytes:s.bytes},st=this.stand();return this.tx('readwrite',o=>{o.put(f,'datei');o.put(this.id,'id');o.put(st,'stand')}).catch(e=>{console.warn('Blatt merken',e);return this.weg()})},
+  merk(){clearTimeout(this.tm);this.tm=setTimeout(()=>this.jetzt(),250)},
+  jetzt(){clearTimeout(this.tm);this.tm=0;if(!WS.src||!this.id)return;const st=this.stand();return this.tx('readwrite',o=>{const r=o.get('id');r.onsuccess=()=>{if(r.result===st.id)o.put(st,'stand')}}).catch(e=>console.warn('Blatt merken',e))},
+  weg(){clearTimeout(this.tm);this.id=0;return this.tx('readwrite',o=>{o.clear()}).catch(()=>{})},
+  async holen(){if(this.seen)return;this.seen=true;if(WS.src||wsRun)return;let id,st;
+    try{[id,st]=await this.tx('readonly',o=>[o.get('id'),o.get('stand')])}catch(e){return}
+    if(!id||!st||st.id!==id||wsRun)return;if(!st.ents.length&&Date.now()-st.t>864e5)return this.weg();
+    $('#wsstat').textContent='Dein letztes Blatt wird geöffnet …';let f;try{[f]=await this.tx('readonly',o=>[o.get('datei')])}catch(e){}
+    if(wsRun)return;if(!f||f.id!==id){$('#wsstat').textContent='';return}
+    await wsLoad(new File([f.bytes],f.name,{type:f.type}),st)}};
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')WK.jetzt()});
+/* Auf dem iPad scrollt der Bereich selbst, auf dem Handy die ganze Seite */
+const wsOben=()=>{$('#ws').scrollTop=0;if(!$('#ws').hidden)scrollTo({top:0,behavior:'instant'})};
+/* Was gerade offen ist, beiseitelegen. Zurück kommt es mit wsZurueck */
+const wsAlt=()=>WS.src&&WS.ents.length?{src:WS.src,pages:WS.pages,ents:WS.ents,hist:WS.hist,snap:WS.snap}:null;
+function wsZurueck(a){wsRun++;Object.assign(WS,a,{sel:null});wsBuild();$('#wsstat').textContent=`„${a.src.name}“ ist wieder offen.`;WK.datei()}
+$('#wszu').onclick=()=>{wsDone();const a=wsAlt(),n=WS.src&&WS.src.name;wsRun++;Object.assign(WS,{src:null,pages:[],ents:[],sel:null,hist:[],snap:'[]'});$('#wsstat').textContent='';wsBuild();WK.weg();wsOben();if(a)toast(`„${n}“ geschlossen.`,()=>wsZurueck(a),'Zurückholen')};
 /* ---- Zeichnen: nur Seiten in der Nähe halten ihre Bilder im Speicher ---- */
 const wsIO=new IntersectionObserver(es=>{for(const e of es){const p=WS.pages[+e.target.dataset.i];if(!p||p.wrap!==e.target)continue;p.vis=e.isIntersecting;if(p.vis)wsShow(p);else wsDrop(p)}},{rootMargin:'900px 0px'});
 function wsDrop(p){p._bw=0;p._j=(p._j||0)+1;p.base=null;for(const c of[p.bg,p.ink])c.width=c.height=1}
@@ -4240,9 +4270,9 @@ function wsEdit(e){$('#toast').style.display='none';WS.sel=e;const ed=$('#wsed')
 function wsDone(){const e=WS.sel;$('#wsed').hidden=true;WS.sel=null;if(e&&(e.rep?!wsOn(e):!e.t.trim()))WS.ents=WS.ents.filter(x=>x!==e);if(e){wsPaint(e.pi);wsKeep()}}
 /* Rückgängig: Stand vor jeder Änderung merken */
 const wsJson=()=>JSON.stringify(WS.ents.map(({bb,ox,fit,...e})=>e));
-function wsKeep(){const s=wsJson();if(s===WS.snap)return;WS.hist.push(WS.snap);if(WS.hist.length>80)WS.hist.shift();WS.snap=s;wsUndoUi()}
-function wsUndoUi(){$('#wsundo').hidden=!WS.pages.length;$('#wsundo').disabled=!WS.hist.length}
-$('#wsundo').onclick=()=>{$('#wsed').hidden=true;WS.sel=null;if(!WS.hist.length)return;WS.snap=WS.hist.pop();WS.ents=JSON.parse(WS.snap);if(FND.on)fndRun();else WS.pages.forEach((_,i)=>wsPaint(i));wsUndoUi()};
+function wsKeep(){const s=wsJson();if(s===WS.snap)return;WS.hist.push(WS.snap);if(WS.hist.length>80)WS.hist.shift();WS.snap=s;WK.merk();wsUndoUi()}
+function wsUndoUi(){$('#wsundo').hidden=$('#wszu').hidden=!WS.pages.length;$('#wsundo').disabled=!WS.hist.length}
+$('#wsundo').onclick=()=>{$('#wsed').hidden=true;WS.sel=null;if(!WS.hist.length)return;WS.snap=WS.hist.pop();WS.ents=JSON.parse(WS.snap);WK.merk();if(FND.on)fndRun();else WS.pages.forEach((_,i)=>wsPaint(i));wsUndoUi()};
 $('#wsta').addEventListener('input',()=>{const e=WS.sel;if(!e)return;e.t=$('#wsta').value;if(e.rep)e.gone=false;wsPaint(e.pi);wsEdPos()});
 $('#wssize').addEventListener('input',()=>{const e=WS.sel;if(!e)return;e.sz=+$('#wssize').value;wsPaint(e.pi);wsEdPos()});
 $('#wssnap').addEventListener('change',()=>{const e=WS.sel;if(!e||e.rep)return;const p=WS.pages[e.pi];if($('#wssnap').checked){const g=wsGrid(p,e.x,e.y);if(g){e.y=g.y;e.ln=true;if(g.gap)e.lh=g.gap}else toast('Hier sind keine Linien zu erkennen.')}else{delete e.lh;delete e.ln}wsPaint(e.pi);wsEdPos()});
@@ -4250,7 +4280,8 @@ $('#wspush').addEventListener('change',()=>{const e=WS.sel;if(!e||!e.rep)return;
 $('#wsplus').onclick=()=>{const e=WS.sel;if(!e||!e.rep||!e.chain.length)return;const p=WS.pages[e.pi],u=e.chain[0],l=p.gn.units[u].lab,same=e.t.trim()===e.lab;WS.ents=WS.ents.filter(q=>q===e||!(q.pi===e.pi&&q.rep&&q.rep.includes(u)));e.rep.push(u);e.lab=(e.lab+' '+l).trim();e.t=same?e.lab:(e.t.trim()+' '+l).trim();wsChain(e,p);wsEdit(e)};
 $('#wsok').onclick=wsDone;
 $('#wsdel').onclick=()=>{const e=WS.sel;if(!e)return;if(e.rep){e.gone=true;e.t=''}else e.t='';wsDone()};
-$('#wsadd').onclick=()=>{const l=WS.pages[WS.pages.length-1];if(!l||!l.gn)return;wsDone();WS.pages.push({W:l.W,H:l.H,neu:true,gn:{...l.gn,objs:[],units:[],ix:null}});wsMount(WS.pages[WS.pages.length-1],WS.pages.length-1);WS.pages[WS.pages.length-1].wrap.scrollIntoView({behavior:'smooth',block:'start'});$('#wsstat').textContent=`${WS.pages.length} Seiten. Die neue Seite hat dasselbe Papier wie die letzte.`};
+function wsNeu(){const l=WS.pages[WS.pages.length-1];WS.pages.push({W:l.W,H:l.H,neu:true,gn:{...l.gn,objs:[],units:[],ix:null}})}
+$('#wsadd').onclick=()=>{const l=WS.pages[WS.pages.length-1];if(!l||!l.gn)return;wsDone();wsNeu();WK.merk();wsMount(WS.pages[WS.pages.length-1],WS.pages.length-1);WS.pages[WS.pages.length-1].wrap.scrollIntoView({behavior:'smooth',block:'start'});$('#wsstat').textContent=`${WS.pages.length} Seiten. Die neue Seite hat dasselbe Papier wie die letzte.`};
 new ResizeObserver(()=>{if(!$('#ws').hidden&&WS.pages.length){wsPaintAll();wsEdPos()}}).observe($('#wspages'));
 /* Hintergrund als JPEG (für PDF-Export und für Fotos in GoodNotes) */
 async function wsJpeg(p,maxPx=2200){const k=Math.min(maxPx/Math.max(p.W,p.H),p.img?p.img.naturalWidth/p.W:2.6),cv=document.createElement('canvas');cv.width=Math.round(p.W*k);cv.height=Math.round(p.H*k);
@@ -5098,7 +5129,7 @@ function tab(t){
   for(const k of ['learn','text','gal','ws']){$('#'+k).hidden=t!==k;$('#t-'+k).setAttribute('aria-selected',t===k)}
   $('#sheet').hidden=true;moveInd();if(prev!==t){const i=$('#tabi');i.classList.remove('sw');void i.offsetWidth;i.classList.add('sw')}
   if(prev!==t&&scrollY>200)scrollTo({top:0,behavior:'smooth'});
-  ls.set(KTAB,t);if(t==='text'){wordMode=false;renderPreview()}else if(t==='learn'){renderHead();requestAnimationFrame(()=>{redrawPad();renderVars();cellEl.forEach((b,k)=>updateCell(k))});sp()}else if(t==='ws')requestAnimationFrame(wsPaintAll);else loadGallery();
+  ls.set(KTAB,t);if(t==='text'){wordMode=false;renderPreview()}else if(t==='learn'){renderHead();requestAnimationFrame(()=>{redrawPad();renderVars();cellEl.forEach((b,k)=>updateCell(k))});sp()}else if(t==='ws'){requestAnimationFrame(wsPaintAll);WK.holen()}else loadGallery();
 }
 $('#t-learn').onclick=()=>tab('learn');$('#t-ws').onclick=()=>tab('ws');$('#t-text').onclick=()=>tab('text');$('#t-gal').onclick=()=>{tab('gal');refreshMix()};$('#font').addEventListener('change',()=>setTimeout(refreshMix,0));
 $('#gogal').onclick=()=>tab('gal');
