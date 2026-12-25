@@ -66,7 +66,7 @@ Es ist keine Handschrift enthalten. Deine Schrift nimmst du so mit: Auf GitHub i
 
 Neue Schrift oder neue Fassung: im selben Projekt noch einmal den ganzen Ordner `app` hochladen. Die Adresse bleibt.
 Beschriftungen können sich bei Cloudflare ändern, die Reihenfolge bleibt meist gleich. Grenzen beim Ziehen und Ablegen:
-1000 Dateien, je 25 MB. Die App hat etwa zehn Dateien.
+1000 Dateien, je 25 MB. Die App hat keine zwanzig Dateien.
 
 ---
 
@@ -192,5 +192,5 @@ Erst wenn die neue Adresse auf deinem iPad und bei einer zweiten Person funktion
 ## Später eine neue Version einspielen
 
 Nur die Dateien im Ordner `app` ersetzen, der Ordner mit den Schriften bleibt. Wenn du `index.html` selbst änderst,
-erhöh in `sw.js` die Zahl in der ersten Zeile (`handschrift-v55` → `handschrift-v56`), sonst sehen Geräte weiter die alte Fassung.
+erhöh in `sw.js` die Zahl in der ersten Zeile (`handschrift-v56` → `handschrift-v57`), sonst sehen Geräte weiter die alte Fassung.
 Mehr zum Aufbau der App steht im Repo in `docs/UEBERGABE.md`.

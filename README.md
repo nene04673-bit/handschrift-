@@ -35,7 +35,7 @@ die Schrift bleibt auf dem eigenen Gerät.
 * **Xournal++:** Export als `.xopp` mit echter Tinte für Windows, Mac und Linux.
 * **Aus echten Notizen lernen:** eigene `.goodnotes`-Hefte auswählen, die App baut daraus eine Schrift aus echten
   Wörtern und Buchstaben (siehe [unten](#aus-echten-notizen-lernen)).
-* **Handschrift → Text:** liest GoodNotes' eigene Schrifterkennung aus einer `.goodnotes`-Datei und ordnet sie
+* **Text auslesen:** liest GoodNotes' eigene Schrifterkennung aus einer `.goodnotes`-Datei und ordnet sie
   in Zeilen und Absätze.
 * **Eigene Schriftart (.ttf):** die gelernte Schrift als installierbare Schriftart; die Varianten jedes
   Buchstabens wechseln sich automatisch ab, Buchstabenpaare werden als Ligaturen eingesetzt.

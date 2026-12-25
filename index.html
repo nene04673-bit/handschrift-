@@ -667,6 +667,9 @@ details.fmt .md{margin:4px 0 8px}
 /* Export: Beschriftung links, Knöpfe daneben, auch wenn sie umbrechen */
 .exgrp{display:grid;grid-template-columns:104px minmax(0,1fr);align-items:start;gap:4px 10px}.exlab{min-width:0;padding-top:10px;line-height:1.3}.exbt{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;min-width:0}.exgrp+.exgrp{border-top:1px solid var(--line);padding-top:8px;margin-top:4px}
 @media(max-width:700px){.exgrp{grid-template-columns:minmax(0,1fr)}.exlab{padding-top:4px;margin:0}}
+.exhead{flex-wrap:nowrap}.exhead>span{flex:none}.exhead .seg{min-width:0;flex:1 1 auto}.exhelp{margin:0;flex:0 1 auto}.exhelp[open]{flex:1 1 100%}.exhelp summary{display:inline-flex;align-items:center;min-height:38px;padding:0 6px;font-size:13px;color:var(--mute);cursor:pointer;list-style:none;text-decoration:underline;text-decoration-color:color-mix(in srgb,currentColor 40%,transparent);text-underline-offset:3px}.exhelp summary::-webkit-details-marker{display:none}.exhelp[open] summary{color:var(--ink)}.exhelp p{margin:0 0 6px}
+.exbt .b{padding:0 11px}@media(min-width:901px) and (max-width:1240px){#pinfo{display:none}}
+.exgrp{grid-template-columns:86px minmax(0,1fr)}.expap{margin-left:0}@media(max-width:700px){.exgrp{grid-template-columns:minmax(0,1fr)}}
 /* Arbeitsblatt: leere Seite zeigt, was gleich passiert */
 #ws:not(.on) .wsbar{display:none}#ws:not(.on) .wsstat:empty{display:none}
 .wsintro{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,330px);gap:28px 44px;align-items:center;max-width:900px;margin:clamp(12px,5vh,56px) auto 0;padding:0;background:none;color:var(--mute)}
@@ -798,25 +801,25 @@ details.fmt .md{margin:4px 0 8px}
     </div>
     </div>
     <section class="excard" aria-label="Exportieren und teilen">
-      <div class="exhead"><span>Wohin damit?</span><div class="seg" id="exapp" role="tablist"><button data-a="gn" role="tab">GoodNotes</button><button data-a="on" role="tab">OneNote</button><button data-a="sn" role="tab">Samsung Notes &amp; Co.</button><button data-a="mehr" role="tab">Weitere</button></div></div>
+      <div class="exhead"><span>Für</span><div class="seg" id="exapp" role="tablist"><button data-a="gn" role="tab">GoodNotes</button><button data-a="on" role="tab">OneNote</button><button data-a="sn" role="tab">Samsung Notes &amp; Co.</button><button data-a="mehr" role="tab">Weitere</button></div></div>
       <div class="exrow" data-a="gn">
-        <div class="exgrp"><span class="exlab">Neu</span><div class="exbt"><button class="b" id="gnb">GoodNotes-Datei (echte Tinte)</button>
+        <div class="exgrp"><span class="exlab">Neu</span><div class="exbt"><button class="b" id="gnb">GoodNotes-Datei</button>
         <button class="b" id="pdf">PDF</button>
-        <label class="small expap">Papier <select id="gnpap" aria-label="Papier in GoodNotes"><option value="auto">wie in der Vorschau</option><option value="gn">GoodNotes, liniert</option></select></label></div></div>
+        <span class="expap"><select id="gnpap" aria-label="Papier in GoodNotes"><option value="auto">Papier wie Vorschau</option><option value="gn">GoodNotes-Papier</option></select></span></div></div>
         <div class="exgrp"><span class="exlab">Vorhandenes Heft</span><div class="exbt"><button class="b" id="gncont">Weiterschreiben …</button>
         <button class="b" id="gnedit">Wörter ändern …</button>
-        <button class="b" id="gnread">Handschrift → Text …</button></div></div>
-        <p class="small">„Echte Tinte“ heißt: In GoodNotes kannst du alles radieren, verschieben und weiterschreiben. Ein vorhandenes Heft bringst du mit Teilen → Exportieren → Format „GoodNotes“ hierher.</p></div>
+        <button class="b" id="gnread">Text auslesen …</button>
+        <details class="exhelp"><summary>So geht’s</summary><p class="small">Die GoodNotes-Datei enthält echte Tinte: Du kannst in GoodNotes alles radieren, verschieben und weiterschreiben. Ein vorhandenes Heft bringst du mit Teilen → Exportieren → Format „GoodNotes“ hierher.</p></details></div></div></div>
       <div class="exrow" data-a="on" hidden>
         <button class="b" id="onclip">Bild kopieren → in Seite einfügen</button>
         <button class="b" id="onb">Durchsichtiges Bild (PNG)</button>
         <button class="b" data-do="pdf" data-hint="on">PDF als Ausdruck</button>
-        <p class="small">Am schnellsten: „Bild kopieren“, dann in OneNote auf die Seite tippen → Einfügen. Der Hintergrund ist durchsichtig, die Schrift liegt direkt auf deiner Seite – auch auf einer, die schon voll ist.</p></div>
+        <details class="exhelp"><summary>So geht’s</summary><p class="small">Am schnellsten: „Bild kopieren“, dann in OneNote auf die Seite tippen → Einfügen. Der Hintergrund ist durchsichtig, die Schrift liegt direkt auf deiner Seite – auch auf einer, die schon voll ist.</p></details></div>
       <div class="exrow" data-a="sn" hidden>
         <button class="b" data-do="pdf" data-hint="sn">PDF importieren</button>
         <button class="b" id="pngs">Seiten als Bilder</button>
         <button class="b" data-do="onclip">Bild kopieren → in vorhandene Seite</button>
-        <p class="small">Für Samsung Notes, Notability, Noteshelf, Flexcil, Xodo und andere: neue Seiten als PDF, oder „Bild kopieren“ und in eine vorhandene Notiz einfügen.</p></div>
+        <details class="exhelp"><summary>So geht’s</summary><p class="small">Für Samsung Notes, Notability, Noteshelf, Flexcil, Xodo und andere: neue Seiten als PDF, oder „Bild kopieren“ und in eine vorhandene Notiz einfügen.</p></details></div>
       <div class="exrow" data-a="mehr" hidden>
         <button class="b" id="svgb">SVG (Vektor)</button>
         <button class="b" id="xoppb">Xournal++ (echte Tinte)</button>
@@ -3777,7 +3780,7 @@ const EXH={on:'PDF gespeichert. In OneNote: Einfügen → Datei → Als Ausdruck
 document.querySelectorAll('[data-do]').forEach(b=>b.addEventListener('click',()=>{const t=$('#'+b.dataset.do);if(!t||t.disabled)return;EXHINT=b.dataset.hint||null;t.click()}));
 let EXHINT=null;
 const KEX='hw.exapp.v1';
-function exApp(a){$('#exapp').querySelectorAll('button').forEach(b=>{const on=b.dataset.a===a;b.setAttribute('aria-pressed',on?'true':'false');b.setAttribute('aria-selected',on?'true':'false')});document.querySelectorAll('.exrow[data-a]').forEach(r=>r.hidden=r.dataset.a!==a);ls.set(KEX,a)}
+function exApp(a){$('#exapp').querySelectorAll('button').forEach(b=>{const on=b.dataset.a===a;b.setAttribute('aria-pressed',on?'true':'false');b.setAttribute('aria-selected',on?'true':'false')});document.querySelectorAll('.exrow[data-a]').forEach(r=>r.hidden=r.dataset.a!==a);ls.set(KEX,a);const x=$('#exapp'),b=x.querySelector('[aria-pressed=true]');if(b)x.scrollLeft=b.offsetLeft-x.offsetLeft-(x.clientWidth-b.offsetWidth)/2}
 $('#exapp').addEventListener('click',e=>{const b=e.target.closest('button');if(b)exApp(b.dataset.a)});
 exApp(ls.get(KEX)||'gn');
 $('#gnpap').value=ls.get('hw.gnpap.v1')||'auto';$('#gnpap').addEventListener('change',()=>ls.set('hw.gnpap.v1',$('#gnpap').value));
@@ -4421,6 +4424,11 @@ async function loadGallery(force){
 }
 /* aus mehreren Fassungen eines Worts die deutlichste, für Überschriften und die Vorschau */
 function clearWord(wd,em,...sd){CLR=6;try{let w=buildWord(wd,hash(...sd),em,0);if(w.z!==undefined)for(let t=1;t<9;t++){const q=buildWord(wd,hash(...sd,t),em,0);if(q.z<w.z)w=q}return w}finally{CLR=0}}
+/* größte Lücke zwischen zwei Buchstaben, in em */
+function wordGap(w){const o=[];for(const it of w.items){const r=[];inkGlyph(r,it.v,it.gx,it.dy,w.em,it.s,it.r,it.wp);for(const q of r){let a=1e9,b=-1e9;for(let j=0;j<q.p.length;j+=2){a=Math.min(a,q.p[j]);b=Math.max(b,q.p[j])}if(b>=a)o.push([a,b])}}
+  o.sort((a,b)=>a[0]-b[0]);let X=o.length?o[0][1]:0,g=0;for(const[a,b]of o){g=Math.max(g,a-X);X=Math.max(X,b)}return g/w.em}
+/* Überschriften: von den deutlichen Fassungen die ohne Loch mitten im Wort */
+function titleWord(wd,em,...sd){let w=clearWord(wd,em,...sd);if(w.z===undefined)return w;let g=wordGap(w);for(let t=1;t<7&&g>.16;t++){const q=clearWord(wd,em,...sd,77+t),h=wordGap(q);if(!q.miss.length&&h<g-.03&&q.z<w.z*1.5+.5){w=q;g=h}}return w}
 function drawSample(cv,glyphs,id,prf,txt='Hallo! Das ist meine Handschrift, schön oder?',sty=null){
   const map={};for(const c in glyphs)if(glyphs[c]&&valid(glyphs[c].v))map[c]={t:0,v:glyphs[c].v,...(glyphs[c].w?{w:1}:{})};
   GO={map,id:'g'+id,prof:okProf(prf)?prf:null};gen++;const S0={};if(sty)for(const k in sty){S0[k]=S[k];S[k]=sty[k]}
@@ -4535,7 +4543,7 @@ function inkOn(cv,str,o={}){
   const em=o.em||22;let ok=false;
   if(o.glyphs){const map={};for(const c in o.glyphs){const e=o.glyphs[c];if(e&&valid(e.v))map[c]={t:0,v:e.v,...(e.w?{w:1}:{})}}GO={map,id:'p'+(o.fid||'x')};gen++}
   try{const ws=[];let x=0,i=0,miss=0;
-    for(const wd of splitWords(parseInline(str))){if(!wd.length)continue;const w=clearWord(wd,em,o.seed||41,++i);miss+=w.miss.length;ws.push({w,x});x+=w.width+em*.36}
+    for(const wd of splitWords(parseInline(str))){if(!wd.length)continue;const w=(o.titel?titleWord:clearWord)(wd,em,o.seed||41,++i);miss+=w.miss.length;ws.push({w,x});x+=w.width+em*.36}
     if(!ws.length||miss)return false;
     const out=[];for(const {w,x} of ws)for(const it of w.items)inkGlyph(out,it.v,x+it.gx,it.dy,w.em,it.s,it.r,it.wp);
     let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(const r of out)for(let j=0;j<r.p.length;j+=2){x0=Math.min(x0,r.p[j]);x1=Math.max(x1,r.p[j]);y0=Math.min(y0,r.p[j+1]);y1=Math.max(y1,r.p[j+1])}
@@ -4550,7 +4558,7 @@ function hwTitles(){clearTimeout(hwT);hwT=setTimeout(()=>{const tinte=cssColor('
   document.querySelectorAll('.hw[data-hw]').forEach(el=>{let cv=el.querySelector('canvas.hwc');
     if(!cv){el.textContent='';const t=document.createElement('span');t.className='hwt';t.textContent=el.dataset.hw;cv=document.createElement('canvas');cv.className='hwc';cv.setAttribute('aria-hidden','true');el.append(t,cv)}
     const key=[S.font,gen>>0,el.dataset.c,tinte,ink,S.slant,S.wide,S.thick,S.pen].join('|');if(el._k===key)return;el._k=key;
-    el.classList.toggle('hwon',inkOn(cv,el.dataset.hw,{em:+el.dataset.em||22,color:el.dataset.c==='tinte'?tinte:el.dataset.c==='blau'?'#2944b3':ink,seed:7,lw:+el.dataset.lw||1.75}))})},40)}
+    el.classList.toggle('hwon',inkOn(cv,el.dataset.hw,{em:+el.dataset.em||22,color:el.dataset.c==='tinte'?tinte:el.dataset.c==='blau'?'#2944b3':ink,seed:7,titel:1,lw:+el.dataset.lw||1.75}))})},40)}
 /* Regler: Tinte bis zum Griff, Wertblase beim Ziehen, Strich beim Standardwert */
 function rngFill(r){const w=r.parentElement;if(!w||!w.classList.contains('rng'))return;const mn=+r.min||0,mx=+r.max||100,f=Math.max(0,Math.min(1,((+r.value)-mn)/((mx-mn)||1)));w.style.setProperty('--pp',f.toFixed(4));
   const b=w.querySelector('.rbub');if(b){const out=r.id&&document.querySelector(`output[for="${r.id}"]`);b.textContent=out?out.textContent:r.value}}
