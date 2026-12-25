@@ -1,0 +1,21 @@
+[Unit]
+Description=Meine Handschrift
+After=network.target
+
+[Service]
+ExecStart=/usr/bin/python3 /opt/handschrift/server.py
+Environment=PORT=8080 HOST=127.0.0.1 DATEN=/var/lib/handschrift
+# Code für Freunde zum Hochladen, mindestens 8 Zeichen. Leer = Hochladen aus
+Environment="UPLOAD_CODE="
+# 1 = Sperrseite für neue Geräte
+Environment=SPERRE=0
+DynamicUser=yes
+StateDirectory=handschrift
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+NoNewPrivileges=yes
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target

@@ -29,12 +29,12 @@ html.locked,html.locked body{background:#f5f4f1!important;margin:0;min-height:10
   #gate input::placeholder{color:#5c5c61}#gate .foot{color:#48484c}}
 </style>
 <script>
-/* Sperre nur auf GitHub Pages: sieht aus wie eine 404-Seite.
+/* Sperre auf GitHub Pages und auf dem eigenen Server mit SPERRE=1: sieht aus wie eine 404-Seite.
    Normal: das Suchfeld nimmt das Passwort. Lockdown: kein Feld, entsperrt nur mit der geheimen Geste.
    Einmal entsperrt, bleibt das Gerät freigeschaltet. */
 (()=>{const K='hs-unlock',LD='hs-lockdown',H='b929a1da64dc282006431a207e1c7c0de03d141573e714a2c0ee6ac1c3c3c27b';
 const ls={g:k=>{try{return localStorage.getItem(k)}catch(e){return null}},s:(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}};
-if(ls.g(K)===H||!/github\.io$/.test(location.hostname))return;
+if(ls.g(K)===H||!(/github\.io$/.test(location.hostname)||document.documentElement.dataset.sperre))return;
 const lock=ls.g(LD)==='1',de=document.documentElement;de.classList.add('locked');const t0=document.title;document.title='404 – Page not found';
 const show=()=>{const g=document.createElement('div');g.id='gate';
   g.innerHTML='<div class="num" aria-label="404"><span>4</span><span>0</span><span>4</span></div><h1>Page not found</h1><p>The page you’re looking for doesn’t exist or may have been moved.</p>'+
@@ -657,6 +657,22 @@ details.fmt .md{margin:4px 0 8px}
 /* Schriften teilen */
 .galh{font-size:26px}
 .galh.hwon .hwc{margin:2px 0 0}
+/* Reiter: auf dem Handy kurze Namen, damit alle vier nebeneinander passen */
+.ns{display:none}@media(max-width:600px){.nl{display:none}.ns{display:inline}#tabw{justify-content:space-between;gap:4px;-webkit-mask:none;mask:none}}
+/* Schreibfläche auf dem Handy: Kopf und Knöpfe je in einer Zeile */
+@media(max-width:600px){.write>.head{flex-wrap:nowrap;gap:8px}.write>.head .meta{min-width:0}.write>.head .b{padding:0;width:42px;flex:none}.write>.padbox+.row{flex-wrap:nowrap;gap:8px}.write>.padbox+.row .b{padding-left:12px;padding-right:12px;font-size:15px;white-space:nowrap}}
+/* Export: Beschriftung links, Knöpfe daneben, auch wenn sie umbrechen */
+.exgrp{display:grid;grid-template-columns:104px minmax(0,1fr);align-items:start;gap:4px 10px}.exlab{min-width:0;padding-top:10px;line-height:1.3}.exbt{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;min-width:0}.exgrp+.exgrp{border-top:1px solid var(--line);padding-top:8px;margin-top:4px}
+@media(max-width:700px){.exgrp{grid-template-columns:minmax(0,1fr)}.exlab{padding-top:4px;margin:0}}
+/* Arbeitsblatt: leere Seite zeigt, was gleich passiert */
+#ws:not(.on) .wsbar{display:none}#ws:not(.on) .wsstat:empty{display:none}
+.wsintro{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,330px);gap:28px 44px;align-items:center;max-width:900px;margin:clamp(12px,5vh,56px) auto 0;padding:0;background:none;color:var(--mute)}
+.wsintro h2{font-size:26px;line-height:1.2;text-wrap:balance}.wsintro ul{list-style:none;padding:0;margin:14px 0 20px;gap:12px}.wsintro li b{display:block;color:var(--ink)}
+.wspap{position:relative;background:var(--paper);color:#33363d;border-radius:4px;padding:26px 24px 30px;box-shadow:0 1px 0 rgba(0,0,0,.05),0 14px 34px rgba(0,0,0,.16);transform:rotate(1.2deg);font:400 14px/1.45 Georgia,"Times New Roman",serif}
+.wspap b{display:block;font-size:16px;margin-bottom:14px}.wspap .zl{position:relative;border-bottom:1px solid #a9adb6;height:38px;margin:0 0 14px}.wspap .hw{position:absolute;left:8px;bottom:3px;margin:0;font:500 17px/1 var(--sf);color:#2944b3}.wspap .hw canvas.hwc{position:absolute;left:0;margin:0;bottom:calc(-1*var(--ul,0px))}
+.wspap .tip{position:absolute;left:8px;bottom:5px;width:2px;height:22px;background:#2944b3;animation:tip 1.1s steps(1) infinite}@keyframes tip{50%{opacity:0}}
+@media(max-width:760px){.wsintro{grid-template-columns:minmax(0,1fr);gap:26px;margin-top:4px}.wsintro h2{font-size:23px}.wspap{max-width:340px;margin:0 auto;width:100%;box-sizing:border-box}}
+@media(prefers-reduced-motion:reduce){.wspap .tip{animation:none}}
 /* schmale Bildschirme */
 @media(max-width:760px){.gear span{display:none}.gear{padding:0 11px}.fontbar>label{display:none}}
 @media(max-width:600px){.appbar{flex-wrap:wrap}.brand h1{font-size:19px}#font-pick{max-width:none;flex:1}.fontbar{flex:1 1 100%}}
@@ -675,10 +691,10 @@ details.fmt .md{margin:4px 0 8px}
   </div>
 </header>
 <nav class="tabs" role="tablist"><div id="tabw">
-  <button role="tab" id="t-learn" aria-selected="true">Schrift lernen</button>
-  <button role="tab" id="t-text" aria-selected="false">Text → PDF</button>
+  <button role="tab" id="t-learn" aria-selected="true"><span class="nl">Schrift lernen</span><span class="ns">Lernen</span></button>
+  <button role="tab" id="t-text" aria-selected="false"><span class="nl">Text → PDF</span><span class="ns">Text</span></button>
   <button role="tab" id="t-ws" aria-selected="false">Arbeitsblatt</button>
-  <button role="tab" id="t-gal" aria-selected="false" hidden>Schriften teilen</button>
+  <button role="tab" id="t-gal" aria-selected="false" hidden><span class="nl">Schriften teilen</span><span class="ns">Teilen</span></button>
   <span class="tabi" id="tabi"></span>
 </div></nav>
 <main>
@@ -781,12 +797,12 @@ details.fmt .md{margin:4px 0 8px}
     <section class="excard" aria-label="Exportieren und teilen">
       <div class="exhead"><span>Wohin damit?</span><div class="seg" id="exapp" role="tablist"><button data-a="gn" role="tab">GoodNotes</button><button data-a="on" role="tab">OneNote</button><button data-a="sn" role="tab">Samsung Notes &amp; Co.</button><button data-a="mehr" role="tab">Weitere</button></div></div>
       <div class="exrow" data-a="gn">
-        <div class="exgrp"><span class="exlab">Neu</span><button class="b" id="gnb">GoodNotes-Datei (echte Tinte)</button>
+        <div class="exgrp"><span class="exlab">Neu</span><div class="exbt"><button class="b" id="gnb">GoodNotes-Datei (echte Tinte)</button>
         <button class="b" id="pdf">PDF</button>
-        <label class="small expap">Papier <select id="gnpap" aria-label="Papier in GoodNotes"><option value="auto">wie in der Vorschau</option><option value="gn">GoodNotes, liniert</option></select></label></div>
-        <div class="exgrp"><span class="exlab">Vorhandenes Heft</span><button class="b" id="gncont">Weiterschreiben …</button>
+        <label class="small expap">Papier <select id="gnpap" aria-label="Papier in GoodNotes"><option value="auto">wie in der Vorschau</option><option value="gn">GoodNotes, liniert</option></select></label></div></div>
+        <div class="exgrp"><span class="exlab">Vorhandenes Heft</span><div class="exbt"><button class="b" id="gncont">Weiterschreiben …</button>
         <button class="b" id="gnedit">Wörter ändern …</button>
-        <button class="b" id="gnread">Handschrift → Text …</button></div>
+        <button class="b" id="gnread">Handschrift → Text …</button></div></div>
         <p class="small">„Echte Tinte“ heißt: In GoodNotes kannst du alles radieren, verschieben und weiterschreiben. Ein vorhandenes Heft bringst du mit Teilen → Exportieren → Format „GoodNotes“ hierher.</p></div>
       <div class="exrow" data-a="on" hidden>
         <button class="b" id="onclip">Bild kopieren → in Seite einfügen</button>
@@ -825,10 +841,12 @@ details.fmt .md{margin:4px 0 8px}
   </div>
   <p class="small wsstat" id="wsstat" aria-live="polite"></p>
   <input type="file" id="wsfile" hidden>
-  <div id="wsempty" class="empty wsintro">
-    <h2>Arbeitsblatt oder Heft ausfüllen</h2>
+  <div id="wsempty" class="wsintro">
+    <div><h2>Arbeitsblatt oder Heft ausfüllen</h2>
     <p>Öffne eine Datei und tipp auf die Stelle, an der etwas stehen soll. Dein Text erscheint dort in deiner Handschrift, auf Linien rastet er ein.</p>
-    <ul><li><b>PDF oder Foto:</b> Arbeitsblatt ausfüllen, Lücken und Zeilen beschreiben.</li><li><b>GoodNotes-Heft:</b> Wörter antippen und in deiner Schrift ändern oder löschen, dazwischen und darunter weiterschreiben. In GoodNotes: Teilen → Exportieren → Format „GoodNotes“.</li></ul>
+    <ul><li><b>PDF oder Foto</b>Arbeitsblatt ausfüllen, Lücken und Zeilen beschreiben.</li><li><b>GoodNotes-Heft</b>Wörter antippen und in deiner Schrift ändern oder löschen, dazwischen und darunter weiterschreiben. In GoodNotes: Teilen → Exportieren → Format „GoodNotes“.</li></ul>
+    <button class="b p" id="wsopen2">Datei öffnen</button></div>
+    <div class="wspap" aria-hidden="true"><b>Vulkane</b>1. Woraus besteht Magma?<div class="zl"><span class="hw" data-hw="flüssiges Gestein" data-em="23" data-c="blau" data-lw="1.3">flüssiges Gestein</span></div>2. Wie heißt es an der Oberfläche?<div class="zl" style="margin-bottom:0"><i class="tip"></i></div></div>
   </div>
   <div id="wspages" class="wspages"></div>
   <div id="wsed" class="wsed" hidden><div id="wsedh" class="wsedh" hidden></div><textarea id="wsta" aria-label="Text an dieser Stelle" placeholder="Text eingeben …"></textarea>
@@ -845,10 +863,13 @@ details.fmt .md{margin:4px 0 8px}
     <b>Deine Schrift für andere hochladen</b>
     <div class="shf"><label for="sname">Name</label><input id="sname" maxlength="30" placeholder="z. B. Lenas Schrift">
       <label for="spw">Passwort</label><span class="pwl"><input id="spw" maxlength="80" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" placeholder="mindestens 8 Zeichen"><button class="b" id="spwgen">Vorschlagen</button></span></div>
+    <div class="shf" data-site="server" hidden><label for="scode">Upload-Code</label><input id="scode" maxlength="80" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" placeholder="von der Person, der die App gehört"></div>
     <p class="small shh" id="spwh"></p>
     <div class="row"><button class="b p" id="smake">Datei erstellen</button><button class="b" id="spwcopy" hidden>Passwort kopieren</button></div>
-    <ol class="steps"><li>Name und Passwort eingeben, dann „Datei erstellen“ tippen. Geteilt wird die Schrift, die oben ausgewählt ist.</li><li>Auf GitHub die Datei auswählen und unten „Commit changes“ (oder „Propose changes“) tippen.</li><li>Ein paar Minuten später erscheint sie hier. Das Passwort schickst du nur denen, die sie benutzen dürfen.</li></ol>
-    <div class="row"><a class="b" id="sgh" target="_blank" rel="noopener">Auf GitHub hochladen</a></div>
+    <ol class="steps" data-site="github"><li>Name und Passwort eingeben, dann „Datei erstellen“ tippen. Geteilt wird die Schrift, die oben ausgewählt ist.</li><li>Auf GitHub die Datei auswählen und unten „Commit changes“ (oder „Propose changes“) tippen.</li><li>Ein paar Minuten später erscheint sie hier. Das Passwort schickst du nur denen, die sie benutzen dürfen.</li></ol>
+    <p class="small" data-site="server" hidden style="max-width:62ch">Geteilt wird die Schrift, die oben ausgewählt ist, und zwar verschlüsselt. Das Passwort schickst du nur denen, die sie benutzen dürfen. Eine neue Fassung lädst du mit demselben Namen von diesem Gerät aus hoch.</p>
+    <ol class="steps" data-site="statisch" hidden><li>Name und Passwort eingeben, dann „Datei erstellen“ tippen. Geteilt wird die Schrift, die oben ausgewählt ist.</li><li>Schick die Datei an die Person, der diese App gehört. Sie legt sie dazu, danach erscheint sie hier.</li><li>Das Passwort schickst du nur denen, die die Schrift benutzen dürfen.</li></ol>
+    <div class="row" data-site="github"><a class="b" id="sgh" target="_blank" rel="noopener">Auf GitHub hochladen</a></div>
   </div>
   <div class="small" id="galstat" style="margin-top:14px"></div>
   <div class="galgrid" id="galist"></div>
@@ -3749,8 +3770,8 @@ $('#exapp').addEventListener('click',e=>{const b=e.target.closest('button');if(b
 exApp(ls.get(KEX)||'gn');
 $('#gnpap').value=ls.get('hw.gnpap.v1')||'auto';$('#gnpap').addEventListener('change',()=>ls.set('hw.gnpap.v1',$('#gnpap').value));
 const syncDo=()=>document.querySelectorAll('[data-do]').forEach(b=>{const t=$('#'+b.dataset.do);if(t)b.disabled=t.disabled});
-/* Passwortsperre auf diesem Gerät wieder einschalten (nur auf GitHub Pages, wo die Sperre gilt) */
-if(/github\.io$/.test(location.hostname))document.querySelectorAll('.lockx').forEach(e=>e.hidden=false);
+/* Passwortsperre auf diesem Gerät wieder einschalten (nur wo die Sperre gilt) */
+if(/github\.io$/.test(location.hostname)||document.documentElement.dataset.sperre)document.querySelectorAll('.lockx').forEach(e=>e.hidden=false);
 $('#relock').onclick=()=>{if(!confirm('Dieses Gerät wieder sperren? Danach erscheint hier nur noch die 404-Seite, bis jemand das Passwort eingibt. Deine Schriften und Texte bleiben gespeichert.'))return;
   try{localStorage.removeItem('hs-unlock');localStorage.removeItem('hs-lockdown')}catch(e){}location.reload()};
 $('#lockdown').onclick=()=>{if(!confirm('Lockdown einschalten? Die 404-Seite hat dann kein Suchfeld mehr, ein Passwort hilft nicht. Entsperren geht nur noch mit der geheimen Geste. Nur einschalten, wenn du die Geste kennst! Deine Schriften und Texte bleiben gespeichert.'))return;
@@ -3966,7 +3987,7 @@ $('#gnrtxt').onclick=()=>saveFile('Handschrift als Text.txt',new Blob([$('#gnrte
 const WS={src:null,pages:[],ents:[],sel:null,nid:1,hist:[],snap:'[]'};
 let pdfjsP=null;
 const loadPdfjs=()=>pdfjsP||(pdfjsP=import('./vendor/pdfjs/pdf.min.mjs').then(m=>{m.GlobalWorkerOptions.workerSrc=new URL('vendor/pdfjs/pdf.worker.min.mjs',location.href).href;return m}).catch(e=>{pdfjsP=null;throw e}));
-$('#wsopen').onclick=()=>$('#wsfile').click();
+$('#wsopen').onclick=$('#wsopen2').onclick=()=>$('#wsfile').click();
 $('#wsfile').onchange=e=>{const fl=e.target.files[0];e.target.value='';if(fl)wsLoad(fl)};
 async function wsLoad(fl){
   const st=$('#wsstat');st.textContent='Wird geöffnet …';
@@ -4211,7 +4232,7 @@ function importFont(o,src){
   if(src){const m=JSON.parse(ls.get('hw.took.v1')||'{}');m[src]=fid;ls.set('hw.took.v1',JSON.stringify(m))}
   setFont(fid);toast(`„${name}“ übernommen: ${cntT(map)}.`);$('#welcome').hidden=true;return fid;
 }
-/* Version einer geteilten Schrift = Prüfsumme ihres Inhalts; so merkt die App, wenn sie auf GitHub überarbeitet wurde */
+/* Version einer geteilten Schrift = Prüfsumme ihres Inhalts; so merkt die App, wenn sie überarbeitet wurde */
 const verOf=t=>{let h=2166136261;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0).toString(36)+'.'+t.length};
 const fileVer=(o,t)=>isLocked(o)&&typeof o.ver==='string'?o.ver:verOf(t);
 const TK2='hw.took2.v1',took2=()=>{try{return JSON.parse(ls.get(TK2)||'{}')}catch(e){return{}}},setTook2=(path,fid,ver)=>{const m=took2();m[path]={fid,ver};ls.set(TK2,JSON.stringify(m))};
@@ -4289,8 +4310,10 @@ const refreshMix=()=>galMix.forEach(f=>f());
 async function loadGallery(force){
   if(galLoaded&&!force)return;galLoaded=true;
   const st=$('#galstat'),box=$('#galist');st.textContent='Lade geteilte Schriften …';box.textContent='';galMix=[];
-  let files=[];
-  try{const r=await fetch(`https://api.github.com/repos/${REPO}/contents/fonts?ref=main&t=${Date.now()}`);if(!r.ok)throw 0;files=(await r.json()).filter(f=>f&&f.type==='file'&&/\.json$/i.test(f.name)&&f.name!=='index.json').map(f=>({file:'fonts/'+f.name,sha:f.sha}))}
+  let files=[];const typ=(await site()).typ;
+  try{if(typ==='server'){const r=await fetch('api/fonts',{cache:'no-store'});if(!r.ok)throw 0;files=(await r.json()).map(f=>({file:'fonts/'+f.file,sha:f.sha}))}
+   else if(typ==='statisch')throw 0;
+   else{const r=await fetch(`https://api.github.com/repos/${REPO}/contents/fonts?ref=main&t=${Date.now()}`);if(!r.ok)throw 0;files=(await r.json()).filter(f=>f&&f.type==='file'&&/\.json$/i.test(f.name)&&f.name!=='index.json').map(f=>({file:'fonts/'+f.name,sha:f.sha}))}}
   catch(e){try{const r=await fetch('fonts/index.json',{cache:'no-store'});files=(await r.json()).map(f=>({file:'fonts/'+f.file,sha:f.file}))}catch(e2){st.textContent='Die Liste ist gerade nicht erreichbar. Für das Teilen brauchst du Internet.';return}}
   if(!files.length){st.textContent='Noch keine geteilten Schriften.';return}
   st.textContent=files.length===1?'1 Schrift':files.length+' Schriften';
@@ -4299,6 +4322,9 @@ async function loadGallery(force){
     const card=document.createElement('div');card.className='gcard';const cv=document.createElement('canvas');const gb=document.createElement('div');gb.className='gb';
     const h=document.createElement('h3');h.textContent=f.file.replace(/^fonts\//,'').replace(/\.json$/i,'');const b=document.createElement('button');b.className='b p';b.textContent='Lädt …';b.disabled=true;
     const info=document.createElement('span');info.className='small';gb.append(h,info,b);card.append(cv,gb);box.append(card);
+    if(typ==='server'&&srvGet().mine.includes(f.file)){const d=document.createElement('button');d.className='b quiet';d.textContent='Vom Server löschen';gb.append(d);
+      d.onclick=async()=>{if(!confirm('Diese Schrift vom Server löschen? Auf deinem Gerät und bei allen, die sie schon übernommen haben, bleibt sie.'))return;d.disabled=true;
+        try{await srvDo('DELETE',f.file.slice(6));const s=srvGet();srvSet({mine:s.mine.filter(x=>x!==f.file)});toast('Vom Server gelöscht.');loadGallery(true)}catch(e){d.disabled=false;toast(e.message)}}}
     fetch(f.file,{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.text()}).then(async t=>{const o=JSON.parse(t);f.ver=fileVer(o,t);if(!isLocked(o))return show(o);
       const k=await openKnown(o);if(k)return show(k,1);
       h.textContent=String(o.name||h.textContent).slice(0,30);const tk=took2()[f.file],has=tk&&FONTS.list.some(x=>x.id===tk.fid),neu=has&&tk.ver!==f.ver;
@@ -4360,17 +4386,29 @@ function drawSample(cv,glyphs,id,prf,txt='Hallo! Das ist meine Handschrift, sch�
   }finally{Object.assign(S,S0);GO=null;gen++}
 }
 $('#galre').onclick=()=>loadGallery(true);
-/* Beim Start still prüfen, ob übernommene Schriften auf GitHub neu sind */
+/* Wo läuft die App? github = GitHub Pages (lokal beim Entwickeln genauso), server = eigener Server mit server/server.py, statisch = irgendein anderer Hoster */
+let SITE=null;
+function site(){return SITE||(SITE=(async()=>{const h=location.hostname;if(/github\.io$/.test(h))return{typ:'github'};
+  try{const r=await fetch('api/info',{cache:'no-store'}),o=r.ok&&/json/.test(r.headers.get('content-type')||'')?await r.json():null;if(o&&o.app==='handschrift')return{typ:'server',hoch:!!o.hochladen}}catch(e){if(!navigator.onLine)SITE=null}
+  return{typ:/^(localhost|127\.)/.test(h)?'github':'statisch'}})())}
+/* Eigener Server: das Gerät weist sich mit einem zufälligen Schlüssel aus, damit nur es seine Schriften ersetzen oder löschen kann */
+const KSRV='hw.srv.v1',srvGet=()=>{let o=null;try{o=JSON.parse(ls.get(KSRV)||'null')}catch(e){}return{k:o&&/^[0-9a-f]{64}$/.test(o.k)?o.k:'',code:o&&typeof o.code==='string'?o.code:'',mine:o&&Array.isArray(o.mine)?o.mine.filter(x=>typeof x==='string'):[]}},srvSet=o=>ls.set(KSRV,JSON.stringify({...srvGet(),...o}));
+async function srvDo(method,file,body){const s=srvGet();if(!s.k){s.k=[...crypto.getRandomValues(new Uint8Array(32))].map(x=>x.toString(16).padStart(2,'0')).join('');srvSet({k:s.k})}
+  let r;try{r=await fetch('api/fonts/'+encodeURIComponent(file),{method,body,headers:{'X-Code':encodeURIComponent(s.code),'X-Geraet':s.k}})}catch(e){throw new Error('Der Server ist gerade nicht erreichbar.')}
+  const o=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(new Error(o.fehler||'Das hat der Server nicht angenommen.'),{st:r.status});return o}
+let SHTYP='github';
+async function shSite(){const s=await site();SHTYP=s.typ==='server'&&!s.hoch?'statisch':s.typ;document.querySelectorAll('#gal [data-site]').forEach(e=>{e.hidden=e.dataset.site!==SHTYP});$('#scode').value=srvGet().code;shReset()}
+/* Beim Start still prüfen, ob übernommene Schriften neu sind */
 let galUpd=new Set();
 function galDot(){const T2=took2();for(const p of [...galUpd])if(!T2[p])galUpd.delete(p);$('#t-gal').classList.toggle('dot',galUpd.size>0)}
 async function checkFontUpdates(){
   const T2=took2(),ps=Object.keys(T2).filter(p=>FONTS.list.some(x=>x.id===T2[p].fid));if(!ps.length||!navigator.onLine)return;
   const names=[];
   for(const p of ps){try{const r=await fetch(p,{cache:'no-store'});if(!r.ok)continue;const t=await r.text(),o=JSON.parse(t);if(fileVer(o,t)!==T2[p].ver){galUpd.add(p);names.push(String(o.name||p).slice(0,30))}}catch(e){}}
-  galDot();if(names.length){galLoaded=false;toast(`Neue Version von „${names[0]}“${names.length>1?` und ${names.length-1} weiteren`:''} auf GitHub. Unter „Schriften teilen“ aktualisieren.`)}}
-$('#shareopen').onclick=()=>{const p=$('#sharep');p.hidden=!p.hidden;if(!p.hidden){const f=FONTS.list.find(x=>x.id===S.font);$('#sname').value=f&&f.name!=='Meine Schrift'?f.name:'';$('#spw').value='';shReset();$('#sname').focus()}};
+  galDot();if(names.length){galLoaded=false;toast(`Neue Version von „${names[0]}“${names.length>1?` und ${names.length-1} weiteren`:''}. Unter „Schriften teilen“ aktualisieren.`)}}
+$('#shareopen').onclick=()=>{const p=$('#sharep');p.hidden=!p.hidden;if(!p.hidden){const f=FONTS.list.find(x=>x.id===S.font);$('#sname').value=f&&f.name!=='Meine Schrift'?f.name:'';$('#spw').value='';shReset();shSite();$('#sname').focus()}};
 $('#sgh').href=`https://github.com/${REPO}/upload/main/fonts`;
-let SHOPEN=false;const shHint=t=>{$('#spwh').textContent=t||''},shReset=()=>{SHOPEN=false;shHint('');$('#smake').textContent='Datei erstellen';$('#spwcopy').hidden=true};
+let SHOPEN=false;const shHint=t=>{$('#spwh').textContent=t||''},shReset=()=>{SHOPEN=false;shHint('');$('#smake').textContent=shLab();$('#spwcopy').hidden=true},shLab=()=>SHTYP==='server'?'Hochladen':'Datei erstellen';
 $('#spw').oninput=$('#sname').oninput=shReset;$('#spwgen').onclick=()=>{$('#spw').value=pwIdea();shReset();shHint('Schreib es dir auf oder kopier es. Ohne Passwort kommt niemand mehr an die Datei, auch du nicht.');$('#spwcopy').hidden=false};
 $('#spwcopy').onclick=async()=>{try{await navigator.clipboard.writeText($('#spw').value.trim());toast('Passwort kopiert.')}catch(e){$('#spw').focus();$('#spw').select()}};
 $('#smake').onclick=async()=>{
@@ -4378,13 +4416,20 @@ $('#smake').onclick=async()=>{
   if(!anyIn(S.font)){toast('Die ausgewählte Schrift ist noch leer.');return}
   if(pw&&pwNorm(pw).length<8){shHint('Das ist zu kurz, nimm mindestens 8 Zeichen. „Vorschlagen“ gibt dir eins, das man sich gut merken kann.');$('#spw').focus();return}
   if(pw&&!pwCan()){shHint('Verschlüsseln geht nur mit einem aktuellen Browser und über eine https-Adresse.');return}
+  const srv=SHTYP==='server',code=$('#scode').value.trim();
+  if(srv&&!pw){shHint('Hier geht es nur mit Passwort. „Vorschlagen“ gibt dir eins, das man sich gut merken kann.');$('#spw').focus();return}
+  if(srv&&!code){shHint('Für das Hochladen brauchst du den Upload-Code. Frag die Person, der diese App gehört.');$('#scode').focus();return}
   if(!pw&&!SHOPEN){SHOPEN=true;shHint('Ohne Passwort kann jeder im Internet deine Handschrift herunterladen.');$('#smake').textContent='Trotzdem ohne Passwort';return}
   const glyphs={};for(const c in G())if(vars(c).length)glyphs[c]={v:vars(c),...(G()[c].w?{w:1}:{})};
   const file=name.normalize('NFKD').replace(/[̀-ͯ]/g,'').replace(/[^A-Za-z0-9]+/g,'-').replace(/^-|-$/g,'').toLowerCase()||'schrift';
   const wsx=wsOf(curF()).trim(),b=$('#smake'),font={format:'handschrift-font',version:1,name,glyphs,style:Object.fromEntries(STK.map(k=>[k,S[k]])),...(curF()&&curF().pf?{prof:curF().pf}:{}),...(wsx?{writing:wsx}:{})};
-  let out;b.disabled=true;if(pw)b.textContent='Verschlüssle …';try{out=pw?await lockFont(font,pw):JSON.stringify(font)}catch(e){toast('Verschlüsseln hat nicht geklappt.');return}finally{b.disabled=false;b.textContent='Datei erstellen'}
+  let out;b.disabled=true;if(pw)b.textContent='Verschlüssle …';try{out=pw?await lockFont(font,pw):JSON.stringify(font)}catch(e){toast('Verschlüsseln hat nicht geklappt.');return}finally{b.disabled=false;b.textContent=shLab()}
+  if(srv){const fn=file.slice(0,55).replace(/-+$/,'')+'.json';srvSet({code});b.disabled=true;b.textContent='Lädt hoch …';
+    try{await srvDo('PUT',fn,out);const p='fonts/'+fn,s=srvGet();if(!s.mine.includes(p))srvSet({mine:[...s.mine,p]});setTook2(p,S.font,fileVer(JSON.parse(out),out));
+      shHint('Hochgeladen. Das Passwort steht nicht auf dem Server. Schick es nur denen, die deine Schrift benutzen dürfen.');$('#spwcopy').hidden=false;toast(`„${name}“ ist jetzt auf dem Server.`);loadGallery(true)}
+    catch(e){shHint(e.message);$(e.st===401?'#scode':e.st===409?'#sname':'#smake').focus()}finally{b.disabled=false;b.textContent=shLab()}return}
   SHOPEN=false;if(pw){shHint('Das Passwort steht nicht in der Datei. Schick es nur denen, die deine Schrift benutzen dürfen.');$('#spwcopy').hidden=false}
-  saveFile(file+'.json',out,()=>toast('Datei erstellt. Jetzt auf „Auf GitHub hochladen“ tippen.'));
+  saveFile(file+'.json',out,()=>toast(SHTYP==='github'?'Datei erstellt. Jetzt auf „Auf GitHub hochladen“ tippen.':'Datei erstellt.'));
 };
 
 /* ---------- Eigene Bedienelemente: Auswahllisten, Menüs, Regler ---------- */
@@ -4446,7 +4491,7 @@ function inkOn(cv,str,o={}){
     const out=[];for(const {w,x} of ws)for(const it of w.items)inkGlyph(out,it.v,x+it.gx,it.dy,w.em,it.s,it.r,it.wp);
     let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(const r of out)for(let j=0;j<r.p.length;j+=2){x0=Math.min(x0,r.p[j]);x1=Math.max(x1,r.p[j]);y0=Math.min(y0,r.p[j+1]);y1=Math.max(y1,r.p[j+1])}
     if(!(x1>x0))return false;const pd=3,W=Math.ceil(x1-x0+2*pd),H=Math.ceil(y1-y0+2*pd),d=Math.min(3,devicePixelRatio||1);
-    cv.width=Math.round(W*d);cv.height=Math.round(H*d);cv.style.width=W+'px';cv.style.height=H+'px';cv.style.setProperty('--asc',Math.round(-y0+pd)+'px');
+    cv.width=Math.round(W*d);cv.height=Math.round(H*d);cv.style.width=W+'px';cv.style.height=H+'px';cv.style.setProperty('--asc',Math.round(-y0+pd)+'px');cv.style.setProperty('--ul',Math.round(y1+pd)+'px');
     const c=cv.getContext('2d');c.setTransform(d,0,0,d,0,0);c.clearRect(0,0,W,H);c.translate(pd-x0,pd-y0);c.strokeStyle=o.color||'#2944b3';c.lineCap='round';c.lineJoin='round';
     for(const r of out){c.lineWidth=r.w*(o.lw||1);c.beginPath();c.moveTo(r.p[0],r.p[1]);for(let j=2;j<r.p.length;j+=2)c.lineTo(r.p[j],r.p[j+1]);c.stroke()}
     ok=true}catch(e){ok=false}finally{if(o.glyphs){GO=null;gen++}}return ok}
@@ -4456,7 +4501,7 @@ function hwTitles(){clearTimeout(hwT);hwT=setTimeout(()=>{const tinte=cssColor('
   document.querySelectorAll('.hw[data-hw]').forEach(el=>{let cv=el.querySelector('canvas.hwc');
     if(!cv){el.textContent='';const t=document.createElement('span');t.className='hwt';t.textContent=el.dataset.hw;cv=document.createElement('canvas');cv.className='hwc';cv.setAttribute('aria-hidden','true');el.append(t,cv)}
     const key=[S.font,gen>>0,el.dataset.c,tinte,ink,S.slant,S.wide,S.thick,S.pen].join('|');if(el._k===key)return;el._k=key;
-    el.classList.toggle('hwon',inkOn(cv,el.dataset.hw,{em:+el.dataset.em||22,color:el.dataset.c==='tinte'?tinte:ink,seed:7,lw:+el.dataset.lw||1.75}))})},40)}
+    el.classList.toggle('hwon',inkOn(cv,el.dataset.hw,{em:+el.dataset.em||22,color:el.dataset.c==='tinte'?tinte:el.dataset.c==='blau'?'#2944b3':ink,seed:7,lw:+el.dataset.lw||1.75}))})},40)}
 /* Regler: Tinte bis zum Griff, Wertblase beim Ziehen, Strich beim Standardwert */
 function rngFill(r){const w=r.parentElement;if(!w||!w.classList.contains('rng'))return;const mn=+r.min||0,mx=+r.max||100,f=Math.max(0,Math.min(1,((+r.value)-mn)/((mx-mn)||1)));w.style.setProperty('--pp',f.toFixed(4));
   const b=w.querySelector('.rbub');if(b){const out=r.id&&document.querySelector(`output[for="${r.id}"]`);b.textContent=out?out.textContent:r.value}}
@@ -4549,6 +4594,7 @@ function restoreBackup(o,nd=0){let fN=0,k=0;const ids={},fresh=!FONTS.list.some(
   if(fresh&&typeof o.probe==='string'&&o.probe.trim()&&!ls.get('hw.probe.v1')){$('#ptext').value=o.probe.slice(0,300);ls.set('hw.probe.v1',$('#ptext').value)}
   /* leeres Gerät: das unberührte Beispiel weglegen und das zuletzt benutzte Dokument öffnen */
   if(fresh&&nd&&text===SAMPLE&&DOCS.list.length>1){const c=DOCS.cur;DOCS.list=DOCS.list.filter(x=>x.id!==c);if(c==='d0')ls.set(KT,'');const nx=[...DOCS.list].sort((a,b)=>(b.t||0)-(a.t||0))[0];DOCS.cur='';docSave();docOpen(nx.id)}
+  if(obj(o.srv)&&!srvGet().k&&/^[0-9a-f]{64}$/.test(o.srv.k)&&Array.isArray(o.srv.mine))srvSet({k:o.srv.k,mine:o.srv.mine.filter(x=>typeof x==='string').slice(0,200)});
   if(fresh&&obj(o.look)&&!Object.keys(LOOK).length){LOOK=lookOk(o.look);if(Object.keys(LOOK).length){ls.set(KLOOK,JSON.stringify(LOOK));lookApply();lookUI()}}
   saveFonts();const to=fresh&&obj(o.settings)&&ids[o.settings.font]||fresh&&ids[(o.fonts.find(f=>f&&ids[f.id])||{}).id];$('#welcome').hidden=true;setFont(to||S.font);
   if(obj(o.learn)){const st=lrLoad();let ch=0;for(const k in o.learn){const x=o.learn[k];if(/^\d+$/.test(k)&&Array.isArray(x)&&Number.isFinite(x[0])&&Number.isFinite(x[1])&&!st[k]){st[k]=[Math.max(0,Math.min(5,x[0]|0)),x[1]|0];ch++}}if(ch)lrSave(st)}
@@ -4556,7 +4602,7 @@ function restoreBackup(o,nd=0){let fN=0,k=0;const ids={},fresh=!FONTS.list.some(
   toast(w.length?'Aus der Sicherung geladen: '+w.join(', ')+'.':'Alles aus dieser Sicherung ist schon da.')}
 function fullBackup(){docStore();docSave();
   const docs=DOCS.list.map(d=>({id:d.id,name:d.name||'',t:d.t||0,...(d.pg?{pg:d.pg}:{}),text:ls.get(docKey(d.id))??'',edits:ls.get(edKey(d.id))||null,...(ls.get('hw.rr.'+d.id)?{rr:ls.get('hw.rr.'+d.id)}:{})}));
-  return JSON.stringify({format:'handschrift-backup',version:3,saved:new Date().toISOString(),fonts:FONTS.list,glyphs:GS,settings:S,took:took2(),docs,learn:lrLoad(),look:LOOK,theme:ls.get(KTH)||'',probe:ls.get('hw.probe.v1')||''})}
+  return JSON.stringify({format:'handschrift-backup',version:3,saved:new Date().toISOString(),fonts:FONTS.list,glyphs:GS,settings:S,took:took2(),docs,learn:lrLoad(),look:LOOK,theme:ls.get(KTH)||'',probe:ls.get('hw.probe.v1')||'',...(srvGet().k?{srv:{k:srvGet().k,mine:srvGet().mine}}:{})})}
 function docsImport(arr){let n=0;docStore();const have=new Set(DOCS.list.map(x=>x.id===DOCS.cur?text:ls.get(docKey(x.id))??''));
   for(const d of arr){if(!d||typeof d.id!=='string'||!/^d[0-9a-z]{0,24}$/.test(d.id)||typeof d.text!=='string')continue;
     const ex=DOCS.list.find(x=>x.id===d.id);if(have.has(d.text))continue;have.add(d.text);
@@ -4903,8 +4949,10 @@ function bakUI(){const b=bakGet(),n=Date.now(),own=bakOwn();if(!b.f&&own){b.f=n-
   const old=b.t&&n-b.t>28*864e5&&(b.c||0)>b.t,due=own&&!db&&!NEUE_ADRESSE&&!(b.s>n)&&(b.t?old:n-b.f>3*864e5);$('#bakban').hidden=!due;
   if(due)$('#bakbt').textContent=b.t?`Deine letzte Sicherung war ${bakAge(b.t)}. Seitdem hat sich einiges geändert.`:own==='font'?'Deine Schrift gibt es nur auf diesem Gerät. Speicher sie einmal als Datei, dann ist sie auch sicher, wenn das iPad kaputtgeht oder Safari geleert wird.':'Deine Dokumente gibt es nur auf diesem Gerät. Speicher sie einmal als Datei, dann sind sie sicher.'}
 $('#bakgo').onclick=()=>$('#bak').click();$('#baklater').onclick=()=>{bakSet({s:Date.now()+14*864e5});bakUI();toast('In zwei Wochen frag ich noch mal. Eine Sicherung geht jederzeit in den Einstellungen.')};
-/* Umzug: hier die neue Adresse eintragen (mit https:// und / am Ende), dann zeigt die alte App allen den Hinweis */
-const NEUE_ADRESSE='';
+/* Umzug: die neue Adresse steht in umzug.json ({"neu":"https://…/"}). Sobald dort eine steht, zeigt die alte App allen den Hinweis */
+let NEUE_ADRESSE='';
+async function mvCheck(){try{const r=await fetch('umzug.json',{cache:'no-store'});if(!r.ok)return;const o=await r.json(),u=new URL(String(o&&o.neu||''));if(u.protocol!=='https:'||u.origin===location.origin&&location.pathname.startsWith(u.pathname))return;
+  NEUE_ADRESSE=u.href;$('#mvban').hidden=false;bakUI()}catch(e){}}
 function mvOpen(){$('#mv1').classList.remove('ok');const n=NEUE_ADRESSE;$('#mvlink').hidden=!n;if(n)$('#mvlink').href=n;overlay('setsheet',false);overlay('mvsheet',true)}
 $('#mvgo').onclick=$('#mvgo2').onclick=mvOpen;$('#mvclose').onclick=()=>overlay('mvsheet',false);
 $('#mvsave').onclick=()=>bakSave('Handschrift-Umzug',()=>{$('#mv1').classList.add('ok');toast('Umzugsdatei gespeichert.')});
@@ -4914,7 +4962,7 @@ function takeText(t,src){t=String(t||'').replace(/\r\n?/g,'\n').trim();if(!t)ret
   if(!text.trim()||text===SAMPLE){ta.value=t;ta.dispatchEvent(new Event('input'))}else newDoc(t);
   tab('text');toast(src+' übernommen'+(DOCS.list.length>1?' (eigenes Dokument).':'.'));return true}
 $('#docpaste').onclick=async()=>{try{const t=await navigator.clipboard.readText();if(!takeText(t,'Text aus der Zwischenablage'))toast('Die Zwischenablage ist leer.')}catch(e){toast('Kein Zugriff auf die Zwischenablage. Halte im Textfeld gedrückt → Einfügen.')}};
-const SHBASE=/github\.io$/.test(location.hostname)?location.origin+location.pathname:'https://nene04673-bit.github.io/handschrift-/';
+const SHBASE=!window.claude&&/^https?:$/.test(location.protocol)?location.origin+location.pathname:'https://nene04673-bit.github.io/handschrift-/';
 $('#shurl').textContent=SHBASE+'?text=';
 $('#shcopy').onclick=async()=>{try{await navigator.clipboard.writeText(SHBASE+'?text=');toast('Link-Anfang kopiert.')}catch(e){toast('Kopieren ging nicht.')}};
 $('#docnew').onclick=()=>{newDoc();tab('text');ta.focus();toast('Neues Dokument angelegt.')};
@@ -4951,7 +4999,7 @@ $('#mix').onclick=()=>{reroll={};rrSave();setS('seed',(S.seed||1)+1)};
 
 /* ---------- tabs ---------- */
 const GAL=!window.claude;
-function moveInd(){const b=document.querySelector('.tabs button[aria-selected=true]'),i=$('#tabi');if(b&&i){i.style.left=b.offsetLeft+'px';i.style.width=b.offsetWidth+'px'}}
+function moveInd(){const b=document.querySelector('.tabs button[aria-selected=true]'),i=$('#tabi');if(b&&i){i.style.left=b.offsetLeft+'px';i.style.width=b.offsetWidth+'px';const w=$('#tabw');if(w.scrollWidth>w.clientWidth)w.scrollLeft=b.offsetLeft-w.clientWidth/2+b.offsetWidth/2}}
 function tab(t){
   if(t==='gal'&&!GAL)t='learn';
   const prev=ls.get(KTAB);
@@ -4990,7 +5038,7 @@ if(URLIN)setTimeout(()=>takeText(URLIN,'Geteilter Text'),50);
 const lt=LOOK.start||ls.get(KTAB);lookApply();tab(lt==='gal'?'gal':lt==='ws'&&anyG?'ws':lt==='text'&&anyG?'text':'learn');
 if(GAL&&!FONTS.list.some(f=>anyIn(f.id)))$('#welcome').hidden=false;
 if(FIRST&&!ls.get('hw.intro.v1')&&!URLIN)setTimeout(introOpen,400);
-bakUI();$('#mvban').hidden=!NEUE_ADRESSE||location.href.startsWith(NEUE_ADRESSE);
+bakUI();if(GAL)mvCheck();
 connectDb();
 if(anyG&&navigator.storage&&navigator.storage.persist&&!/firefox/i.test(navigator.userAgent))navigator.storage.persisted().then(p=>p||navigator.storage.persist()).catch(()=>{});
 window.dispatchEvent(new Event('hs-ready'))}

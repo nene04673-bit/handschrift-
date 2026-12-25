@@ -1,4 +1,11 @@
-const C='handschrift-v53',F=['./','index.html','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png'],P='handschrift-pdfjs-1',X=['vendor/pdfjs/pdf.min.mjs','vendor/pdfjs/pdf.worker.min.mjs'];
+const C='handschrift-v54',F=['./','index.html','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png'],P='handschrift-pdfjs-1',X=['vendor/pdfjs/pdf.min.mjs','vendor/pdfjs/pdf.worker.min.mjs'];
 self.addEventListener('install',e=>e.waitUntil(Promise.all([caches.open(C).then(c=>c.addAll(F)),caches.open(P).then(c=>c.match(X[1]).then(m=>m||c.addAll(X))).catch(()=>{})]).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C&&x!==P).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
-self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;e.respondWith(fetch(e.request).then(r=>{if(r.ok&&new URL(e.request.url).origin===location.origin){const c=r.clone();caches.open(C).then(x=>x.put(e.request,c))}return r}).catch(()=>caches.match(e.request,{ignoreSearch:true}).then(r=>r||caches.match('index.html'))))});
+/* Immer zuerst das Netz. Ist es weg, der Server aus (Fehler 5xx) oder braucht die Seite länger als 4 Sekunden, kommt die gespeicherte Fassung */
+self.addEventListener('fetch',e=>{const q=e.request,u=new URL(q.url),seite=q.mode==='navigate';if(q.method!=='GET'||u.origin!==location.origin)return;
+  const alt=()=>seite?caches.match('./'):caches.match(q,{ignoreSearch:true});
+  const app=seite&&/\/(index\.html)?$/.test(u.pathname);
+  const netz=fetch(q).then(r=>{if(r.ok&&(!seite||app)&&!r.redirected){const c=r.clone();e.waitUntil(caches.open(C).then(x=>x.put(app?'./':q,c)))}return r});
+  e.waitUntil(netz.catch(()=>{}));
+  const bald=app?new Promise(r=>setTimeout(r,4000)).then(alt).then(r=>r||netz):netz;
+  e.respondWith(Promise.race([netz,bald]).then(async r=>r.status>=500&&await alt()||r).catch(async()=>await alt()||Response.error()))});

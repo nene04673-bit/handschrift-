@@ -69,15 +69,22 @@ HS_PASSWORT='…' node tools/schrift-schutz.mjs sperren name.klar.json fonts/nam
 
 Der Schreibstil für den Prompt gehört zur Schrift (Feld `writing`) und steht deshalb nur in der verschlüsselten Datei.
 
-## Auf eine neue Adresse umziehen
+## Auf eine neue Adresse oder den eigenen Server umziehen
 
-Schriften und Dokumente hängen an der Adresse, unter der die App geöffnet wird. So kommen sie mit:
+Schritt für Schritt, kostenlos und ohne eigene Domain: [`server/ANLEITUNG.md`](server/ANLEITUNG.md). Kurz:
 
-1. App an der neuen Adresse bereitstellen (alle Dateien aus diesem Ordner).
-2. Hier in `index.html` bei `NEUE_ADRESSE` die neue Adresse eintragen und die Version in `sw.js` erhöhen. Ab dann zeigt
-   die alte App allen den Hinweis „Die App ist umgezogen“ mit einer Anleitung.
+1. App an der neuen Adresse bereitstellen (`python3 server/paket.py` baut das Paket dafür).
+2. Hier in `umzug.json` die neue Adresse eintragen: `{"neu": "https://…/"}`. Ab dann zeigt die alte App allen den Hinweis
+   „Die App ist umgezogen“ mit einer Anleitung.
 3. Alle speichern dort ihre Umzugsdatei und laden sie in der neuen App über „Ich habe schon eine Sicherung“.
 4. Die alte Adresse erst abschalten, wenn alle umgezogen sind.
+
+Auf dem eigenen Server (`server/server.py`, nur Python) laden Freunde Schriften direkt aus der App hoch, geschützt durch einen
+Upload-Code. GitHub braucht es dann nicht mehr.
+
+## Aufbau, Tests, Weiterentwicklung
+
+[`docs/UEBERGABE.md`](docs/UEBERGABE.md)
 
 ## Schriften mit echten Wörtern
 

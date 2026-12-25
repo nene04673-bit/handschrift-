@@ -1,3 +1,6 @@
 __pycache__/
 *.pyc
 *.klar.json
+node_modules/
+server/daten/
+handschrift-paket.zip

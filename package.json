@@ -1,0 +1,12 @@
+{
+  "name": "meine-handschrift",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node tests/lauf.mjs",
+    "paket": "python3 server/paket.py handschrift-paket.zip"
+  },
+  "devDependencies": {
+    "playwright": "^1.50.0"
+  }
+}

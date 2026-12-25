@@ -1,0 +1,14 @@
+# Starten:  docker compose up -d --build
+services:
+  handschrift:
+    build: .
+    restart: unless-stopped
+    environment:
+      UPLOAD_CODE: ""      # Code für Freunde zum Hochladen, mindestens 8 Zeichen. Leer = aus
+      SPERRE: "0"          # "1" = Sperrseite für neue Geräte
+    ports:
+      - "127.0.0.1:8080:8080"   # nur dieser Rechner. Fürs ganze Heimnetz: "8080:8080"
+    volumes:
+      - daten:/daten
+volumes:
+  daten:
