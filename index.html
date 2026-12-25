@@ -199,9 +199,9 @@ html.boot main{opacity:0}main{transition:opacity .15s}.lost{max-width:520px;marg
 .miss{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}
 .miss button{min-width:40px;min-height:40px;border-radius:8px;border:1px dashed var(--acc);background:none;color:var(--acc);font:600 17px -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;cursor:pointer}
 .empty{padding:40px 20px;border-radius:12px;background:var(--panel);color:var(--mute);text-align:center}
-#toast{animation:up .3s cubic-bezier(.2,.8,.2,1);position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:12px;display:none;gap:12px;align-items:center;z-index:50;width:max-content;max-width:min(560px,calc(100vw - 32px));box-sizing:border-box;font-size:15px}
+#toast,#shbar{animation:up .3s cubic-bezier(.2,.8,.2,1);position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:12px;display:none;gap:12px;align-items:center;z-index:50;width:max-content;max-width:min(560px,calc(100vw - 32px));box-sizing:border-box;font-size:15px}
 #tmsg{min-width:0}
-#toast button{background:none;border:0;color:inherit;font:600 15px -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui;text-decoration:underline;min-height:36px;cursor:pointer;flex:none;white-space:nowrap;padding:0 4px;min-width:auto}
+#toast button,#shbar button{background:none;border:0;color:inherit;font:600 15px -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui;text-decoration:underline;min-height:36px;cursor:pointer;flex:none;white-space:nowrap;padding:0 4px;min-width:auto}
 #sheet{animation:up .3s cubic-bezier(.2,.8,.2,1);position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(560px,calc(100vw - 24px));background:var(--bg);border:1px solid var(--line);border-radius:16px;box-shadow:0 20px 50px -10px rgba(0,0,0,.35);padding:14px 16px;z-index:8}
 #sheet h2{font-size:22px;margin-bottom:8px;overflow-wrap:anywhere}
 details{margin-top:22px;font-size:15px}summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--mute)}
@@ -344,7 +344,7 @@ textarea:focus{border-color:var(--mute)}
 .modal{border-radius:14px;border:1px solid var(--line);box-shadow:0 24px 60px -24px rgba(30,20,10,.45)}
 #sheet{border-radius:12px;box-shadow:0 16px 40px -16px rgba(30,20,10,.4)}
 #scrim{background:rgba(30,24,16,.28)}
-#toast{border-radius:9px}
+#toast,#shbar{border-radius:9px}#shbar{z-index:51}#shbar[hidden]{display:none}#shbar button.x{text-decoration:none;opacity:.7}
 mark{background:var(--mark);color:inherit;border-radius:2px}
 .miss button{border-radius:7px;border-color:var(--mute);color:var(--ink)}
 .appbar{width:100%}
@@ -629,6 +629,7 @@ details.fmt .md{margin:4px 0 8px}
 #bakban,#mvban{margin:0 0 14px;background:var(--card);border:1px solid var(--line)}#bakban .grow,#mvban .grow{flex:1 1 260px}
 .psearch{display:block;width:100%;height:40px;margin:2px 0 6px;padding:0 12px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink);font-size:16px}.pnone{padding:10px;color:var(--mute);font-size:15px;margin:0}
 .pop .phit{display:block;font-size:13px;font-weight:400;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pop .phit b{color:var(--ink);background:var(--mark);border-radius:2px;font-weight:500}
+.fq{margin:10px 0 14px;border-top:1px solid var(--line)}.fq details{margin:0;border-bottom:1px solid var(--line)}.fq summary{min-height:48px;padding:6px 2px;color:var(--ink);font-weight:600;font-size:15.5px;line-height:1.35;gap:10px;justify-content:space-between;list-style:none}.fq summary::-webkit-details-marker{display:none}.fq summary::after{content:'';flex:none;width:8px;height:8px;margin-right:6px;border:solid var(--mute);border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .2s}.fq details[open] summary::after{transform:rotate(-135deg)}.fq p{margin:0 0 14px;padding:0 2px;font-size:15px;line-height:1.5;color:var(--mute);max-width:62ch}
 .hl{display:flex;flex-direction:column;gap:6px;margin:12px 0}.hl details{border:1px solid var(--line);border-radius:10px;background:var(--card)}
 .hl summary{padding:11px 14px;cursor:pointer;list-style:none;display:flex;gap:4px 12px;flex-wrap:wrap;align-items:baseline}.hl summary::-webkit-details-marker{display:none}.hl summary b{font-size:15.5px;font-weight:600}.hl summary span{font-size:13.5px;color:var(--mute)}
 .hl summary i{flex:1 1 100%;font-style:normal;font-size:14px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hl details[open] summary i{display:none}
@@ -997,6 +998,7 @@ details.fmt .md{margin:4px 0 8px}
   </section>
   <section class="sgrp"><h3>Hilfe</h3>
     <div class="srow"><span>So funktioniert die App<small>die kurze Einführung noch einmal ansehen</small></span><button class="b" id="sintro">Einführung</button></div>
+    <div class="srow"><span>Fragen und Antworten<small>GoodNotes, Arbeitsblätter, Schrift verbessern, wenn etwas weg ist</small></span><button class="b" id="shelp">Ansehen</button></div>
     <div class="srow"><span>Version<small id="sver">–</small></span><button class="b" id="supd">Neu laden</button></div>
   </section>
 </div>
@@ -1006,6 +1008,23 @@ details.fmt .md{margin:4px 0 8px}
   <form id="pwf"><div class="pwl"><input id="pwi" type="password" aria-label="Passwort" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" maxlength="80" placeholder="Passwort"><button class="b" type="button" id="pweye" aria-pressed="false">Anzeigen</button></div>
   <p class="small pwerr" id="pwerr" role="alert"></p>
   <div class="row"><button class="b" type="button" id="pwx">Abbrechen</button><span class="grow"></span><button class="b p" type="submit" id="pwgo">Entsperren</button></div></form>
+</div>
+<div id="hlpsheet" class="modal" hidden role="dialog" aria-label="Fragen und Antworten">
+  <h2>Fragen und Antworten</h2>
+  <div class="fq">
+    <details><summary>Wie kommt mein Text in GoodNotes?</summary><p>Schreib ihn unter „Text → PDF“, wähl dort „GoodNotes“ und tipp auf „GoodNotes-Datei“. Im Teilen-Menü wählst du GoodNotes. Die Schrift ist dort echte Tinte: Du kannst sie radieren, verschieben und umfärben.</p></details>
+    <details><summary>Kann ich in einem Heft weiterschreiben, das ich schon habe?</summary><p>Ja. In GoodNotes: Teilen → Exportieren → Format „GoodNotes“. Hier dann „Weiterschreiben …“ antippen und die Datei wählen. Mit „Wörter ändern …“ tauschst du einzelne Wörter aus oder suchst und ersetzt sie im ganzen Heft. Du bekommst immer ein neues Heft, das alte bleibt, wie es ist.</p></details>
+    <details><summary>Wie fülle ich ein Arbeitsblatt aus?</summary><p>Unter „Arbeitsblatt“ ein PDF oder Foto öffnen und auf die Stelle tippen, an der etwas stehen soll. Auf Linien rastet die Schrift ein. Speichern kannst du als PDF oder als GoodNotes-Datei.</p></details>
+    <details><summary>Geht das auch mit OneNote, Samsung Notes oder Notability?</summary><p>Ja, als Bild oder PDF. „Bild kopieren“ und in der Notiz einfügen ist am schnellsten, der Hintergrund ist durchsichtig. Echte Tinte zum Weiterbearbeiten nehmen diese Apps von außen nicht an.</p></details>
+    <details><summary>Wie wird meine Schrift ähnlicher?</summary><p>Am meisten bringen echte Wörter: „Schrift lernen → Aus echten Notizen lernen“ holt sie aus einem GoodNotes-Heft. Sonst hilft das Übungsblatt im Schrift-Check. Schon drei Varianten pro Buchstabe machen einen großen Unterschied.</p></details>
+    <details><summary>Ein Buchstabe sieht komisch aus. Was tun?</summary><p>In der Vorschau auf das Wort tippen: Dort mischst du es neu oder schreibst es selbst. Stört immer derselbe Buchstabe, tipp ihn unter „Schrift lernen“ an und lösch die schlechte Variante.</p></details>
+    <details><summary>Meine Schriften sind weg!</summary><p>Meistens sind sie noch da: Safari und das Symbol auf dem Home-Bildschirm haben getrennte Speicher. Schau im jeweils anderen nach. Sonst hol sie mit „Sicherung laden“ zurück. Speicher deshalb ab und zu eine Sicherung.</p></details>
+    <details><summary>Ich habe das Passwort für eine Schrift vergessen.</summary><p>Dann hilft nur die Person, die sie hochgeladen hat. Ohne Passwort kann niemand die Datei öffnen. Hast du die Schrift schon auf einem Gerät, bleibt sie dort und du kannst sie mit neuem Passwort noch einmal hochladen.</p></details>
+    <details><summary>Wer kann meine Schrift sehen?</summary><p>Nur du. Schriften und Texte bleiben auf deinem Gerät, solange du nichts teilst. Beim Hochladen kannst du ein Passwort setzen, dann liegt die Schrift verschlüsselt da.</p></details>
+    <details><summary>Geht das ohne Internet?</summary><p>Ja, sobald du die App einmal geöffnet hast. Nur „Schriften teilen“ und neue Versionen brauchen Internet.</p></details>
+    <details><summary>Die App reagiert nicht richtig.</summary><p>Schließ sie ganz und öffne sie neu. Hilft das nicht: Sicherung speichern, dann unten bei „Version“ auf „Neu laden“ tippen. Deine Schriften und Dokumente bleiben dabei erhalten.</p></details>
+  </div>
+  <div class="row" style="margin:0"><span class="grow"></span><button class="b p" id="hlpclose">Schließen</button></div>
 </div>
 <div id="histsheet" class="modal" hidden role="dialog" aria-label="Frühere Fassungen">
   <h2>Frühere Fassungen</h2>
@@ -1132,6 +1151,7 @@ details.fmt .md{margin:4px 0 8px}
   <label class="small" for="edtsz">Größe</label><input type="range" id="edtsz" min="0.5" max="1.8" step="0.05" value="1">
   <div class="row" style="margin-top:6px"><button class="b warn" id="edtdel" hidden>Löschen</button><span class="grow"></span><button class="b" id="edtno">Abbrechen</button><button class="b p" id="edtok">Einfügen</button></div>
 </div>
+<div id="shbar" role="alertdialog" aria-labelledby="shmsg" hidden><span id="shmsg"></span><button id="shgo">Teilen</button><button id="shx" class="x" aria-label="Schließen">✕</button></div>
 <div id="toast" role="status"><span id="tmsg"></span><button id="tact" hidden>Rückgängig</button></div>
 
 <script>
@@ -2787,12 +2807,17 @@ async function buildPdf(pages,g,opt={}){
 }
 const dlP=window.claude?claude.use('downloads').catch(()=>null):Promise.resolve(null);
 const errMsg=e=>({declined:'Speichern abgebrochen.',rate_limited:'Gerade läuft schon ein Speichern. Versuch es gleich nochmal.',host_unavailable:'Diese App kann keine Dateien speichern. Öffne die Seite im Browser.',too_large:'Die Datei ist zu groß.'}[e&&e.code]||'Speichern ist in dieser Ansicht nicht möglich.');
+/* Safari öffnet das Teilen-Menü nur kurz nach einem Tippen. Hat das Erstellen länger gedauert, kommt ein Knopf zum Nachholen */
+async function shareFiles(files,ok){try{await navigator.share({files});ok&&ok();return true}catch(e){if(e&&e.name==='AbortError')return false;if(e&&e.name==='NotAllowedError'){shareLater(files,ok);return true}throw e}}
+function shareLater(files,ok){const b=$('#shbar'),zu=()=>{b.hidden=true;b.style.display=''};$('#toast').style.display='none';$('#shmsg').textContent=files.length===1?`„${files[0].name}“ ist fertig.`:files.length+' Dateien sind fertig.';b.hidden=false;b.style.display='flex';$('#shx').onclick=zu;
+  $('#shgo').onclick=async()=>{try{await navigator.share({files});zu();ok&&ok()}catch(e){if(e&&e.name==='AbortError')return;zu();files.forEach(dlFile);ok&&ok()}}}
+function dlFile(f){const url=URL.createObjectURL(f),a=document.createElement('a');a.href=url;a.download=f.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000)}
 async function saveFile(name,data,ok){
   const dl=await dlP;
   if(!dl&&!window.claude){
     const type=name.endsWith('.pdf')?'application/pdf':name.endsWith('.json')?'application/json':name.endsWith('.png')?'image/png':'application/octet-stream',blob=data instanceof Blob?data:new Blob([data],{type});
-    try{const file=new File([blob],name,{type});if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file]});ok&&ok();return true}}catch(e){if(e&&e.name==='AbortError')return false}
-    const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);ok&&ok();return true;
+    const file=new File([blob],name,{type});try{if(navigator.canShare&&navigator.canShare({files:[file]}))return await shareFiles([file],ok)}catch(e){console.warn(e)}
+    dlFile(file);ok&&ok();return true;
   }
   if(!dl){$('#pstat').textContent='Speichern ist in dieser Ansicht nicht verfügbar. Öffne die Seite in der Claude-App oder auf claude.ai.';toast('Speichern ist hier nicht verfügbar.');return false}
   try{await dl.save({filename:name,data});ok&&ok();return true}catch(e){toast(errMsg(e));return false}
@@ -3748,7 +3773,7 @@ async function inkPng(){
     x.fillStyle='rgba(255,214,64,.45)';for(const q of pg.hl){x.beginPath();x.moveTo(q[0],q[1]);for(let i=2;i<8;i+=2)x.lineTo(q[i],q[i+1]);x.fill()}
     inkRuns(x,pg.ink);x.restore();y0+=u-t+gap}
   const blob=await new Promise(r=>cv.toBlob(r,'image/png'));if(!blob)throw new Error('png');return pngSize(blob,k)}
-const fnBase=()=>docTitle().replace(/[\\/:*?"<>|]+/g,'').replace(/\s+/g,' ').trim()||'Handschrift';
+const fnBase=()=>docTitle().replace(/[\\/:*?"<>|]+/g,'').replace(/\s+/g,' ').replace(/^[\s.]+|[\s.,;:]+$/g,'')||'Handschrift';
 $('#onb').onclick=async()=>{
   const b=$('#onb');b.disabled=true;$('#pstat').textContent='Bild wird erstellt …';
   try{const blob=await inkPng();$('#pstat').textContent='';
@@ -3776,7 +3801,7 @@ $('#pngs').onclick=async()=>{
   try{const L=lastL||layout(),g=L.g,base=fnBase(),files=[];
     for(let i=0;i<L.pages.length;i++){const bl=await pagePng(L.pages[i],g,2.5);files.push(new File([bl],L.pages.length>1?`${base} - Seite ${i+1}.png`:base+'.png',{type:'image/png'}))}
     const dl=await dlP;$('#pstat').textContent='';
-    if(!dl&&!window.claude&&navigator.canShare&&navigator.canShare({files})){try{await navigator.share({files});$('#pstat').textContent='Fertig. Wähle im Teilen-Menü deine Notiz-App (z. B. Samsung Notes) oder „Bilder sichern“.'}catch(e){}return}
+    if(!dl&&!window.claude&&navigator.canShare&&navigator.canShare({files})){try{await shareFiles(files,()=>{$('#pstat').textContent='Fertig. Wähle im Teilen-Menü deine Notiz-App (z. B. Samsung Notes) oder „Bilder sichern“.'});return}catch(e){console.warn(e)}}
     for(const f of files)await saveFile(f.name,f);
     $('#pstat').textContent=files.length===1?'Bild gespeichert.':files.length+' Bilder gespeichert.';
   }catch(e){console.error(e);$('#pstat').textContent='Die Bilder konnten nicht erstellt werden.'}
@@ -3799,7 +3824,7 @@ $('#relock').onclick=()=>{if(!confirm('Dieses Gerät wieder sperren? Danach ersc
   try{localStorage.removeItem('hs-unlock');localStorage.removeItem('hs-lockdown')}catch(e){}location.reload()};
 $('#lockdown').onclick=()=>{if(!confirm('Lockdown einschalten? Die 404-Seite hat dann kein Suchfeld mehr, ein Passwort hilft nicht. Entsperren geht nur noch mit der geheimen Geste. Nur einschalten, wenn du die Geste kennst! Deine Schriften und Texte bleiben gespeichert.'))return;
   try{localStorage.removeItem('hs-unlock');localStorage.setItem('hs-lockdown','1')}catch(e){}location.reload()};
-const fileBase=()=>docTitle().replace(/[\\/:*?"<>|]+/g,'').replace(/\s+/g,' ').trim()||'Handschrift';
+const fileBase=fnBase;
 
 /* ---------- Xournal++ (.xopp): gepacktes XML, jeder Strich mit seiner Breite je Teilstück; Papier als eigene Ebene ---------- */
 async function xoppFile(L){const g=L.g,PP=paper(g),q=v=>Math.round(v*100)/100,hx=(c,a='ff')=>'#'+c.map(v=>Math.round(v*255).toString(16).padStart(2,'0')).join('')+a,ic=hex(inkC());
@@ -4365,16 +4390,17 @@ $('#pwf').onsubmit=async e=>{e.preventDefault();const R=PWR,v=$('#pwi').value,b=
 function drawLock(cv){const w=cv.clientWidth||320,[c]=fitCanvas(cv);c.fillStyle='#d0d2d3';for(let i=1;i<=3;i++)c.fillRect(0,34*i-1,w,.7);
   c.strokeStyle='#1f3a93';c.lineWidth=2.4;c.lineCap=c.lineJoin='round';c.translate(w/2,62);
   for(const d of['M-19 -6C-12 -8 12 -7 19 -6C20 2 20 14 18 22C8 24 -10 24 -18 22C-20 12 -20 4 -19 -6Z','M-12 -7C-13 -22 -8 -30 0 -30C9 -30 13 -21 12 -7','M0 5C1 8 0 11 0 14']){c.stroke(new Path2D(d))}}
-let galLoaded=false,galMix=[];
+let galLoaded=false,galMix=[],galRun=0;
 const refreshMix=()=>galMix.forEach(f=>f());
 async function loadGallery(force){
-  if(galLoaded&&!force)return;galLoaded=true;
+  if(galLoaded&&!force)return;galLoaded=true;const run=++galRun;/* wird zweimal kurz nacheinander geladen, zeichnet nur der letzte Lauf */
   const st=$('#galstat'),box=$('#galist');st.textContent='Lade geteilte Schriften …';box.textContent='';galMix=[];
   let files=[];const typ=(await site()).typ;
   try{if(typ==='server'){const r=await fetch('api/fonts',{cache:'no-store'});if(!r.ok)throw 0;files=(await r.json()).map(f=>({file:'fonts/'+f.file,sha:f.sha}))}
    else if(typ==='statisch')throw 0;
    else{const r=await fetch(`https://api.github.com/repos/${REPO}/contents/fonts?ref=main&t=${Date.now()}`);if(!r.ok)throw 0;files=(await r.json()).filter(f=>f&&f.type==='file'&&/\.json$/i.test(f.name)&&f.name!=='index.json').map(f=>({file:'fonts/'+f.name,sha:f.sha}))}}
-  catch(e){try{const r=await fetch('fonts/index.json',{cache:'no-store'});files=(await r.json()).map(f=>({file:'fonts/'+f.file,sha:f.file}))}catch(e2){st.textContent='Die Liste ist gerade nicht erreichbar. Für das Teilen brauchst du Internet.';return}}
+  catch(e){try{const r=await fetch('fonts/index.json',{cache:'no-store'});files=(await r.json()).map(f=>({file:'fonts/'+f.file,sha:f.file}))}catch(e2){if(run===galRun)st.textContent='Die Liste ist gerade nicht erreichbar. Für das Teilen brauchst du Internet.';return}}
+  if(run!==galRun)return;box.textContent='';galMix=[];
   if(!files.length){st.textContent='Noch keine geteilten Schriften.';return}
   st.textContent=files.length===1?'1 Schrift':files.length+' Schriften';
   const took=JSON.parse(ls.get('hw.took.v1')||'{}');
@@ -4634,6 +4660,7 @@ $('#sfexp').onclick=()=>{if(!anyIn(S.font)){toast('Die ausgewählte Schrift ist 
   saveFile(name.replace(/[\\/:*?"<>|]+/g,'').trim()+'.json',JSON.stringify({format:'handschrift-font',version:1,name,glyphs,style:Object.fromEntries(STK.map(k=>[k,S[k]])),...(curF()&&curF().pf?{prof:curF().pf}:{}),...(wsx?{writing:wsx}:{})}),()=>toast('Schrift-Datei gespeichert.'))};
 $('#sgal').onclick=()=>{overlay('setsheet',false);tab('gal')};
 $('#sshare').onclick=()=>{overlay('setsheet',false);tab('gal');if($('#sharep').hidden)$('#shareopen').click();$('#sharep').scrollIntoView({block:'center',behavior:'smooth'})};
+$('#shelp').onclick=()=>{overlay('setsheet',false);overlay('hlpsheet',true)};$('#hlpclose').onclick=()=>{overlay('hlpsheet',false);setUI();overlay('setsheet',true)};
 $('#sintro').onclick=()=>{overlay('setsheet',false);introOpen()};
 $('#supd').onclick=async()=>{await ST.idle();location.reload()};
 $('#spersist').onclick=async()=>{try{const ok=await navigator.storage.persist();toast(ok?'Geschützt: Safari löscht deine Daten nicht mehr automatisch.':'Safari hat das abgelehnt. Füg die App zum Home-Bildschirm hinzu und versuch es dort noch einmal.');setUI()}catch(e){toast('Geht auf diesem Gerät nicht.')}};
@@ -4943,7 +4970,7 @@ function mdApply(k){
 }
 $('#tools').addEventListener('pointerdown',e=>{if(e.target.closest('button'))e.preventDefault()});
 $('#tools').addEventListener('click',e=>{const b=e.target.closest('button');if(b)mdApply(b.dataset.md)});
-const OVL=['drawer','aisheet','exsheet','gncsheet','gnrsheet','lnsheet','tplsheet','intro','setsheet','pwsheet','lrsheet','histsheet','mvsheet','qssheet'];
+const OVL=['drawer','aisheet','exsheet','gncsheet','gnrsheet','lnsheet','tplsheet','intro','setsheet','pwsheet','lrsheet','histsheet','mvsheet','qssheet','hlpsheet'];
 function overlay(id,on){if(id==='pwsheet'&&!on)pwDone(null);if(typeof popClose==='function')popClose(false);$('#'+id).hidden=!on;if(on&&typeof hwTitles==='function')hwTitles();$('#scrim').hidden=!OVL.some(k=>$('#'+k).hidden===false);document.body.classList.toggle('drawer-only',!$('#drawer').hidden&&OVL.every(k=>k==='drawer'||$('#'+k).hidden))}
 $('#setopen2').onclick=()=>overlay('drawer',true);
 if(ls.get('hw.more.v1')==='1')$('#more').open=true;

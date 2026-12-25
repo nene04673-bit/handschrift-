@@ -1,4 +1,4 @@
-const C='handschrift-v58',F=['./','index.html','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png'],P='handschrift-pdfjs-2',X=['vendor/pdfjs/pdf.min.mjs','vendor/pdfjs/pdf.worker.min.mjs','vendor/pdf-lib/pdf-lib.min.mjs'];
+const C='handschrift-v59',F=['./','index.html','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png'],P='handschrift-pdfjs-2',X=['vendor/pdfjs/pdf.min.mjs','vendor/pdfjs/pdf.worker.min.mjs','vendor/pdf-lib/pdf-lib.min.mjs'];
 self.addEventListener('install',e=>e.waitUntil(Promise.all([caches.open(C).then(c=>c.addAll(F)),caches.open(P).then(c=>c.match(X[2]).then(m=>m||c.addAll(X))).catch(()=>{})]).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C&&x!==P).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 /* Immer zuerst das Netz. Ist es weg, der Server aus (Fehler 5xx) oder braucht die Seite länger als 4 Sekunden, kommt die gespeicherte Fassung */

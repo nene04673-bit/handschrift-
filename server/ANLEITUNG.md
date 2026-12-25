@@ -192,5 +192,5 @@ Erst wenn die neue Adresse auf deinem iPad und bei einer zweiten Person funktion
 ## Später eine neue Version einspielen
 
 Nur die Dateien im Ordner `app` ersetzen, der Ordner mit den Schriften bleibt. Wenn du `index.html` selbst änderst,
-erhöh in `sw.js` die Zahl in der ersten Zeile (`handschrift-v58` → `handschrift-v59`), sonst sehen Geräte weiter die alte Fassung.
+erhöh in `sw.js` die Zahl in der ersten Zeile (`handschrift-v59` → `handschrift-v60`), sonst sehen Geräte weiter die alte Fassung.
 Mehr zum Aufbau der App steht im Repo in `docs/UEBERGABE.md`.

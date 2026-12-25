@@ -26,6 +26,7 @@ const y=async t=>{await g.text(t);return p.evaluate(()=>{const g=geo(),w=layout(
 ok('Bruch lässt eine Zeile frei',await y('$a/b = 2$\nWeiter')===2);ok('Leerzeile nach dem Bruch zählt mit',await y('$a/b = 2$\n\nWeiter')===2);ok('Formel ohne Bruch braucht keinen Platz',await y('$x^2 = 4$\nWeiter')===1);
 const hoch=await p.evaluate(()=>{const F=buildWord(parseInline('$x^2$'),5,20,0),b=F.items.map(it=>{const o=[];inkGlyph(o,it.v,it.gx,it.dy,F.em,it.s,it.r,it.wp);let a=1e9,z=-1e9,w=0;for(const r of o){w=Math.max(w,r.w);for(let j=1;j<r.p.length;j+=2){a=Math.min(a,r.p[j]);z=Math.max(z,r.p[j])}}return{a,z,w}});return b.length===2&&b[1].a<b[0].a-2&&b[1].w>.6*b[0].w&&b[1].w<1.2*b[0].w});ok('Hochzahl steht oben und ist nicht zu dünn',hoch);
 /* Langer Text: mehrere Seiten, alle im PDF */
+await mehr('gn');await g.text('Lava: rot/gelb?.');f=await g.lade('#pdf');ok('sauberer Dateiname',f.name==='Lava rotgelb.pdf',f.name);
 await g.text(('Das ist ein ganz normaler Satz für viele Seiten. '.repeat(12)+'\n').repeat(9));const n=await p.locator('#pages canvas').count();ok('mehrere Seiten',n>1,n);
 await mehr('gn');f=await g.lade('#pdf');ok('PDF hat gleich viele Seiten',(f.b.toString('latin1').match(/\/Type\s*\/Page\b(?!s)/g)||[]).length===n,n);
 ok('keine Fehler im Browser',!g.fehler.length,g.fehler);rmSync(d,{recursive:true});await s.zu();await ende();

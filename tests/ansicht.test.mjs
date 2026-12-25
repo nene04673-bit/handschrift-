@@ -3,7 +3,7 @@
 import {ok,dateien,geraet,ende,GERAET} from './hilfe.mjs';
 import {mkdirSync} from 'node:fs';
 const O=process.env.BILDER;if(O)mkdirSync(O,{recursive:true});GERAET.schmal={viewport:{width:320,height:640},hasTouch:true,isMobile:true};GERAET.quer={viewport:{width:844,height:390},hasTouch:true,isMobile:true};GERAET.hoch={viewport:{width:820,height:1180},hasTouch:true};
-const FENSTER=['drawer','setsheet','mvsheet','tplsheet','lnsheet','qssheet','aisheet','histsheet','lrsheet','pwsheet','gnrsheet'];
+const FENSTER=['drawer','setsheet','mvsheet','tplsheet','lnsheet','qssheet','aisheet','histsheet','lrsheet','pwsheet','gnrsheet','hlpsheet'];
 /* Läuft in der Seite: sucht Fehler im sichtbaren Bereich */
 function pruef(){const W=document.documentElement.clientWidth,o=[],name=e=>(e.id?'#'+e.id:e.tagName.toLowerCase()+(e.className&&typeof e.className==='string'?'.'+e.className.trim().split(/\s+/).join('.'):''))+' „'+(e.textContent||'').trim().slice(0,24)+'“';
   if(document.documentElement.scrollWidth>W+1)o.push('Seite breiter als Bildschirm: '+document.documentElement.scrollWidth+' > '+W);

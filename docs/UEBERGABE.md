@@ -30,7 +30,7 @@ Für dich, falls du ohne KI weitermachst, und für alle, die später helfen (Men
 Geht komplett im Browser auf github.com, auch am iPad:
 
 1. `index.html` öffnen, Stift-Symbol antippen, mit der Suche die Stelle finden (zum Beispiel den Text eines Knopfs), ändern.
-2. In `sw.js` die Zahl in der ersten Zeile um eins erhöhen (`handschrift-v58` → `handschrift-v59`). Ohne das kann es länger
+2. In `sw.js` die Zahl in der ersten Zeile um eins erhöhen (`handschrift-v59` → `handschrift-v60`). Ohne das kann es länger
    dauern, bis Geräte die neue Fassung zeigen.
 3. „Commit changes“. Nach ein paar Minuten ist sie live. Auf dem iPad die App ganz schließen und zweimal öffnen.
 
@@ -84,6 +84,8 @@ Die Tests benutzen eine künstliche Schrift aus `tests/kunstschrift.mjs`, keine 
 | `heft` | GoodNotes-Heft öffnen, ändern, speichern, wieder öffnen |
 | `suchen` | Suchen und Ersetzen im Heft |
 | `blatt` | PDF ausfüllen, auch gedreht und beschnitten, Original bleibt scharf |
+| `hilfeseite` | Fragen und Antworten; alle dort genannten Knöpfe gibt es wirklich |
+| `teilen` | Teilen-Menü: sofort, abgebrochen, zu spät, verboten |
 | `ansicht` | alle Seiten und Fenster auf Tablet und Handy, hell und dunkel: nichts abgeschnitten |
 | `umzug` | Hinweis auf der alten Adresse, Umzugsdatei auf der neuen |
 | `offline` | ohne Netz, Server aus, Server hängt |

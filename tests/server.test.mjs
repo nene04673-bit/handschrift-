@@ -24,6 +24,9 @@ await teilen(B,'Lenas Schrift',PW,CODE);await B.p.waitForFunction(()=>/gibt es s
 /* Neue Fassung von A, B bekommt den Hinweis */
 await teilen(A,'Lenas Schrift',PW,CODE);await A.p.waitForFunction(()=>!document.querySelector('#smake').disabled&&/^Hochgeladen/.test(document.querySelector('#spwh').textContent));
 ok('ersetzt statt verdoppelt',readdirSync(s.daten+'/fonts').length===1&&readFileSync(s.daten+'/fonts/lenas-schrift.json','utf8')!==datei);
+/* Liste mehrmals schnell hintereinander laden, die erste Antwort kommt zuletzt */
+{let n=0;await A.p.route('**/api/fonts',async r=>{await new Promise(z=>setTimeout(z,[500,250,50][n++]||0));await r.continue()});await A.p.evaluate(()=>{const b=document.querySelector('#galre');b.click();b.click();b.click()});await A.p.waitForTimeout(1100);
+  ok('schnelles Neuladen zeigt nichts doppelt',await karte(A.p,'Lenas Schrift').count()===1&&await A.p.locator('.gcard .quiet').count()===1,await A.p.locator('.gcard').allInnerTexts());await A.p.unroute('**/api/fonts')}
 /* Löschen */
 await A.p.click('#galre');await karte(A.p,'Lenas Schrift').getByText('Vom Server löschen').click();await A.p.waitForFunction(()=>/Noch keine geteilten|\d Schrift/.test(document.querySelector('#galstat').textContent)&&!document.querySelector('.gcard .quiet'));
 ok('gelöscht',readdirSync(s.daten+'/fonts').length===0);ok('auf dem Gerät noch da',await A.p.evaluate(HAT)==='Kunstschrift');
