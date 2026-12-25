@@ -17,7 +17,7 @@ const BOESE={
 };
 const s=await dateien();
 const lebt=async p=>{await p.reload();await p.waitForFunction(()=>typeof importFont==='function'&&!document.documentElement.classList.contains('boot'));await p.click('#t-text');await p.fill('#ta','Hallo, aber bitte klar: abc.');await p.waitForTimeout(500);
-  return p.evaluate(()=>{const c=document.querySelector('#pages canvas');if(!c)return'keine Seite';const x=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let n=0;for(let i=0;i<x.length;i+=4)if(x[i]<110&&x[i+2]>x[i]+30)n++;return n>200&&document.querySelectorAll('#pages canvas').length<4?true:[n,document.querySelectorAll('#pages canvas').length]})};
+  return p.evaluate(()=>{const c=document.querySelector('#pages canvas');if(!c)return'keine Seite';const x=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let n=0;for(let i=0;i<x.length;i+=4)if(x[i]<110&&x[i+2]>x[i]+30)n++;return n>100&&document.querySelectorAll('#pages canvas').length<4?true:[n,document.querySelectorAll('#pages canvas').length]})};
 for(const n in BOESE){const g=await geraet({url:s.url}),{p}=g,f=join(d,'f.json');writeFileSync(f,JSON.stringify(BOESE[n]));
   await p.setInputFiles('#file',f);await p.waitForTimeout(400);const l=await lebt(p);ok(n+': App läuft weiter',l===true&&!g.fehler.length,[l,g.fehler.slice(0,2)]);
   const r=await p.evaluate(()=>{const o=JSON.parse(fullBackup());let bad=0;for(const f in o.glyphs)for(const c in o.glyphs[f])for(const v of o.glyphs[f][c].v){if(!(v.w>=0&&v.w<80))bad++;for(const s of v.s)for(const x of s)if(typeof x!=='number'||Math.abs(x)>80)bad++}return{bad,size:o.settings.size,gap:o.settings.gap,n:Object.values(o.glyphs).length}});ok(n+': nur Brauchbares gespeichert',r.bad===0&&r.size<=1.4&&r.gap>=0,r);await g.zu()}

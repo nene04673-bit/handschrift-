@@ -259,9 +259,9 @@ textarea{min-height:340px;border-radius:14px;background:var(--bg2);border-color:
 .tplg button:hover,.tplg button:focus-visible{border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 20%,transparent)}
 .tplg b{font-size:16px;color:var(--ink)}.tplg span{font-size:13px;color:var(--mute);line-height:1.35}
 .intro{width:min(520px,calc(100vw - 24px))}
-.istep{display:none;text-align:center;padding:6px 4px 2px}.istep.on{display:block;animation:rise .35s cubic-bezier(.2,.8,.2,1)}
-.istep .ico{font-size:44px;line-height:1;margin:4px 0 10px}.istep h2{margin:0 0 8px}.istep p{font-size:16px;line-height:1.5;color:var(--ink);margin:0 auto 6px;max-width:42ch}
-.idots{display:flex;justify-content:center;gap:7px;margin:14px 0 12px}.idots i{width:7px;height:7px;border-radius:50%;background:var(--line)}.idots i.on{background:var(--acc);width:20px;border-radius:4px}
+.isteps{display:grid}.istep{grid-area:1/1;visibility:hidden;padding:2px 2px 0}.istep.on{visibility:visible;animation:rise .35s cubic-bezier(.2,.8,.2,1)}
+.istep h2{margin:22px 0 6px;font-size:24px}.istep p{font-size:16px;line-height:1.5;color:var(--ink);margin:0 0 6px;text-wrap:pretty}
+.iend{align-items:center;margin-top:16px}.idots{display:flex;justify-content:center;gap:7px;flex:1}.idots i{width:7px;height:7px;border-radius:50%;background:var(--line)}.idots i.on{background:var(--acc);width:20px;border-radius:4px}
 .lnopen{width:100%;margin-top:10px;min-height:44px}
 #lnres table{width:100%;border-collapse:collapse;margin:12px 0 6px;font-size:15px}#lnres td{padding:8px 6px;border-top:1px solid var(--line)}#lnres td:last-child{text-align:right;font-variant-numeric:tabular-nums;color:var(--mute)}#lnres b{color:var(--ink)}
 .pgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
@@ -680,6 +680,13 @@ details.fmt .md{margin:4px 0 8px}
 .wspap .tip{position:absolute;left:8px;bottom:5px;width:2px;height:22px;background:#2944b3;animation:tip 1.1s steps(1) infinite}@keyframes tip{50%{opacity:0}}
 @media(max-width:760px){.wsintro{grid-template-columns:minmax(0,1fr);gap:26px;margin-top:4px}.wsintro h2{font-size:23px}.wspap{max-width:340px;margin:0 auto;width:100%;box-sizing:border-box}}
 @media(prefers-reduced-motion:reduce){.wspap .tip{animation:none}}
+/* Schnellstart auf dem Handy: vier Knöpfe in einer Zeile */
+#undo .kz{display:none}@media(max-width:560px){#learn.qs #undo .kz{display:inline;font-size:19px;line-height:1}#learn.qs #undo .lgt{display:none}#learn.qs .padrow{gap:8px}#learn.qs .padrow .grow{display:none}#learn.qs .padrow .b{padding:0 13px;font-size:15px;flex:0 0 auto}#learn.qs .padrow #save{flex:1 0 auto}}
+/* die Begrüßung gehört zur ersten Seite, die anderen erklären sich selbst */
+main:has(#learn[hidden])>.welcome{display:none}
+/* Einführung: dasselbe Blatt als Bild */
+.wspap.ipap{padding:14px 20px 20px 38px;transform:rotate(-.6deg);max-width:none;margin:4px 2px 0;box-shadow:0 1px 0 rgba(0,0,0,.05),0 8px 20px rgba(0,0,0,.13)}.ipap::before{content:'';position:absolute;top:0;bottom:0;left:26px;width:1px;background:#e29a9a}
+.ipap .zl{margin:0;height:44px}.ipap .tipp{height:44px;box-sizing:border-box;margin:0;padding:17px 0 0 8px;font:400 17px/1 Georgia,"Times New Roman",serif;color:#33363d}
 /* schmale Bildschirme */
 @media(max-width:760px){.gear span{display:none}.gear{padding:0 11px}.fontbar>label{display:none}}
 @media(max-width:600px){.appbar{flex-wrap:wrap}.brand h1{font-size:19px}#font-pick{max-width:none;flex:1}.fontbar{flex:1 1 100%}}
@@ -707,7 +714,7 @@ details.fmt .md{margin:4px 0 8px}
 <main>
 <div class="banner" id="mvban" hidden><span class="grow"><b>Die App ist umgezogen.</b> Hier kommen keine neuen Versionen mehr. Nimm deine Schriften und Dokumente mit, das dauert eine Minute.</span><button class="b p" id="mvgo2">Jetzt umziehen</button></div>
 <div class="banner" id="bakban" hidden><span class="grow" id="bakbt"></span><button class="b p" id="bakgo">Sicherung speichern</button><button class="b" id="baklater">Später</button></div>
-<div class="welcome" id="welcome" hidden><span class="grow"><b>Willkommen!</b> Schreib ein paar Dutzend kurze Wörter mit dem Apple Pencil. Die App zerlegt sie in Buchstaben und schreibt danach jeden Text in deiner Handschrift. Hast du schon Notizen in GoodNotes, geht es damit noch schneller und wird am ähnlichsten.</span><button class="b p" id="qsopen">Schnellstart mit Wörtern</button><button class="b" id="lnopen3">Aus Notizen lernen</button><button class="b" id="gogal">Geteilte Schriften</button><button class="b" id="wload">Ich habe schon eine Sicherung</button></div>
+<div class="welcome" id="welcome" hidden><span class="grow"><b>Willkommen!</b> Schreib ein paar Dutzend kurze Wörter mit dem Stift. Die App zerlegt sie in Buchstaben und schreibt danach jeden Text in deiner Handschrift. Hast du schon Notizen in GoodNotes, geht es damit noch schneller und wird am ähnlichsten.</span><button class="b p" id="qsopen">Schnellstart mit Wörtern</button><button class="b" id="lnopen3">Aus Notizen lernen</button><button class="b" id="gogal">Geteilte Schriften</button><button class="b" id="wload">Ich habe schon eine Sicherung</button></div>
 <section id="learn" class="learn">
   <div class="write">
     <div class="qshead" id="qshead" hidden><div class="qst"><b id="qsn"></b><span class="small" id="qsm"></span></div><button class="b" id="qsend">Später weiter</button><div class="prog" role="progressbar" aria-label="Fortschritt" aria-valuemin="0" id="qsprog"><div id="qsbar"></div></div></div>
@@ -720,8 +727,8 @@ details.fmt .md{margin:4px 0 8px}
       <button class="b" id="next" aria-label="Nächstes Zeichen">→</button>
     </div>
     <div class="padbox" id="padbox"><canvas id="pad" aria-label="Schreibfläche"></canvas></div>
-    <div class="row">
-      <button class="b" id="undo">Strich zurück</button>
+    <div class="row padrow">
+      <button class="b" id="undo" aria-label="Strich zurück"><span class="kz" aria-hidden="true">↶</span><span class="lgt">Strich zurück</span></button>
       <button class="b" id="clear">Leeren</button>
       <span class="grow"></span>
       <button class="b" id="qsskip" hidden>Überspringen</button>
@@ -1048,8 +1055,7 @@ details.fmt .md{margin:4px 0 8px}
 </div>
 <div id="intro" class="modal intro" hidden role="dialog" aria-label="So funktioniert die App">
   <div class="isteps" id="isteps"></div>
-  <div class="idots" id="idots" aria-hidden="true"></div>
-  <div class="row"><button class="b" id="iskip">Überspringen</button><span class="grow"></span><button class="b" id="iback">Zurück</button><button class="b p" id="inext">Weiter</button></div>
+  <div class="row iend"><button class="b" id="iskip">Überspringen</button><button class="b" id="iback">Zurück</button><div class="idots" id="idots" aria-hidden="true"></div><button class="b p" id="inext">Weiter</button></div>
 </div>
 <div id="lnsheet" class="modal" hidden role="dialog" aria-label="Aus echten Notizen lernen">
   <h2>Aus echten Notizen lernen</h2>
@@ -1746,7 +1752,7 @@ const qsHas=k=>vars(k).length>0,qsList=()=>qsExtra||[...QSW,...QSZ],qsTodo=()=>q
 /* Wörter aus Heften: Wer davon schon genug hat, braucht den Schnellstart nicht */
 function qsReal(){const g=G();let n=0;for(const k in g)if(g[k]&&g[k].w&&g[k].v)for(const v of g[k].v)if(v.m&&!v.own&&!v.h&&++n>=30)return n;return n}
 function qsCard(){const c=$('#qscard');if(!c)return;const n=qsWords(),t=QSW.length;c.hidden=wordMode==='qs'||n>=t||qsReal()>=30;if(c.hidden)return;
-  $('#qsch').textContent=n?'Schnellstart fortsetzen':'Schnellstart mit Wörtern';$('#qsct').textContent=n?`${n} von ${t} Wörtern sind geschafft.`+(n<QSMIN?` Ab ${QSMIN} kann die App daraus eine Schrift bauen.`:''):`${t} kurze Wörter statt hunderter einzelner Buchstaben, etwa fünf Minuten. So lernt die App auch, wie du Buchstaben verbindest und wie viel Platz du lässt.`;
+  $('#qsch').textContent=n?'Schnellstart fortsetzen':'Schnellstart mit Wörtern';$('#qsct').textContent=n?`${n} von ${t} Wörtern sind geschafft.`+(n<QSMIN?` Ab ${QSMIN} kann die App daraus eine Schrift bauen.`:''):`${t} kurze Wörter und ein paar Zahlen statt hunderter einzelner Buchstaben, etwa fünf Minuten. So lernt die App auch, wie du Buchstaben verbindest und wie viel Platz du lässt.`;
   $('#qsgo').textContent=n?'Weiter':'Los geht’s'}
 function qsHead(){const on=wordMode==='qs';$('#learn').classList.toggle('qs',on);$('#qshead').hidden=$('#qspage').hidden=!on;$('#qsskip').hidden=!on;$('#save').textContent=on?'Weiter':'Speichern';if(!on)return;
   const L=qsList(),d=L.filter(k=>qsHas(k)||qsSkip.has(k)).length,n=qsWords();$('#qsn').textContent=qsExtra?(L.length===1?'Noch einmal':`${Math.min(d+1,L.length)} von ${L.length}`):`${Math.min(d+1,L.length)} von ${L.length}`;
@@ -2079,6 +2085,9 @@ function bend(v,q,end,dx,dy){const st=v.s[q].slice(),n=st.length/3,D=.34;let l=0
 /* Bindestriche aus Heften sind oft Spiegelstriche und liegen zu hoch: auf die Mitte der kleinen Buchstaben setzen, etwas Schwankung bleibt */
 const daC=new WeakMap();
 function dash(v){let r=daC.get(v);if(r)return r;const y=[];for(const st of v.s)for(let i=1;i<st.length;i+=3)y.push(st[i]);const m=med(y),d=Math.max(.17,Math.min(.27,.22+(m-.5)*.3))-m;r=Math.abs(d)<.01?v:{...v,s:v.s.map(st=>st.map((n,i)=>i%3===1?n+d:n))};daC.set(v,r);return r}
+/* selbst gezeichneter Bindestrich: liegt er klar zu hoch oder zu tief, kommt er auf die Mitte der kleinen Buchstaben */
+const dhC=new WeakMap();
+function dashHand(v){let r=dhC.get(v);if(r)return r;const y=[];for(const st of v.s)for(let i=1;i<st.length;i+=3)y.push(st[i]);const m=y.length?med(y):.2,d=m>.1&&m<.29?0:Math.max(.14,Math.min(.28,.2+(m-.2)*.25))-m;r=d?{...v,s:v.s.map(st=>st.map((n,i)=>i%3===1?n+d:n))}:v;dhC.set(v,r);return r}
 /* Echte Abstände: Wie weit stand in der Aufnahme der Nachbarbuchstabe weg, verglichen mit dem üblichen Abstand? Diese Abweichung bringt ein Stück mit,
    so werden Lücken mal eng und mal weit wie im Heft statt gleichmäßig verwürfelt */
 const gpC=new WeakMap();
@@ -2129,6 +2138,7 @@ function buildGap(chars,seed,em,fat){const runs=[];for(const c of chars){const l
     if(r.g){const L=S.gaps==='voll'?w0:Math.max(1.5*em,Math.min(13*em,w0*1.3+.4*em));out.gaps.push([x+(i?.06*em:0),x+L]);w0=L+.08*em}
     x+=w0});
   out.width=x;return out}
+const EIN=new Set(['le','lc','lo','cl','rn','rm','ln','lv']);
 function buildWord(chars,seed,em,fat){
   if(chars.some(c=>c.gp))return buildGap(chars,seed,em,fat);
   if(chars.some(c=>c.m))return buildMath(chars,seed,em,fat);
@@ -2148,12 +2158,15 @@ function buildWord(chars,seed,em,fat){
     const ps=units.length>2&&clen(u)===1&&/\p{Ll}/u.test(u)?(ui===0?'s':ui===units.length-1||!/\p{L}/u.test(units[ui+1]||'')?'e':0):0;
     const g=pick(u,rng,prev,ps);
     if(!g){miss.push(u);gx+=.45*em;if(items.length)items[items.length-1].gapAfter=1;continue}
+    if(u==='-'||u==='–')g.v=dashHand(g.v);
     const s=(1-.06*hx+.05*Math.max(0,.35-T)/.35)*(1-.14*hx*items.length/Math.max(1,units.length-1))*wsc*(1+capS(AR(0,.06*m),.06)),r=wtl+capS(AR(1,.035*m),.04),dy=wdy+gx*wtl+capS(AR(2,.1*m),.1)*em;
     const pwb=bold?BOLDK:1,ex=fatEm(em,pwb),nl=clen(u),hr=ex&&loopN(u)?holes(g.v)[loopN(u)-1]||0:0,fx=Math.min(.36,Math.max(1.5*ex,nl>1?ex*(nl-1)/Math.max(.08,g.v.w):0,hr>.025?(penEm(em,pwb)*.5+.025)/hr-1:0)),wp={dd:(.01+.11*T)*rng(),dy2:(rng()-.5)*.05*fT,sx:capS((rng()-.5)*.16*q,.12)+(S.wide-1)+.12*hx+fx,fy:Math.min(.2,1.4*ex),ex,sy:capS((rng()-.5)*.14*q,.1),sl:wsl+capS(AR(3,.08*q),.08)+.07*fat+S.slant+.2*hx,A:.018*q*rng()*(1+2.5*hx),f:1+rng()*2,ph:rng()*6.283,pw:(1+(rng()-.5)*.3*q)*(bold?BOLDK:1),el:S.shapev>0?elast(rng,S.shapev*(.7+.6*T)):null,tl:g.src&&g.src.a,ms:g.src&&g.src.ms,ka:pf?asw*Math.exp(capS((rng()+rng()-1)*.38*(q+.4),.3)):1,um:pf&&'ÄÖÜ'.includes(u)?1:0,cp:nl===1&&/[\p{Lu}\p{N}]/u.test(u)?1:0};
     /* die zufällige Verformung darf das Loch nicht schließen */
     if(wp.el&&nl===1&&loopN(u)){const n=loopN(u)-1,h=holes(g.v)[n]||0;if(h>.025&&(holes({s:g.v.s.map((t,k)=>shapeVar(t,wp.el,k))})[n]||0)<h*.85){wp.el.E*=.3;wp.el.T=0}}
-    if(PUN.has(u)&&items.length){const l=items[items.length-1];gx-=l.adv-(l.v.w*l.s*(1+l.wp.sx))*em-Math.max(S.gap*.35*em,S.thick*.9+.02*em+ex*.6*em)}
-    else if(items.length&&!items[items.length-1].gapAfter){const l=items[items.length-1];gx-=kern(l.v,l.s*(1+l.wp.sx),g.v,s*(1+wp.sx),l.s*l.wp.sl,s*wp.sl)*em;gx+=apart(l.v,l.s*(1+l.wp.sx),g.v,s*(1+wp.sx),l.s*l.wp.sl,s*wp.sl,(gx-l.gx)/em,penEm(em,pwb))*em}
+    if(PUN.has(u)&&items.length){const l=items[items.length-1];gx-=l.adv-(l.v.w*l.s*(1+l.wp.sx))*em-Math.max((.135+(S.gap-.09)*.5+ex*.6+capS((mulberry(hash(seed,ui,5))()-.5)*.1*m,.04))*em,S.thick*.9+.02*em+ex*.6*em)}
+    else if(items.length&&!items[items.length-1].gapAfter){const l=items[items.length-1];gx-=kern(l.v,l.s*(1+l.wp.sx),g.v,s*(1+wp.sx),l.s*l.wp.sl,s*wp.sl)*em;gx+=apart(l.v,l.s*(1+l.wp.sx),g.v,s*(1+wp.sx),l.s*l.wp.sl,s*wp.sl,(gx-l.gx)/em,penEm(em,pwb))*em;
+      /* zu dicht stehend liest man daraus einen anderen Buchstaben: le → k, cl → d, rn → m */
+      if(EIN.has(l.ch.slice(-1)+u[0]))gx+=.035*em}
     items.push({ch:u,v:g.v,gx,s,r,dy,wp,adv:(g.v.w*s*(1+wp.sx)+S.gap+ex*.7+(S.conn!=='aus'?.025+.045*(S.connp??.6):0)+.02*fat+(rng()-.5)*.19*m)*em});gx+=items[items.length-1].adv;prev=g;
   }
   return{items,width:gx,miss,whole,hl,em,fl:wflags(chars)};
@@ -2384,7 +2397,8 @@ function layout(opt={}){
     if(x+w.width>MR&&x>lineStart+4){
       const over=x+w.width-MR;
       if(over<w.width*.13&&w.items.length){const c=(w.width-over)/w.width;for(const it of w.items){it.gx*=c;it.adv*=c;it.wp={...it.wp,sx:(1+it.wp.sx)*c-1}}w.width*=c;emit(w,core,wiN);return}
-      if(S.hyph==='an'&&!w.whole&&!w.math&&!w.gaps){const br=breaks(chars);
+      if(S.hyph==='an'&&!w.whole&&!w.math&&!w.gaps){/* von Hand trennt kaum jemand kurze Wörter oder nur zwei Buchstaben ab, außer in engen Tabellen */
+        const lt=chars.map((c,i)=>LT(c.c)?i:-1).filter(i=>i>=0),br=breaks(chars).filter(i=>INCELL||lt.length>=8&&i-lt[0]>=3);
         for(let j=br.length-1;j>=0;j--){const pre=[...chars.slice(0,br[j]),{...chars[br[j]-1],c:'-'}];const wp=buildWord(pre,hash(seed,1),em0*mul*lsz,fatOf());
           if(x+wp.width<=MR){emit(wp,core,wiN);newLine();place(chars.slice(br[j]),hash(seed,2),mul,core,wiN);return}}}
       newLine();if(RC)w=buildWord(chars,seed,em0*mul*lsz,fatOf());
@@ -2412,7 +2426,7 @@ function layout(opt={}){
     const v={w:W,s:[pts]};if(r()<.45){const q=[];for(let i=0;i<n;i++){const u=1-i/(n-1);q.push(Math.round(u*W*1000)/1000,Math.round((y0+.07+tl*u)*1000)/1000,.5)}v.s.push(q)}
     inkGlyph(pg.ink,v,x0-.08*e,yAt(x0),e,1,0,{sx:0,sy:0,sl:0,A:0,f:1,ph:0,pw:1});CUR=CDEF;
     x=x1+em0*mul*S.wsp*(.9+r()*.3)};
-  const bullet=(bx,t='')=>{const rng=mulberry(hash(S.seed,strH(t),55));const v=pick('-',rng,null);const vv=v?v.v:{w:.3,s:[[0,.22,.6,.15,.23,.6,.3,.22,.6]]};
+  const bullet=(bx,t='')=>{const rng=mulberry(hash(S.seed,strH(t),55));const v=pick('-',rng,null);const vv=v?v.src&&v.src.m?v.v:dashHand(v.v):{w:.3,s:[[0,.22,.6,.15,.23,.6,.3,.22,.6]]};
     CUR=CDEF;inkGlyph(pg.ink,vv,bx,yAt(bx),em0,.85,(rng()-.5)*.05,{sx:0,sy:0,sl:0,A:0,f:1,ph:0,pw:1})};
   /* ---------- Handgezeichnetes: Linien, Kästen, Kurven ---------- */
   const th0=()=>S.thick*1.05;
@@ -2610,7 +2624,7 @@ const NEEDT=['#pdf','#gnb','#onb','#onclip','#pngs','#svgb','#plotb','#anib','#g
 function renderPreview(){
   playStop();const L=layout();lastL=L;const box=$('#pages');
   const anyG=Object.values(G()).some(e=>e.v&&e.v.length);
-  if(!anyG){box.innerHTML='<div class="empty"><p style="margin:0 0 12px">In dieser Schrift sind noch keine Buchstaben. Schreib zuerst die Kleinbuchstaben, oder übernimm eine Schrift, die jemand geteilt hat.</p><div class="row" style="justify-content:center;margin:0"><button class="b p" data-go="learn">Buchstaben schreiben</button>'+(GAL?'<button class="b" data-go="gal">Geteilte Schriften</button>':'')+'</div></div>';$('#pinfo').textContent='';$('#missw').hidden=true;for(const id of NEEDT)$(id).disabled=true;syncDo();return}
+  if(!anyG){box.innerHTML='<div class="empty"><p style="margin:0 0 12px">Hier steht gleich dein Text in deiner Handschrift. Schreib dafür ein paar Wörter, oder übernimm eine Schrift, die jemand geteilt hat.</p><div class="row" style="justify-content:center;margin:0"><button class="b p" data-go="qs">Schnellstart mit Wörtern</button>'+(GAL?'<button class="b" data-go="gal">Geteilte Schriften</button>':'')+'</div></div>';$('#pinfo').textContent='';$('#missw').hidden=true;for(const id of NEEDT)$(id).disabled=true;syncDo();return}
   if(box.querySelector('.empty'))box.textContent='';
   while(box.children.length>L.pages.length){const w=box.lastChild;pgIO.unobserve(w.querySelector('canvas'));w.remove()}
   while(box.children.length<L.pages.length){const i=box.children.length,w=document.createElement('div');w.className='pgw';const lb=document.createElement('div');lb.className='pgl';lb.innerHTML='<span></span><button class="play" type="button">▶ Abspielen</button>';const cv=document.createElement('canvas');cv.dataset.i=i;cv.setAttribute('aria-label','Seite '+(i+1));cv.addEventListener('click',hit);w.append(lb,cv);box.append(w);pgIO.observe(cv)}
@@ -2711,7 +2725,7 @@ function applyEdits(L){
 }
 const EDH={sel:'Rahmen um mehrere Wörter ziehen. Dann die Auswahl verschieben oder löschen.',move:'Wort oder Text antippen und ziehen. Freies Papier scrollt weiter.',pen:'Mit Apple Pencil oder Maus auf die Seite schreiben. Der Finger scrollt.',erase:'Über Wörter, Text oder Stiftstriche wischen.',text:'Auf eine Zeile tippen und Text eingeben.',line:'Von Punkt zu Punkt ziehen: gibt eine gerade Linie, z. B. zum Unterstreichen oder Abtrennen.'};
 function edTool(t){if(t!=='sel'&&ESEL){ESEL=null;edSelUI();$('#pages').querySelectorAll('canvas').forEach(c=>{if(c._vis)paintPage(c)})}ETOOL=t;document.body.dataset.tool=t;edSelUI();$('#edtools').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t?'true':'false'));$('#edhint').textContent=EDH[t];$('#edcols').hidden=t!=='pen'&&t!=='text'&&t!=='line'}
-function edMode(on){EDM=on;if(!on){ESEL=null;edSelUI()}document.body.classList.toggle('editing',on);$('#edbar').hidden=!on;$('#edopen').setAttribute('aria-pressed',on?'true':'false');$('#sheet').hidden=true;$('#edtx').hidden=true;if(on){edTool(ETOOL);edCols()}edBadge()}
+function edMode(on){EDM=on;if(LC)LC.out=null;if(!on){ESEL=null;edSelUI()}document.body.classList.toggle('editing',on);$('#edbar').hidden=!on;$('#edopen').setAttribute('aria-pressed',on?'true':'false');$('#sheet').hidden=true;$('#edtx').hidden=true;if(on){edTool(ETOOL);edCols()}edBadge()}
 function edCols(){const box=$('#edcols');box.textContent='';[[null,'Tintenfarbe'],['#c62828','Rot'],['#1565c0','Blau'],['#2e7d32','Grün'],['#6a1b9a','Lila'],['#111111','Schwarz']].forEach(([c,n])=>{const b=document.createElement('button');b.style.background=c||inkC();b.title=n;b.setAttribute('aria-label',n);b.setAttribute('aria-pressed',String(ECOL===c));b.onclick=()=>{ECOL=c;edCols()};box.append(b)})}
 $('#edopen').onclick=()=>edMode(!EDM);
 let ZOOM=+(ls.get('hw.zoom.v1')||1);
@@ -4650,7 +4664,8 @@ function pickSelect(sel,o={}){
 /* Text in der eigenen Handschrift auf eine Leinwand schreiben. glyphs: andere Schrift als die aktuelle */
 function inkOn(cv,str,o={}){
   const em=o.em||22;let ok=false;
-  if(o.glyphs){const map={};for(const c in o.glyphs){const e=o.glyphs[c];if(e&&valid(e.v))map[c]={t:0,v:e.v,...(e.w?{w:1}:{})}}GO={map,id:'p'+(o.fid||'x')};gen++}
+  if(o.haus)GO={map:hausSchrift(),id:'haus',prof:null};
+  else if(o.glyphs){const map={};for(const c in o.glyphs){const e=o.glyphs[c];if(e&&valid(e.v))map[c]={t:0,v:e.v,...(e.w?{w:1}:{})}}GO={map,id:'p'+(o.fid||'x')};gen++}
   try{const ws=[];let x=0,i=0,miss=0;
     for(const wd of splitWords(parseInline(str))){if(!wd.length)continue;const w=(o.titel?titleWord:clearWord)(wd,em,o.seed||41,++i);miss+=w.miss.length;ws.push({w,x});x+=w.width+em*.36}
     if(!ws.length||miss)return false;
@@ -4660,14 +4675,25 @@ function inkOn(cv,str,o={}){
     cv.width=Math.round(W*d);cv.height=Math.round(H*d);cv.style.width=W+'px';cv.style.height=H+'px';cv.style.setProperty('--asc',Math.round(-y0+pd)+'px');cv.style.setProperty('--ul',Math.round(y1+pd)+'px');
     const c=cv.getContext('2d');c.setTransform(d,0,0,d,0,0);c.clearRect(0,0,W,H);c.translate(pd-x0,pd-y0);c.strokeStyle=o.color||'#2944b3';c.lineCap='round';c.lineJoin='round';
     for(const r of out){c.lineWidth=r.w*(o.lw||1);c.beginPath();c.moveTo(r.p[0],r.p[1]);for(let j=2;j<r.p.length;j+=2)c.lineTo(r.p[j],r.p[j+1]);c.stroke()}
-    ok=true}catch(e){ok=false}finally{if(o.glyphs){GO=null;gen++}}return ok}
-/* Überschriften mit data-hw stehen in deiner Handschrift, solange die Schrift alle Buchstaben kennt */
+    ok=true}catch(e){ok=false}finally{if(o.haus)GO=null;else if(o.glyphs){GO=null;gen++}}return ok}
+/* Hausschrift: aus Linien und Bögen gerechnet, keine echte Handschrift. Damit stehen die Überschriften auch dann von Hand da, wenn noch keine eigene Schrift angelernt ist.
+   Punkt "x,y" in Hundertstel em (Grundlinie 0, y nach oben), Bogen "(mx,my,rx,ry,von,bis)" in Grad gegen den Uhrzeigersinn, ";" trennt Striche */
+const HAUSG={a:'(17,18,15,18,40,400) 32,36 32,6 36,0',b:'4,84 4,2;(20,18,15,18,165,-165)',c:'(18,18,15,18,45,315)',d:'(17,18,15,18,40,400) 32,84 32,4 36,0',e:'3,19 32,21 (18,18,15,18,10,315)',f:'(24,68,9,14,30,180) 15,68 15,0;4,36 27,37',g:'(17,18,15,18,40,400) 32,36 32,-18 (18,-18,14,12,0,-150)',h:'4,84 4,0;4,20 (17,20,13,16,165,0) 30,20 30,0',i:'5,36 5,4 9,0;5,50 5,53',j:'14,36 14,-18 (4,-18,10,12,0,-120);14,50 14,53',k:'4,84 4,0;28,37 5,16 29,0',l:'5,84 5,6 11,0',m:'4,36 4,0;4,20 (14,22,10,14,165,0) 24,22 24,0;24,20 (34,22,10,14,165,0) 44,22 44,0',n:'4,36 4,0;4,20 (17,20,13,16,165,0) 30,20 30,0',o:'(18,18,15,18,90,460)',p:'4,36 4,-30;(20,18,15,18,165,-165)',q:'(17,18,15,18,40,400) 32,36 32,-30',r:'4,36 4,0;4,20 (16,20,12,16,165,50)',s:'(16,27,11,9,40,250) (15,9,12,9,75,-150)',t:'13,66 13,8 (20,8,7,8,180,290);2,37 26,38',u:'4,36 4,14 (16,14,12,14,180,360) 28,36;28,14 28,0',v:'3,36 16,0 29,36',w:'3,36 12,0 22,30 32,0 41,36',x:'4,36 28,0;28,36 4,0',y:'4,36 17,2;30,36 12,-24 4,-30',z:'4,36 28,36 4,0 29,0','ä':'(17,18,15,18,40,400) 32,36 32,6 36,0;10,50 10,53;24,50 24,53','ö':'(18,18,15,18,90,460);11,50 11,53;25,50 25,53','ü':'4,36 4,14 (16,14,12,14,180,360) 28,36;28,14 28,0;9,50 9,53;23,50 23,53','ß':'4,-6 4,60 (15,62,11,16,175,-70) 14,42 (17,20,14,21,85,-130)',A:'2,0 26,80 50,0;10,28 42,28',B:'5,80 5,0;5,80 (16,61,20,19,85,-80) 5,42 (18,21,25,21,80,-90) 5,0',C:'(30,40,26,40,45,315)',D:'5,80 5,0;5,80 (12,40,38,40,80,-80) 5,0',E:'42,80 5,80 5,0 44,0;5,41 36,41',F:'42,80 5,80 5,0;5,41 36,41',G:'(30,40,26,40,45,340) 54,34 34,34',H:'5,80 5,0;46,80 46,0;5,41 46,41',I:'6,80 6,0',J:'30,80 30,20 (17,20,13,20,0,-160)',K:'5,80 5,0;42,80 6,36 44,0',L:'5,80 5,0 40,0',M:'5,0 5,80 30,30 55,80 55,0',N:'5,0 5,80 46,0 46,80',O:'(30,40,26,40,90,455)',P:'5,80 5,0;5,80 (18,59,22,21,85,-85) 5,38',Q:'(30,40,26,40,90,455);36,16 58,-4',R:'5,80 5,0;5,80 (18,59,22,21,85,-85) 5,38;18,38 42,0',S:'(24,60,18,20,45,250) (23,20,20,20,75,-150)',T:'2,80 50,80;26,80 26,0',U:'5,80 5,24 (26,24,21,24,180,360) 47,80',V:'2,80 26,0 50,80',W:'2,80 18,0 34,64 50,0 66,80',X:'4,80 46,0;46,80 4,0',Y:'3,80 25,40;47,80 25,40 25,0',Z:'4,80 46,80 4,0 48,0','Ä':'2,0 26,80 50,0;10,28 42,28;17,92 17,95;35,92 35,95','Ö':'(30,40,26,40,90,455);21,92 21,95;39,92 39,95','Ü':'5,80 5,24 (26,24,21,24,180,360) 47,80;17,92 17,95;35,92 35,95',0:'(18,30,14,30,90,455)',1:'4,46 16,60 16,0',2:'(17,44,13,16,160,-20) 4,0 32,0',3:'(16,45,13,15,140,-80) (16,15,15,15,85,-140)',4:'22,60 3,18 32,18;24,34 24,0',5:'29,60 8,60 6,34 (16,18,15,18,125,-140)',6:'26,60 6,24 (17,16,13,16,150,-210)',7:'3,60 31,60 12,0;9,30 26,30',8:'(17,45,12,15,-90,-450) (17,15,15,15,90,-270)',9:'(17,44,13,16,0,360) 30,44 24,0','.':'4,3 5,4',',':'6,4 6,0 2,-9',':':'5,32 5,34;5,3 5,5',';':'6,32 6,34;6,4 6,0 2,-9','!':'5,80 5,20;5,3 5,5','?':'(16,64,12,16,160,-60) 16,44 16,20;16,3 16,5','-':'3,20 21,20','–':'3,20 40,20','(':'(24,34,20,50,130,230)',')':'(0,34,20,50,50,-50)','"':'4,80 4,64;14,80 14,64','„':'4,4 2,-8;13,4 11,-8','“':'5,80 3,66;15,80 13,66',"'":'5,80 3,66','/':'3,-6 30,84','+':'4,28 32,28;18,42 18,14','=':'4,34 32,34;4,20 32,20','%':'(10,48,8,11,90,455);40,60 6,0;(36,12,8,11,90,455)','→':'3,24 44,24;32,34 44,24 32,14','&':'44,0 14,46 (20,56,12,12,215,-60) (18,16,16,17,80,320) 44,30'};
+let HAUS=null;
+function hausSchrift(){if(HAUS)return HAUS;let z=5;const r=()=>(z=(z*48271)%2147483647)/2147483647-.5,o={};
+  const zug=t=>{const P=[];for(const m of t.matchAll(/\(([^)]*)\)|(-?\d+),(-?\d+)/g)){if(m[1]){const[mx,my,rx,ry,a,b]=m[1].split(',').map(Number),n=Math.max(4,Math.ceil(Math.abs(b-a)/15));for(let i=0;i<=n;i++){const w=(a+(b-a)*i/n)*Math.PI/180;P.push([mx+rx*Math.cos(w),my+ry*Math.sin(w)])}}else P.push([+m[2],+m[3]])}
+    const Q=[P[0]];for(let i=1;i<P.length;i++){const[a,b]=[P[i-1],P[i]],n=Math.max(1,Math.round(Math.hypot(b[0]-a[0],b[1]-a[1])/2.5));for(let q=1;q<=n;q++)Q.push([a[0]+(b[0]-a[0])*q/n,a[1]+(b[1]-a[1])*q/n])}return Q};
+  for(const c in HAUSG){const v=[];for(let i=0;i<3;i++){const kx=1+r()*.08,ky=1+r()*.06,sch=.05+r()*.05,s=HAUSG[c].split(';').map(t=>{const dx=r()*1.4,dy=r()*1.4;return zug(t).map(([x,y],j,A)=>[x*kx+y*sch+dx,y*ky+dy,.5+.2*Math.sin(Math.PI*j/Math.max(1,A.length-1))])}),x0=Math.min(...s.flat().map(q=>q[0])),x1=Math.max(...s.flat().map(q=>q[0]));
+      v.push({w:(x1-x0)/100,s:s.map(q=>q.flatMap(([x,y,p])=>[(x-x0)/100,y/100,p]))})}o[c]={t:0,v}}
+  return HAUS=o}
+/* Überschriften mit data-hw stehen in deiner Handschrift, solange die Schrift alle Buchstaben kennt, sonst in der Hausschrift */
 let hwT=0;
 function hwTitles(){clearTimeout(hwT);hwT=setTimeout(()=>{const tinte=cssColor('--tinte'),ink=cssColor('--ink');
   document.querySelectorAll('.hw[data-hw]').forEach(el=>{let cv=el.querySelector('canvas.hwc');
     if(!cv){el.textContent='';const t=document.createElement('span');t.className='hwt';t.textContent=el.dataset.hw;cv=document.createElement('canvas');cv.className='hwc';cv.setAttribute('aria-hidden','true');el.append(t,cv)}
     const key=[S.font,gen>>0,el.dataset.c,tinte,ink,S.slant,S.wide,S.thick,S.pen].join('|');if(el._k===key)return;el._k=key;
-    el.classList.toggle('hwon',inkOn(cv,el.dataset.hw,{em:+el.dataset.em||22,color:el.dataset.c==='tinte'?tinte:el.dataset.c==='blau'?'#2944b3':ink,seed:7,titel:1,lw:+el.dataset.lw||1.75}))})},40)}
+    const o={em:+el.dataset.em||22,color:el.dataset.c==='tinte'?tinte:el.dataset.c==='blau'?'#2944b3':ink,seed:+el.dataset.seed||7,titel:1,lw:+el.dataset.lw||1.75};
+    el.classList.toggle('hwon',inkOn(cv,el.dataset.hw,o)||inkOn(cv,el.dataset.hw,{...o,haus:1}))})},40)}
 /* Regler: Tinte bis zum Griff, Wertblase beim Ziehen, Strich beim Standardwert */
 function rngFill(r){const w=r.parentElement;if(!w||!w.classList.contains('rng'))return;const mn=+r.min||0,mx=+r.max||100,f=Math.max(0,Math.min(1,((+r.value)-mn)/((mx-mn)||1)));w.style.setProperty('--pp',f.toFixed(4));
   const b=w.querySelector('.rbub');if(b){const out=r.id&&document.querySelector(`output[for="${r.id}"]`);b.textContent=out?out.textContent:r.value}}
@@ -4687,7 +4713,7 @@ const relT=t=>{if(!t)return'';const m=Math.round((Date.now()-t)/6e4);return m<1?
 const DPICK=pickSelect($('#doc'),{title:'Dokumente',foot:$('#docfoot'),min:300,searchName:'In allen Dokumenten suchen',
   search:(id,t)=>{const d=DOCS.list.find(x=>x.id===id);if(!d)return false;const x=(id===DOCS.cur?text:ls.get(docKey(id))||'').replace(/\s+/g,' '),i=x.toLocaleLowerCase('de').indexOf(t);if(docName(d).toLocaleLowerCase('de').includes(t))return true;
     return i<0?false:[(i>18?'…':'')+x.slice(Math.max(0,i-18),i),x.slice(i,i+t.length),x.slice(i+t.length,i+t.length+40)]},extra:(b,op)=>{const d=DOCS.list.find(x=>x.id===op.value);const t=document.createElement('span');t.className='pmeta';t.textContent=relT(d&&d.t);b.append(t)}});
-$('#pages').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)tab(b.dataset.go)});
+$('#pages').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)b.dataset.go==='qs'?qsStart():tab(b.dataset.go)});
 $('#docplus').onclick=()=>popOpen($('#docplus'),$('#docmenu'),{min:280});
 pickSelect($('#gncpg'),{min:220});pickSelect($('#gnpap'),{min:230});
 $('#docmenu').addEventListener('click',e=>{if(e.target.closest('button'))popClose(false)});
@@ -4878,15 +4904,16 @@ $('#tplg').onclick=e=>{const b=e.target.closest('button');if(!b)return;const t=T
   tab('text');const ta2=$('#ta');ta2.focus({preventScroll:true});toast(`Vorlage „${t[0]}“ angelegt.`)};
 
 /* ---------- Einführung beim ersten Start ---------- */
+const ZT=(t,em,x='')=>`<div class="zl"><span class="hw" data-hw="${t}" data-em="${em}" data-c="blau" ${x}>${t}</span></div>`;
 const INTRO=[
- ['✍️','Deine Schrift','Schreib ein paar Dutzend Wörter mit dem Apple Pencil, das dauert etwa fünf Minuten. Oder die App lernt aus deinen GoodNotes-Notizen, dann wird sie am ähnlichsten. Geteilte Schriften gehen auch.'],
- ['📄','Dein Text','Tipp oder füg Text ein. Er kommt auch direkt aus ChatGPT: dort auf Teilen tippen und diese App wählen. Für den Anfang helfen die Vorlagen.'],
- ['🪄','Anpassen','Unter „Anpassen“ stellst du Größe, Neigung und Verbindungen ein. Mit „Bearbeiten“ verschiebst und löschst du Wörter direkt auf der Seite. Hell oder dunkel, Sicherung und Schrift-Dateien findest du oben unter „Einstellungen“.'],
- ['📤','Weitergeben','Unten wählst du GoodNotes, OneNote, Notability, Samsung Notes oder PDF. Bei GoodNotes kannst du auch auf einer Seite weiterschreiben, die du schon hast.']];
+ [ZT('Haus Regen Blume',29,'data-lw="1.4"')+ZT('Vogel Sonne Tür',29,'data-lw="1.4" data-seed="12"'),'Deine Schrift','Schreib ein paar Dutzend Wörter mit dem Stift, der Finger geht auch. Das dauert etwa fünf Minuten. Oder die App lernt aus deinen GoodNotes-Notizen, dann wird sie am ähnlichsten. Geteilte Schriften gehen auch.'],
+ ['<p class="tipp">Magma steigt auf.</p>'+ZT('Magma steigt auf.',29,'data-lw="1.4"'),'Dein Text','Tipp oder füg Text ein. Er kommt auch direkt aus ChatGPT: dort auf Teilen tippen und diese App wählen. Für den Anfang helfen die Vorlagen.'],
+ [ZT('klein',19,'data-lw="1.3"')+ZT('dick und groß',33,'data-lw="2.6"'),'Anpassen','Unter „Anpassen“ stellst du Größe, Neigung und Verbindungen ein. Mit „Bearbeiten“ verschiebst und löschst du Wörter direkt auf der Seite. Hell oder dunkel und die Sicherung findest du oben in den Einstellungen.'],
+ [ZT('GoodNotes, PDF',27,'data-lw="1.4"')+ZT('OneNote, Notability',27,'data-lw="1.4"'),'Weitergeben','Speicher ein PDF oder wähl die App, in die dein Text soll. Bei GoodNotes kannst du auch auf einer Seite weiterschreiben, die du schon hast, und einzelne Wörter ändern.']];
 let IST=0;
 function introShow(i){IST=Math.max(0,Math.min(INTRO.length-1,i));$('#isteps').querySelectorAll('.istep').forEach((d,j)=>d.classList.toggle('on',j===IST));$('#idots').querySelectorAll('i').forEach((d,j)=>d.classList.toggle('on',j===IST));
-  $('#iback').hidden=!IST;$('#inext').textContent=IST===INTRO.length-1?'Los geht’s':'Weiter'}
-$('#isteps').innerHTML=INTRO.map(([ic,h,t])=>`<div class="istep"><div class="ico" aria-hidden="true">${ic}</div><h2>${h}</h2><p>${t}</p></div>`).join('');
+  $('#iback').hidden=!IST;$('#iskip').hidden=!!IST;$('#inext').textContent=IST===INTRO.length-1?'Los geht’s':'Weiter'}
+$('#isteps').innerHTML=INTRO.map(([z,h,t])=>`<div class="istep"><div class="wspap ipap" aria-hidden="true">${z}</div><h2>${h}</h2><p>${t}</p></div>`).join('');
 $('#idots').innerHTML=INTRO.map(()=>'<i></i>').join('');
 function introOpen(){introShow(0);overlay('intro',true)}
 function introDone(){ls.set('hw.intro.v1','1');overlay('intro',false)}

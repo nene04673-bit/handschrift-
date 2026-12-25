@@ -33,4 +33,5 @@ with zipfile.ZipFile(ziel, 'w', zipfile.ZIP_DEFLATED, compresslevel=9) as z:
     for n in NEBEN:
         dazu(REPO / 'server' / n, n, n.endswith('.py'))
     dazu(REPO / 'server/ANLEITUNG.md', 'ANLEITUNG.md')
+    dazu((REPO / 'docs/UEBERGABE.md').read_text(encoding='utf-8').replace('../server/ANLEITUNG.md', 'ANLEITUNG.md').encode(), 'UEBERGABE.md')
 print(f'{ziel} ({ziel.stat().st_size / 1e6:.1f} MB, {len(schriften)} Schriften)')

@@ -42,6 +42,7 @@ handschrift/
   Dockerfile
   handschrift.service   Autostart unter Linux
   ANLEITUNG.md          dieser Text
+  UEBERGABE.md          wie die App aufgebaut ist und wie man sie selbst ändert
 ```
 
 Paket verloren? Auf GitHub **Code → Download ZIP**, entpacken, dann im Ordner `python3 server/paket.py`. Zum Ausprobieren geht
@@ -192,5 +193,5 @@ Erst wenn die neue Adresse auf deinem iPad und bei einer zweiten Person funktion
 ## Später eine neue Version einspielen
 
 Nur die Dateien im Ordner `app` ersetzen, der Ordner mit den Schriften bleibt. Wenn du `index.html` selbst änderst,
-erhöh in `sw.js` die Zahl in der ersten Zeile (`handschrift-v61` → `handschrift-v62`), sonst sehen Geräte weiter die alte Fassung.
+erhöh in `sw.js` die Zahl in der ersten Zeile (`handschrift-v62` → `handschrift-v63`), sonst sehen Geräte weiter die alte Fassung.
 Mehr zum Aufbau der App steht im Repo in `docs/UEBERGABE.md`.
