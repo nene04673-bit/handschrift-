@@ -30,7 +30,7 @@ Für dich, falls du ohne KI weitermachst, und für alle, die später helfen (Men
 Geht komplett im Browser auf github.com, auch am iPad:
 
 1. `index.html` öffnen, Stift-Symbol antippen, mit der Suche die Stelle finden (zum Beispiel den Text eines Knopfs), ändern.
-2. In `sw.js` die Zahl in der ersten Zeile um eins erhöhen (`handschrift-v57` → `handschrift-v58`). Ohne das kann es länger
+2. In `sw.js` die Zahl in der ersten Zeile um eins erhöhen (`handschrift-v58` → `handschrift-v59`). Ohne das kann es länger
    dauern, bis Geräte die neue Fassung zeigen.
 3. „Commit changes“. Nach ein paar Minuten ist sie live. Auf dem iPad die App ganz schließen und zweimal öffnen.
 
@@ -89,6 +89,9 @@ Die Tests benutzen eine künstliche Schrift aus `tests/kunstschrift.mjs`, keine 
 | `offline` | ohne Netz, Server aus, Server hängt |
 | `server` | Hochladen, Übernehmen, Ersetzen, Löschen über den eigenen Server |
 | `test_server.py` | der Server allein, auch mit falschen und bösartigen Anfragen |
+
+Zusätzlich, nur unter Linux: `node tests/webkit.mjs` spielt die App in WebKit durch, der Engine von Safari
+(`sudo apt install webkit2gtk-driver xvfb`). Das Teilen-Menü, den Apple Pencil und den Home-Bildschirm kann das nicht prüfen.
 
 ## Regeln, die sich bewährt haben
 

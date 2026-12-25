@@ -2132,27 +2132,34 @@ function mparse(ts){let i=0;const AL=c=>/[\p{L}\p{N}.,]/u.test(c);
     if(t.m&&t.c==='/'&&out.length&&out[out.length-1].t!=='sp'){i++;while(ts[i]&&ts[i].c===' ')i++;const a=atom();const un=x=>x.t==='g'?x.k:[x];if(a){out.push({t:'fr',n:un(out.pop()),d:un(a)});continue}}
     const a=atom();if(a)out.push(a)}return out};
   return seq(null)}
+/* In Formeln stehen Zeichen einzeln: zu klein oder zu groß geratene Varianten auf ihre übliche Höhe bringen */
+const MHT=new WeakMap();
+function mathB(v){let o=MHT.get(v);if(!o){let a=1e9,b=-1e9,l=1e9,r=-1e9;for(const q of v.s)for(let i=0;i<q.length;i+=3){a=Math.min(a,q[i+1]);b=Math.max(b,q[i+1]);l=Math.min(l,q[i]);r=Math.max(r,q[i])}o=[r-l,b-a];MHT.set(v,o)}return o}
+function mathFit(c,v){const L=vars(c),h=mathB(v)[1];if(L.length<3||!(h>.12))return 1;return Math.max(.75,Math.min(1.5,Math.pow(med(L.map(q=>mathB(q)[1]))/h,.85)))}
+/* verkümmerte Varianten (viel schmaler oder niedriger als üblich) sind ohne Wort drumherum nicht lesbar */
+function mathPick(c,rng,prev){let g=pick(c,rng,prev);const L=vars(c);if(!g||L.length<4||!/[\p{L}\p{N}]/u.test(c))return g;const W=med(L.map(q=>mathB(q)[0])),H=med(L.map(q=>mathB(q)[1])),z=v=>{const[w,h]=mathB(v);return Math.min(W>.08?w/W:1,h/H)};
+  for(let t=0,b=z(g.v);t<8&&b<.85;t++){const q=pick(c,rng,prev),k=q?z(q.v):0;if(k>b){g=q;b=k}}return g}
 function buildMath(chars,seed,em,fat){
-  const rng=mulberry(seed),items=[],miss=[],T=S.tempo??.35,fT=.4+1.7*T,q=S.vary*fT*.6,m=S.messy*fT*.6;let prev=null;
-  const wpq=sc=>({dd:0,dy2:0,sx:(rng()-.5)*.1*q+(S.wide-1),sy:(rng()-.5)*.1*q,sl:(rng()-.5)*.1*q+S.slant,A:.01*q*rng(),f:1+rng()*2,ph:rng()*6.283,pw:sc<.9?.85:1,el:S.shapev>0?elast(rng,S.shapev*.6):null});
+  const rng=mulberry(seed),items=[],miss=[],T=S.tempo??.35,fT=.4+1.7*T,q=S.vary*fT*.6,m=S.messy*fT*.6;let prev=null,frac=false;
+  const wpq=sc=>({dd:0,dy2:0,sx:(rng()-.5)*.1*q+(S.wide-1),sy:(rng()-.5)*.1*q,sl:(rng()-.5)*.1*q+S.slant,A:.01*q*rng(),f:1+rng()*2,ph:rng()*6.283,pw:sc<.9?.8/sc:1,el:S.shapev>0?elast(rng,S.shapev*.6):null});
   const LW={dd:0,dy2:0,sx:0,sy:0,sl:0,A:.004,f:1,ph:0,pw:1,el:null};
   const syn=(v,gx,up)=>items.push({ch:'',v,gx,s:1,r:0,dy:-up*em,wp:{...LW,ph:rng()*6},adv:0});
   const lay=(nodes,sc,up,x)=>{for(const n of nodes)x=one(n,sc,up,x);return x};
   const one=(n,sc,up,x)=>{
     if(n.t==='sp')return x+.18*em*sc;
     if(n.t==='g'){if(n.par)x=one({t:'c',ch:{c:'('}},sc,up,x);x=lay(n.k,sc,up,x);if(n.par)x=one({t:'c',ch:{c:')'}},sc,up,x);return x}
-    if(n.t==='c'){const c=n.ch.c,rel=MREL.has(c)&&n.ch.m;if(rel)x+=.1*em*sc;const g=pick(c,rng,prev);if(!g){miss.push(c);return x+.4*em*sc}
-      const s=sc*(1+(rng()-.5)*.08*m),wp=wpq(sc);items.push({ch:c,v:g.v,gx:x,s,r:(rng()-.5)*.04*m,dy:-up*em+(rng()-.5)*.05*m*em,wp,adv:(g.v.w*s*(1+wp.sx)+S.gap*sc)*em});prev=g;
+    if(n.t==='c'){const c=n.ch.c,rel=MREL.has(c)&&n.ch.m;if(rel)x+=.1*em*sc;const g=mathPick(c,rng,prev);if(!g){miss.push(c);return x+.4*em*sc}
+      const sk=/[\p{L}\p{N}]/u.test(c)?mathFit(c,g.v):1,s=sc*sk*(1+(rng()-.5)*.08*m),wp=wpq(sc);wp.pw/=sk;items.push({ch:c,v:g.v,gx:x,s,r:(rng()-.5)*.04*m,dy:-up*em+(rng()-.5)*.05*m*em,wp,adv:(g.v.w*s*(1+wp.sx)+S.gap*sc)*em});prev=g;
       return x+items[items.length-1].adv+(rel?.1*em*sc:0)}
     if(n.t==='sup'||n.t==='sub'){x=one(n.b,sc,up,x);return lay(n.k,sc*.62,up+(n.t==='sup'?.4:-.17)*sc,x+.02*em)}
-    if(n.t==='fr'){const s2=sc*.72,a0=items.length,wn=lay(n.n,s2,0,0),a1=items.length,wd=lay(n.d,s2,0,0),a2=items.length,W=Math.max(wn,wd)+.16*em*sc;
+    if(n.t==='fr'){frac=true;const s2=sc*.72,a0=items.length,wn=lay(n.n,s2,0,0),a1=items.length,wd=lay(n.d,s2,0,0),a2=items.length,W=Math.max(wn,wd)+.16*em*sc;
       for(let j=a0;j<a2;j++){const it=items[j],num=j<a1;it.gx+=x+(W-(num?wn:wd))/2;it.dy+=-(up+(num?.36:-.42)*sc)*em}
       const L=W/em;syn(SY(L,[0,.23*sc,L*.5,.24*sc,L,.225*sc]),x,up);return x+W+.06*em*sc}
     if(n.t==='sq'){const a0=items.length,wc=lay(n.k,sc,0,0),top=.8*sc;for(let j=a0;j<items.length;j++){items[j].gx+=x+.38*em*sc;items[j].dy+=-up*em}
       syn(SY(.38*sc+wc/em+.06,[0,.2*sc,.09*sc,.26*sc,.19*sc,-.03*sc,.33*sc,top,.38*sc+wc/em+.06,top]),x,up);return x+.38*em*sc+wc+.08*em*sc}
     return x};
   const w=lay(mparse(mtok(chars)),1,0,0);
-  return{items,width:w,miss,whole:false,hl:chars.some(c=>c.hl),em,math:true,fl:wflags(chars)};
+  return{items,width:w,miss,whole:false,hl:chars.some(c=>c.hl),em,math:true,fr:frac,fl:wflags(chars)};
 }
 let CUR=null,BOLDK=1.7;
 /* Weiche Begrenzung von Ober- und Unterlängen (in pt), damit Zeilen nicht ineinanderlaufen. Nur im normalen Textfluss gesetzt. */
@@ -2276,7 +2283,8 @@ function layout(opt={}){
   const marg=()=>{if(!pg)return 0;const A=S.messy*fT;return Math.max(-3,Math.min(7,A*(pg.md*k+1.2*Math.sin(k/3.1+pg.mi))))};
   const newPage=()=>{if(boxS&&boxS.pg){boxSegs.push({pg:boxS.pg,k0:boxS.k,k1:g.LAST});boxS.k=1}
     const pr=mulberry(hash(S.seed,pages.length,4242));pg={ink:Object.assign([],{full:[]}),words:[],hl:[],ph:[0,1,2,3,4].map(()=>pr()*6.283)};pg.md=(pr()-.3)*.5;pg.mi=pr()*6.283;pages.push(pg);k=1;if(boxS&&boxS.pg)boxS.pg=pg;setLine()};
-  const newLine=()=>{k+=S.step;if(k>g.LAST)newPage();else setLine()};
+  /* unter einem Bruch bleibt eine Zeile frei, sonst steht der Nenner in der nächsten Schrift */
+  let tief=false;const newLine=()=>{k+=S.step*(tief&&(+S.step||1)<1.6?2:1);tief=false;if(k>g.LAST)newPage();else setLine()};
   const yAt=X=>base+slope*(X-g.ML);
   /* langsame, zusammenhängende Schwankung von Größe, Neigung und Höhe über mehrere Wörter */
   const dft=X=>{const u=(k*g.W+X)/em0,p=pg.ph,A=S.messy*fT;if(RC)return{s:A*.03*Math.sin(u/9+p[0]),sl:A*.03*Math.sin(u/14+p[2]),y:0,
@@ -2309,7 +2317,7 @@ function layout(opt={}){
     else{c1=[A.x+ta[0]*d*.25+dx*.25,Math.max(A.y+ta[1]*d*.25,bs+.02*e)];c2=[Bq.x-Math.max(dx,.15*e)*.45,Bq.y+(bs-Bq.y)*.75]}
     for(let i=0;i<=n;i++){const t=i/n,u=1-t;P.push(u*u*u*A.x+3*u*u*t*c1[0]+3*u*t*t*c2[0]+t*t*t*Bq.x,u*u*u*A.y+3*u*u*t*c1[1]+3*u*t*t*c2[1]+t*t*t*Bq.y,wc)}
     addStroke(pg.ink,P)};
-  const emit=(w,core,wiN)=>{
+  const emit=(w,core,wiN)=>{if(w.fr&&!INCELL)tief=true;
     let shift=0,x0=x,end=x,prv=null;CUR=(w.fl&&w.fl.col)||CDEF;SF=pg.ink.full.length;SR=pg.ink.length;
     {const mE=Math.max(1,w.em/em0),st=(+S.step||1)-1;LIM=w.math?null:EP&&INCELL?{a:.72*g.LS-S.thick*.5,d:.22*g.LS}:EP?{a:1.1*g.LS*mE,a0:.6*g.LS*mE,a1:(1.12+st*.9)*g.LS*mE,d:(.52+st*.5)*g.LS*mE,low:pg.low,cur:pg.cur}:{a:(.71+st*.9)*g.LS*mE,d:(.27+st*.5)*g.LS*mE}}
     for(const it of w.items){
@@ -2451,7 +2459,7 @@ function layout(opt={}){
     if(li){bx=ML+lvl(li[1])*1.3*em0;lineStart=bx+1.1*em0}
     else if(ol){bx=ML+lvl(ol[1])*1.3*em0;lineStart=bx+1.7*em0}
     else lineStart=ML;
-    if(started){newLine();if(gapNext&&line.trim())newLine()}else setLine();started=true;gapNext=false;
+    if(tief){tief=false;if((+S.step||1)<1.6)gapNext=true}if(started){newLine();if(gapNext&&line.trim())newLine()}else setLine();started=true;gapNext=false;
     if(boxS&&!boxS.pg){boxS.pg=pg;boxS.k=k}
     if(h){head=[];CDEF=S.hcol||null;words(parseInline(h[2]),h[1].length===1?1.35:1.05);
       for(const s of head){const P=[],rng=mulberry(hash(S.seed,s.k,s.x0|0)),y0=s.base+s.em*.2,len=s.x1-s.x0+s.em*.3;
@@ -4203,7 +4211,7 @@ function wsEdPos(){const e=WS.sel,ed=$('#wsed');if(!e||ed.hidden)return;const p=
   if(ed.parentNode!==p.wrap)p.wrap.append(ed);const left=Math.max(0,Math.min(p.wrap.clientWidth-ed.offsetWidth,bb[0]*k));ed.style.left=left+'px';
   const below=bb[3]*k+8;ed.style.top=(below+ed.offsetHeight>p.wrap.clientHeight?Math.max(0,bb[1]*k-ed.offsetHeight-8):below)+'px'}
 function wsEdUi(e){const r=!!e.rep,p=WS.pages[e.pi],form=r&&p.gn.units[e.rep[0]].form;$('#wsedh').hidden=!r;$('#wsedh').textContent=form?'Form oder Linie im Heft':e.rep&&e.rep.length>1?'Wörter im Heft ändern':'Wort im Heft ändern';$('#wsedr').hidden=!r||form;$('#wsta').hidden=form;$('#wspush').checked=!!e.push;$('#wssnapl').hidden=r;$('.wsed .wssz').hidden=form;$('#wsplus').hidden=!r||!e.chain.length;$('#wsta').placeholder=r&&!e.lab?'Was soll hier stehen?':'Text eingeben …'}
-function wsEdit(e){WS.sel=e;const ed=$('#wsed');ed.hidden=false;$('#wsta').value=e.t;if(!e.rep)$('#wssize').value=e.sz;wsEdUi(e);wsPaint(e.pi);wsEdPos();if(!$('#wsta').hidden){$('#wsta').focus({preventScroll:true});if(e.rep)$('#wsta').select()}}
+function wsEdit(e){$('#toast').style.display='none';WS.sel=e;const ed=$('#wsed');ed.hidden=false;$('#wsta').value=e.t;if(!e.rep)$('#wssize').value=e.sz;wsEdUi(e);wsPaint(e.pi);wsEdPos();if(!$('#wsta').hidden){$('#wsta').focus({preventScroll:true});if(e.rep)$('#wsta').select()}}
 function wsDone(){const e=WS.sel;$('#wsed').hidden=true;WS.sel=null;if(e&&(e.rep?!wsOn(e):!e.t.trim()))WS.ents=WS.ents.filter(x=>x!==e);if(e){wsPaint(e.pi);wsKeep()}}
 /* Rückgängig: Stand vor jeder Änderung merken */
 const wsJson=()=>JSON.stringify(WS.ents.map(({bb,ox,fit,...e})=>e));
