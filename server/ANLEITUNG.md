@@ -44,6 +44,9 @@ handschrift/
   ANLEITUNG.md          dieser Text
 ```
 
+Paket verloren? Auf GitHub **Code → Download ZIP**, entpacken, dann im Ordner `python3 server/paket.py`. Zum Ausprobieren geht
+dort auch direkt `python3 server/server.py`.
+
 Es ist keine Handschrift enthalten. Deine Schrift nimmst du so mit: Auf GitHub im Ordner `fonts` die Datei
 `schrift-von-nene04673-bit.json` öffnen und herunterladen. Sie ist verschlüsselt, dein Passwort gilt weiter.
 
@@ -189,5 +192,5 @@ Erst wenn die neue Adresse auf deinem iPad und bei einer zweiten Person funktion
 ## Später eine neue Version einspielen
 
 Nur die Dateien im Ordner `app` ersetzen, der Ordner mit den Schriften bleibt. Wenn du `index.html` selbst änderst,
-erhöh in `sw.js` die Zahl in der ersten Zeile (`handschrift-v53` → `handschrift-v54`), sonst sehen Geräte weiter die alte Fassung.
+erhöh in `sw.js` die Zahl in der ersten Zeile (`handschrift-v55` → `handschrift-v56`), sonst sehen Geräte weiter die alte Fassung.
 Mehr zum Aufbau der App steht im Repo in `docs/UEBERGABE.md`.

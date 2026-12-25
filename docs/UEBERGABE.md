@@ -4,8 +4,8 @@ Für dich, falls du ohne KI weitermachst, und für alle, die später helfen (Men
 
 ## Das Wichtigste in Kürze
 
-* Die App ist **eine einzige Datei**: `index.html`. Kein Baukasten, kein Übersetzen, keine Abhängigkeiten zur Laufzeit außer
-  pdf.js in `vendor/` (nur zum Öffnen von PDFs).
+* Die App ist **eine einzige Datei**: `index.html`. Kein Baukasten, kein Übersetzen. In `vendor/` liegen zwei fertige
+  Bibliotheken, die nur für PDFs geladen werden.
 * Alles passiert auf dem Gerät. Es gibt keinen Server, der etwas berechnet, und keine KI in der App.
 * Sie läuft weiter, auch wenn niemand etwas tut.
 * Wer umziehen will: [`server/ANLEITUNG.md`](../server/ANLEITUNG.md).
@@ -18,7 +18,8 @@ Für dich, falls du ohne KI weitermachst, und für alle, die später helfen (Men
 | `sw.js` | Offline-Betrieb. Die Zahl in der ersten Zeile ist die Version der App |
 | `umzug.json` | steht hier eine Adresse, zeigt die App allen „Die App ist umgezogen“ |
 | `fonts/` | geteilte Schriften, verschlüsselt |
-| `vendor/pdfjs/` | pdf.js von Mozilla |
+| `vendor/pdfjs/` | pdf.js von Mozilla, zeigt PDFs an |
+| `vendor/pdf-lib/` | pdf-lib, schreibt in vorhandene PDFs |
 | `server/` | eigener Server, Umzugsanleitung, Paketbauer |
 | `goodnotes/` | Beschreibung des GoodNotes-Formats und ein unabhängiges Lesewerkzeug in Python |
 | `tools/schrift-schutz.mjs` | Schriftdatei auf dem Computer ver- und entschlüsseln |
@@ -29,7 +30,7 @@ Für dich, falls du ohne KI weitermachst, und für alle, die später helfen (Men
 Geht komplett im Browser auf github.com, auch am iPad:
 
 1. `index.html` öffnen, Stift-Symbol antippen, mit der Suche die Stelle finden (zum Beispiel den Text eines Knopfs), ändern.
-2. In `sw.js` die Zahl in der ersten Zeile um eins erhöhen (`handschrift-v54` → `handschrift-v55`). Ohne das kann es länger
+2. In `sw.js` die Zahl in der ersten Zeile um eins erhöhen (`handschrift-v55` → `handschrift-v56`). Ohne das kann es länger
    dauern, bis Geräte die neue Fassung zeigen.
 3. „Commit changes“. Nach ein paar Minuten ist sie live. Auf dem iPad die App ganz schließen und zweimal öffnen.
 
@@ -81,6 +82,8 @@ Die Tests benutzen eine künstliche Schrift aus `tests/kunstschrift.mjs`, keine 
 |---|---|
 | `export` | PDF, GoodNotes, Xournal++, PNG, SVG |
 | `heft` | GoodNotes-Heft öffnen, ändern, speichern, wieder öffnen |
+| `suchen` | Suchen und Ersetzen im Heft |
+| `blatt` | PDF ausfüllen, auch gedreht und beschnitten, Original bleibt scharf |
 | `ansicht` | alle Seiten und Fenster auf Tablet und Handy, hell und dunkel: nichts abgeschnitten |
 | `umzug` | Hinweis auf der alten Adresse, Umzugsdatei auf der neuen |
 | `offline` | ohne Netz, Server aus, Server hängt |
@@ -103,7 +106,9 @@ Die Tests benutzen eine künstliche Schrift aus `tests/kunstschrift.mjs`, keine 
 * **GoodNotes kann sein Format ändern.** Dann zuerst eine neue Exportdatei mit `python3 goodnotes/goodnotes.py info datei.goodnotes`
   ansehen und mit `goodnotes/FORMAT.md` vergleichen.
 * In der Geschichte des GitHub-Projekts liegt noch eine frühere, unverschlüsselte Fassung der Schrift. Siehe Anleitung, letzter Schritt.
-* Ideen: Blätter mit mehreren Schriften auf einer Seite, gefüllte Arbeitsblätter als PDF mit dem scharfen Original statt als Bild.
+* Ein bearbeitetes GoodNotes-Heft als PDF speichern: die alten Seiten sind darin Bilder. Scharf bleibt nur der Weg über die
+  GoodNotes-Datei. Ausgefüllte PDFs sind immer scharf.
+* Idee: Blätter mit mehreren Schriften auf einer Seite.
 
 ## Wenn du später wieder eine KI fragst
 

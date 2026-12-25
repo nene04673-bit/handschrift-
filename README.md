@@ -23,10 +23,11 @@ die Schrift bleibt auf dem eigenen Gerät.
   Beispielen. Das passiert auf dem Gerät, ohne KI.
 * **Arbeitsblatt ausfüllen:** PDF oder Foto öffnen, an eine Stelle tippen, Text eingeben – er erscheint dort
   in der eigenen Schrift und rastet auf den Linien des Blatts ein. Speichern als PDF oder als GoodNotes-Datei mit dem
-  Arbeitsblatt als Papier.
+  Arbeitsblatt als Papier. Im PDF bleibt das Original scharf, mit Text und Formularfeldern.
 * **GoodNotes-Heft bearbeiten:** eine exportierte `.goodnotes`-Datei unter „Arbeitsblatt“ öffnen. Die App zeigt das
   Heft mit Papier, Bildern und Tinte. Ein Wort antippen, um es zu ändern oder zu löschen (der Rest der Zeile rückt mit),
   oder an eine freie Stelle tippen und schreiben. Größe, Strichstärke, Farbe und Zeilenlage richten sich nach dem Heft.
+  „Suchen“ findet Wörter im ganzen Heft und ersetzt sie auf Wunsch überall.
   Gespeichert wird eine neue `.goodnotes`-Datei, das Original bleibt unverändert.
 * **In GoodNotes weiterschreiben:** eine exportierte `.goodnotes`-Datei wählen, der Text aus dem Editor wird unter die
   letzte beschriebene Zeile geschrieben, weitere Seiten werden angehängt.

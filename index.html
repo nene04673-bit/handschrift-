@@ -410,7 +410,10 @@ textarea:focus-visible{outline:0;border-color:var(--ink);box-shadow:0 0 0 1px va
 .wschk{display:inline-flex;align-items:center;gap:7px;font-size:14px}.wssz{display:inline-flex;align-items:center;gap:8px;font-size:14px;flex:1 1 150px}.wssz input{flex:1;min-width:70px}.wsbar .grow{flex:1}.wsstat{max-width:920px;margin:0 auto 12px;min-height:1.4em}
 #ws.on #wsopen{background:var(--card);color:var(--ink);border-color:var(--line)}
 @media (max-width:700px){.wsbar{gap:6px;flex-wrap:nowrap}.wsbar .lg{display:none}.wsbar .b{padding-left:11px;padding-right:11px;font-size:14px}#ws:not(.on) .wsbar{flex-wrap:wrap}}
-#ws:not(.on) .wstool{display:none}.wstool[hidden]{display:none!important}
+#ws:not(.on) .wstool{display:none}#wsfind[aria-expanded=true]{background:var(--mark);color:var(--markink,var(--ink))}
+.wsbar{display:block}.wstools{display:flex;align-items:center;gap:8px}.wstools .b{flex:none}@media(max-width:700px){.wstools{gap:5px}.wsbar .wstools .b{padding:0 9px;min-width:36px}}@media(max-width:374px){.wstools{flex-wrap:wrap}}
+.wsfb{display:grid;grid-template-columns:minmax(120px,1fr) minmax(74px,auto) auto auto minmax(120px,1fr) auto auto auto;gap:8px;align-items:center;padding-top:8px}.wsfb input:not([type=checkbox]){-webkit-appearance:none;appearance:none;width:100%;min-width:0;margin:0;min-height:40px;font-size:16px;box-sizing:border-box;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);outline-offset:-2px}.wsfb .b{min-height:40px}.wsfn{white-space:nowrap;text-align:center}
+@media(max-width:900px){.wsfb{grid-template-columns:minmax(0,1fr) auto auto auto}.wsfn{min-width:64px}#wsfr{grid-column:1/2}#wsf1{grid-column:2/3}#wsfa{grid-column:3/5}.wsfb .wschk{grid-column:1/-1}}.wstool[hidden]{display:none!important}
 .wsintro{text-align:left;max-width:640px;margin:0 auto}.wsintro h2{margin:0 0 8px;color:var(--ink)}.wsintro p{margin:0 0 10px}.wsintro ul{margin:0;padding-left:20px;display:grid;gap:8px}
 .excard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px 12px;margin:0 0 10px}
 .gncrow{align-items:center;gap:8px;margin:10px 0 8px}.gncrow select{min-height:40px;border-radius:9px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 8px;font-size:15px}
@@ -831,13 +834,22 @@ details.fmt .md{margin:4px 0 8px}
 </section>
 
 <section id="ws" hidden>
-  <div class="bar wsbar">
+  <div class="bar wsbar"><div class="wstools">
     <button class="b p" id="wsopen">PDF, Foto oder GoodNotes-Heft öffnen</button>
     <button class="b wstool" id="wsundo" aria-label="Rückgängig" hidden disabled>↶<span class="lg">&nbsp;Rückgängig</span></button>
-    <button class="b wstool" id="wsadd" hidden>+ Seite</button>
+    <button class="b wstool" id="wsadd" aria-label="Seite anhängen" hidden>+<span class="lg">&nbsp;Seite</span></button>
+    <button class="b wstool" id="wsfind" aria-label="Suchen und ersetzen" aria-expanded="false" hidden><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg><span class="lg">&nbsp;Suchen</span></button>
     <span class="grow"></span>
     <button class="b wstool" id="wspdf" aria-label="Als PDF speichern" disabled><span class="lg">Als&nbsp;</span>PDF<span class="lg">&nbsp;speichern</span></button>
-    <button class="b wstool" id="wsgn" aria-label="Als GoodNotes-Datei speichern" disabled><span class="lg">Als&nbsp;</span>GoodNotes<span class="lg">-Datei</span></button>
+    <button class="b wstool" id="wsgn" aria-label="Als GoodNotes-Datei speichern" disabled><span class="lg">Als&nbsp;</span>GoodNotes<span class="lg">-Datei</span></button></div>
+    <form id="wsfb" class="wsfb" hidden autocomplete="off">
+      <input id="wsfq" type="search" enterkeyhint="search" aria-label="Suchen" placeholder="Suchen">
+      <span class="small wsfn" id="wsfn" aria-live="polite"></span>
+      <button class="b" type="button" id="wsfp" aria-label="Voriger Treffer" disabled>↑</button><button class="b" id="wsfv" aria-label="Nächster Treffer" disabled>↓</button>
+      <input id="wsfr" aria-label="Ersetzen durch" placeholder="Ersetzen durch">
+      <button class="b" type="button" id="wsf1" disabled>Ersetzen</button><button class="b" type="button" id="wsfa" disabled>Alle</button>
+      <label class="wschk"><input type="checkbox" id="wsfw" checked> nur ganze Wörter</label>
+    </form>
   </div>
   <p class="small wsstat" id="wsstat" aria-live="polite"></p>
   <input type="file" id="wsfile" hidden>
@@ -4051,12 +4063,15 @@ function gnBase0(u,k){if(!u.lab)return u.b[3];const o=wsOwn(u.lab);return o[4]?(
 
 /* Zustand für Tests und zum Nachsehen in der Konsole */
 function wsInfo(){return{ents:WS.ents.map(({chain,...e})=>({...e,chain:chain&&chain.length})),pages:WS.pages.map(p=>({W:p.W,H:p.H,vis:!!p.vis,...(p.gn?{k:p.gn.k,wk:p.gn.wk,fu:p.gn.fu,ph:p.gn.ph,LS:p.gn.LS,col:p.gn.col,units:p.gn.units.map(u=>({lab:u.lab,b:u.b,y:u.y,n:u.ids.length,form:u.form}))}:{})}))}}
+/* Nur für Tests: den Einheiten der ersten Seite in Lesereihenfolge Wörter geben, als hätte GoodNotes sie erkannt */
+function wsBeschriften(W){const p=WS.pages[0],U=p.gn.units.filter(u=>!u.form),LS=p.gn.LS||17.5;U.sort((a,b)=>a.b[3]-b.b[3]);
+  const Z=[];for(const u of U){const m=(u.b[1]+u.b[3])/2,l=Z.find(l=>Math.abs(l.m-m)<.6*LS);if(l)l.u.push(u);else Z.push({m,u:[u]})}const L=Z.sort((a,b)=>a.m-b.m).flatMap(l=>l.u.sort((a,b)=>a.b[0]-b.b[0]));L.forEach((u,i)=>{if(W[i]){u.lab=W[i];u.y=u.b[3]}});$('#wsfind').hidden=false;return L.length}
 /* ---- Zeichnen: nur Seiten in der Nähe halten ihre Bilder im Speicher ---- */
 const wsIO=new IntersectionObserver(es=>{for(const e of es){const p=WS.pages[+e.target.dataset.i];if(!p||p.wrap!==e.target)continue;p.vis=e.isIntersecting;if(p.vis)wsShow(p);else wsDrop(p)}},{rootMargin:'900px 0px'});
 function wsDrop(p){p._bw=0;p._j=(p._j||0)+1;p.base=null;for(const c of[p.bg,p.ink])c.width=c.height=1}
 function wsBuild(){
-  const box=$('#wspages');wsIO.disconnect();$('#wsed').hidden=true;$('#ws').append($('#wsed'));box.textContent='';$('#wsempty').hidden=!!WS.pages.length;$('#ws').classList.toggle('on',!!WS.pages.length);if(WS.pages.length)$('#wsopen').textContent='Öffnen …';$('#wspdf').disabled=$('#wsgn').disabled=!WS.pages.length;
-  $('#wsadd').hidden=!(WS.src&&WS.src.kind==='gn'&&WS.pages[WS.pages.length-1].gn.LS);wsUndoUi();
+  const box=$('#wspages');wsIO.disconnect();$('#wsed').hidden=true;$('#ws').append($('#wsed'));box.textContent='';$('#wsempty').hidden=!!WS.pages.length;$('#ws').classList.toggle('on',!!WS.pages.length);if(WS.pages.length)$('#wsopen').textContent='Öffnen';$('#wspdf').disabled=$('#wsgn').disabled=!WS.pages.length;
+  $('#wsadd').hidden=!(WS.src&&WS.src.kind==='gn'&&WS.pages[WS.pages.length-1].gn.LS);FND.on=false;FND.hits=[];FND.i=-1;$('#wsfb').hidden=true;$('#wsfind').setAttribute('aria-expanded',false);$('#wsfind').hidden=!WS.pages.some(p=>p.gn&&p.gn.units.some(u=>u.lab));wsUndoUi();
   WS.pages.forEach((p,i)=>wsMount(p,i))}
 function wsMount(p,i){const w=document.createElement('div');w.className='wspg';w.dataset.i=i;w.style.aspectRatio=p.W+'/'+p.H;
   const bg=document.createElement('canvas'),ink=document.createElement('canvas');ink.setAttribute('aria-label','Seite '+(i+1)+': tippen zum Schreiben');w.append(bg,ink);$('#wspages').append(w);
@@ -4123,9 +4138,35 @@ function gnHit(p,x,y){let best=-1,bd=1e9;const m=5;const del=new Set(WS.ents.fil
 function wsPaint(i){const p=WS.pages[i];if(!p||!p.vis||!p._bw||!p._k)return;
   if(p.gn){if(!p.base)return;const m=wsMods(i);if(m.key!==p._mk){p._mk=m.key;const b=p.bg.getContext('2d');b.setTransform(1,0,0,1,0,0);b.drawImage(p.base,0,0);gnInk(b,p,p._k,m)}}
   const[x,w]=fitCanvas(p.ink),k=w/p.W;x.scale(k,k);x.lineCap='round';x.lineJoin='round';
+  if(FND.on)FND.hits.forEach((t,j)=>{if(t.pi!==i)return;const dx=(p.sh&&p.sh.get(t.rep[0]))||0;x.fillStyle=j===FND.i?'rgba(255,170,30,.5)':'rgba(255,214,64,.42)';x.beginPath();x.roundRect?x.roundRect(t.b[0]+dx-2.5,t.b[1]-2.5,t.b[2]-t.b[0]+5,t.b[3]-t.b[1]+5,3):x.rect(t.b[0]+dx-2.5,t.b[1]-2.5,t.b[2]-t.b[0]+5,t.b[3]-t.b[1]+5);x.fill()});
   for(const e of WS.ents){if(e.pi!==i)continue;const own=!e.rep||(wsOn(e)&&!e.gone);if(own)inkRuns(x,wsInk(e,p));
     if(WS.sel===e){const dx=(e.rep&&p.sh&&p.sh.get(e.rep[0]))||0,b=own?e.bb:[e.bx[0]+dx-3,e.bx[1]-3,e.bx[2]+dx+3,e.bx[3]+3];if(!own){e.bb=b;x.fillStyle='rgba(255,214,64,.28)';x.fillRect(b[0],b[1],b[2]-b[0],b[3]-b[1])}
       x.strokeStyle='rgba(43,40,36,.45)';x.setLineDash([4,3]);x.lineWidth=.8;x.strokeRect(b[0],b[1],b[2]-b[0],b[3]-b[1]);x.setLineDash([])}}}
+/* ---- Suchen und Ersetzen im Heft, über die Wörter aus GoodNotes' Schrifterkennung ---- */
+const FND={on:false,hits:[],i:-1};
+/* Fundstellen von q in t (Groß und klein egal), auf Wunsch nur als ganzes Wort */
+function fndAt(t,q,ganz){const T=t.toLocaleLowerCase('de'),Q=q.toLocaleLowerCase('de'),W=/[\p{L}\p{N}]/u,r=[];if(!Q||T.length!==t.length)return r;for(let i=T.indexOf(Q);i>=0;i=T.indexOf(Q,i+Q.length))if(!ganz||!(i&&W.test(t[i-1])&&W.test(Q[0]))&&!(i+Q.length<t.length&&W.test(t[i+Q.length])&&W.test(Q[Q.length-1])))r.push(i);return r}
+function wsFind(q,ganz){const H=[],n=q.split(' ').length;if(!q)return H;
+  WS.pages.forEach((p,pi)=>{if(!p.gn||!p.gn.units.length)return;const U=p.gn.units,used=new Set(WS.ents.filter(e=>e.pi===pi&&e.rep&&wsOn(e)).flatMap(e=>e.rep)),L=[];
+    U.forEach((u,i)=>{if(!u.lab||used.has(i))return;if(fndAt(u.lab,q,ganz).length){L.push({pi,rep:[i],lab:u.lab});return}
+      if(n<2||!u.lab.toLocaleLowerCase('de').endsWith(q.toLocaleLowerCase('de').split(' ')[0]))return;
+      const c=wsChain({rep:[i]},p).chain;let lab=u.lab;for(let k=0;k<Math.min(c.length,n-1);k++){if(used.has(c[k])||!U[c[k]].lab)return;lab+=' '+U[c[k]].lab;const a=fndAt(lab,q,ganz);if(a.length&&a[0]<u.lab.length){L.push({pi,rep:[i,...c.slice(0,k+1)],lab});return}}});
+    for(const t of L){const b=[1e9,1e9,-1e9,-1e9];for(const u of t.rep){const v=U[u].b;b[0]=Math.min(b[0],v[0]);b[1]=Math.min(b[1],v[1]);b[2]=Math.max(b[2],v[2]);b[3]=Math.max(b[3],v[3])}t.b=b}
+    L.sort((a,b)=>{const d=(U[a.rep[0]].y??a.b[3])-(U[b.rep[0]].y??b.b[3]);return Math.abs(d)>.5*(p.gn.LS||17.5)?d:a.b[0]-b.b[0]});H.push(...L)});return H}
+function fndUi(){const n=FND.hits.length,q=$('#wsfq').value.trim();$('#wsfn').textContent=!q?'':!n?'Nichts gefunden':FND.i>=0?`${FND.i+1} von ${n}`:n===1?'1 Treffer':n+' Treffer';for(const k of['#wsfp','#wsfv','#wsf1','#wsfa'])$(k).disabled=!n;WS.pages.forEach((_,i)=>wsPaint(i))}
+function fndRun(){FND.hits=wsFind($('#wsfq').value.trim().replace(/\s+/g,' '),$('#wsfw').checked);FND.i=FND.hits.length?Math.min(Math.max(FND.i,0),FND.hits.length-1):-1;fndUi()}
+function fndGo(i){const n=FND.hits.length;if(!n)return;FND.i=(i+n)%n;const t=FND.hits[FND.i],p=WS.pages[t.pi],m=document.createElement('i');m.style.cssText=`position:absolute;left:0;width:1px;height:1px;top:${(t.b[1]+t.b[3])/2/p.H*100}%`;p.wrap.append(m);m.scrollIntoView({block:'center',behavior:'smooth'});setTimeout(()=>m.remove(),900);fndUi()}
+function fndRep(L){const q=$('#wsfq').value.trim().replace(/\s+/g,' '),r=$('#wsfr').value.trim(),g=$('#wsfw').checked;
+  for(const t of L){const p=WS.pages[t.pi],u=t.rep[0],U=p.gn.units[u],o=p.gn.objs.find(o=>o.k==='ink'&&o.id===U.ids[0]);let s=t.lab;for(const a of fndAt(s,q,g).reverse())s=s.slice(0,a)+r+s.slice(a+q.length);s=s.replace(/\s+/g,' ').trim();
+    WS.ents.push(wsChain({id:WS.nid++,pi:t.pi,rep:[...t.rep],lab:t.lab,t:s,x:U.b[0],y:U.y,sz:1,push:true,c:o?gnCol(o.col):null,...(s?{}:{gone:true})},p))}
+  wsKeep();fndRun()}
+function fndOpen(on){FND.on=on;$('#wsfb').hidden=!on;$('#wsfind').setAttribute('aria-expanded',on);if(on){wsDone();fndRun();$('#wsfq').focus({preventScroll:true})}else WS.pages.forEach((_,i)=>wsPaint(i))}
+$('#wsfind').onclick=()=>fndOpen(!FND.on);
+$('#wsfq').oninput=$('#wsfw').onchange=()=>{FND.i=0;fndRun()};
+$('#wsfb').onsubmit=e=>{e.preventDefault();fndGo(FND.i+1)};$('#wsfb').onkeydown=e=>{if(e.key==='Escape'){fndOpen(false);$('#wsfind').focus()}};
+$('#wsfp').onclick=()=>fndGo(FND.i-1);
+$('#wsf1').onclick=()=>{const t=FND.hits[FND.i];if(!t)return;fndRep([t]);if(FND.hits.length)fndGo(FND.i)};
+$('#wsfa').onclick=()=>{const n=FND.hits.length;fndRep(FND.hits.slice());toast(n===1?'1 Stelle ersetzt.':n+' Stellen ersetzt.',()=>$('#wsundo').click())};
 /* ---- auf Linien schreiben: im Heft wie die vorhandene Schrift, sonst Linien im Papier suchen ---- */
 function wsGrid(p,x,y){
   const g=p.gn,em=15*S.size*(g?g.k:1)*+$('#wssize').value;
@@ -4165,7 +4206,7 @@ function wsDone(){const e=WS.sel;$('#wsed').hidden=true;WS.sel=null;if(e&&(e.rep
 const wsJson=()=>JSON.stringify(WS.ents.map(({bb,ox,fit,...e})=>e));
 function wsKeep(){const s=wsJson();if(s===WS.snap)return;WS.hist.push(WS.snap);if(WS.hist.length>80)WS.hist.shift();WS.snap=s;wsUndoUi()}
 function wsUndoUi(){$('#wsundo').hidden=!WS.pages.length;$('#wsundo').disabled=!WS.hist.length}
-$('#wsundo').onclick=()=>{$('#wsed').hidden=true;WS.sel=null;if(!WS.hist.length)return;WS.snap=WS.hist.pop();WS.ents=JSON.parse(WS.snap);WS.pages.forEach((_,i)=>wsPaint(i));wsUndoUi()};
+$('#wsundo').onclick=()=>{$('#wsed').hidden=true;WS.sel=null;if(!WS.hist.length)return;WS.snap=WS.hist.pop();WS.ents=JSON.parse(WS.snap);if(FND.on)fndRun();else WS.pages.forEach((_,i)=>wsPaint(i));wsUndoUi()};
 $('#wsta').addEventListener('input',()=>{const e=WS.sel;if(!e)return;e.t=$('#wsta').value;if(e.rep)e.gone=false;wsPaint(e.pi);wsEdPos()});
 $('#wssize').addEventListener('input',()=>{const e=WS.sel;if(!e)return;e.sz=+$('#wssize').value;wsPaint(e.pi);wsEdPos()});
 $('#wssnap').addEventListener('change',()=>{const e=WS.sel;if(!e||e.rep)return;const p=WS.pages[e.pi];if($('#wssnap').checked){const g=wsGrid(p,e.x,e.y);if(g){e.y=g.y;e.ln=true;if(g.gap)e.lh=g.gap}else toast('Hier sind keine Linien zu erkennen.')}else{delete e.lh;delete e.ln}wsPaint(e.pi);wsEdPos()});
@@ -4190,10 +4231,18 @@ async function pdfX(pages){/* pages: [{W,H,img:{bytes,w,h},content}] */
   const xr=len;let t='xref\n0 '+(total+1)+'\n0000000000 65535 f \n';for(let i=1;i<=total;i++)t+=String(off[i]).padStart(10,'0')+' 00000 n \n';
   add(t+'trailer\n<< /Size '+(total+1)+' /Root 1 0 R >>\nstartxref\n'+xr+'\n%%EOF\n');return new Blob(parts,{type:'application/pdf'})}
 const wsBase=()=>(WS.src&&WS.src.name||'Arbeitsblatt').replace(/\.[^.]+$/,'').replace(/[\\/:*?"<>|]+/g,'')+' (ausgefüllt)';
+/* Bei einem PDF bleibt das Original, wie es ist (scharf, Text markierbar, Formularfelder), und die Schrift kommt als Vektoren obendrauf.
+   Die Matrix rechnet von der angezeigten Seite zurück auf die Seite im PDF, auch wenn sie gedreht oder beschnitten ist */
+async function wsPdfSharp(){const L=await import('./vendor/pdf-lib/pdf-lib.min.mjs'),d=await L.PDFDocument.load(WS.src.bytes.slice(),{updateMetadata:false}),n=v=>Math.round(v*1e5)/1e5,cx=d.context;
+  for(let i=0;i<WS.pages.length;i++){const p=WS.pages[i],ink=Object.assign([],{full:[]});for(const e of WS.ents)if(e.pi===i)ink.push(...wsInk(e,p));if(!ink.length)continue;
+    const v=p.pdf.getViewport({scale:p.W/p.pdf.getViewport({scale:1}).width}),[a,b,c,q,e,g]=v.transform,D=a*q-b*c,M=[q/D,-b/D,-c/D,a/D,(c*g-q*e)/D,(b*e-a*g)/D].map(n),node=d.getPage(p.pdf.pageNumber-1).node;
+    node.normalize();const s=x=>cx.register(cx.flateStream(x));node.wrapContentStreams(s('q\n'),s('\nQ\n'));node.addContentStream(s(`q ${M.join(' ')} cm\n${inkStream(ink)}Q\n`))}
+  return new Blob([await d.save({updateFieldAppearances:false})],{type:'application/pdf'})}
 $('#wspdf').onclick=async()=>{if(!WS.pages.length)return;wsDone();const b=$('#wspdf'),st=$('#wsstat');b.disabled=true;st.textContent='PDF wird erstellt …';
-  try{const pages=[];for(let i=0;i<WS.pages.length;i++){const p=WS.pages[i],ink=Object.assign([],{full:[]});wsMods(i);for(const e of WS.ents)if(e.pi===i&&(!e.rep||(wsOn(e)&&!e.gone))){const o=wsInk(e,p);ink.push(...o)}
+  try{let blob=null;if(WS.src.kind==='pdf')try{blob=await wsPdfSharp()}catch(e){console.warn('PDF direkt beschreiben ging nicht, nehme Bilder',e)}
+    if(!blob){const pages=[];for(let i=0;i<WS.pages.length;i++){const p=WS.pages[i],ink=Object.assign([],{full:[]});wsMods(i);for(const e of WS.ents)if(e.pi===i&&(!e.rep||(wsOn(e)&&!e.gone))){const o=wsInk(e,p);ink.push(...o)}
       pages.push({W:p.W,H:p.H,img:await wsJpeg(p),content:`q 1 0 0 -1 0 ${f(p.H)} cm\n`+inkStream(ink)+'Q\n'})}
-    const blob=await pdfX(pages);st.textContent='';await saveFile(wsBase()+'.pdf',blob,()=>{st.textContent='PDF gespeichert.'})}
+    blob=await pdfX(pages)}st.textContent='';await saveFile(wsBase()+'.pdf',blob,()=>{st.textContent='PDF gespeichert.'})}
   catch(e){console.error(e);st.textContent='Das PDF konnte nicht erstellt werden.'}finally{b.disabled=false}};
 /* geändertes Heft: Gelöschtes, Verschobenes und neue Striche in die Originaldatei schreiben */
 async function wsGnSave(){

@@ -15,7 +15,7 @@ const da=async()=>{await p.waitForFunction(()=>typeof importFont==='function'&&!
 /* Die App schaltet den Offline-Betrieb nur unter https ein, hier im Test von Hand */
 await p.evaluate(async()=>{await navigator.serviceWorker.register('sw.js');await navigator.serviceWorker.ready});await p.waitForFunction(()=>navigator.serviceWorker.controller);await p.reload();await da();
 ok('pdf.js liegt für offline bereit',await p.evaluate(async()=>!!(await caches.match('vendor/pdfjs/pdf.worker.min.mjs'))));
-await c.setOffline(true);await p.reload();ok('ohne Netz',await da());
+await c.setOffline(true);await p.reload();ok('ohne Netz',await da());ok('PDF-Werkzeug liegt für offline bereit',await p.evaluate(async()=>(await fetch('vendor/pdf-lib/pdf-lib.min.mjs')).ok));
 await p.goto(url+'index.html');ok('ohne Netz über /index.html',await da());await c.setOffline(false);
 lage='aus';await p.goto(url);ok('Server meldet 502',await da());
 lage='haengt';const t=Date.now();await p.goto(url);const gut=await da();ok('Server antwortet nicht: gespeicherte Fassung nach 4 Sekunden',gut&&Date.now()-t<9000,(Date.now()-t)+' ms');
