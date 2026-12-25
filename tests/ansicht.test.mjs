@@ -21,6 +21,7 @@ async function runde(art,dunkel){const g=await geraet({url:s.url,geraet:art,dunk
   ok(n+'alle vier Reiter sichtbar',await p.evaluate(()=>[...document.querySelectorAll('.tabs button')].every(b=>{const r=b.getBoundingClientRect(),w=document.querySelector('#tabw').getBoundingClientRect();return r.width>0&&r.left>=w.left-1&&r.right<=w.right+1})));
   await p.evaluate(()=>tab('gal'));await p.click('#shareopen');await schau('Schrift teilen');await p.evaluate(()=>tab('text'));
   for(const a of['gn','on','sn','mehr']){await p.locator(`#exapp [data-a=${a}]`).scrollIntoViewIfNeeded();await p.click(`#exapp [data-a=${a}]`);await schau('Export '+a)}
+  await p.evaluate(()=>document.querySelector('#edopen').click());await schau('Bearbeiten');ok(n+'„Fertig“ ist erreichbar',await p.isVisible('#eddone'));await p.click('#eddone');await p.waitForTimeout(200);ok(n+'Leiste wieder da',await p.isVisible('#edopen'));
   for(const f of FENSTER){await p.evaluate(f=>{f==='mvsheet'?mvOpen():overlay(f,true)},f);await schau('Fenster '+f);await p.evaluate(f=>overlay(f,false),f);await p.waitForTimeout(230)}
   ok(n+'keine Fehler im Browser',!g.fehler.length,g.fehler);await g.zu()}
 const alle=[['tablet',0],['handy',1],['schmal',0],['quer',1],['hoch',1],['handy',0]],nur=process.argv[2];

@@ -661,7 +661,7 @@ details.fmt .md{margin:4px 0 8px}
 .galh{font-size:26px}
 .galh.hwon .hwc{margin:2px 0 0}
 /* Reiter: auf dem Handy kurze Namen, damit alle vier nebeneinander passen */
-.ns{display:none}@media(max-width:600px){.nl{display:none}.ns{display:inline}#tabw{justify-content:space-between;gap:4px;-webkit-mask:none;mask:none}}
+.ns{display:none}@media(max-width:600px){#tbar:not(:has(#edbar:not([hidden]))){flex-wrap:nowrap;gap:6px}#tbar>.b{padding:0 11px;font-size:14px;flex:1 1 auto}#tbar #pinfo{display:none}body.editing #tbar>.b{display:none}#edbar .grow{display:none}#edbar>.b{flex:1 1 auto;padding:0 10px;font-size:14px}.mxw{display:inline-block}.mxw::first-letter{text-transform:uppercase}}@media(max-width:600px){.nl{display:none}.ns{display:inline}#tabw{justify-content:space-between;gap:4px;-webkit-mask:none;mask:none}}
 /* Schreibfläche auf dem Handy: Kopf und Knöpfe je in einer Zeile */
 @media(max-width:600px){.write>.head{flex-wrap:nowrap;gap:8px}.write>.head .meta{min-width:0}.write>.head .b{padding:0;width:42px;flex:none}.write>.padbox+.row{flex-wrap:nowrap;gap:8px}.write>.padbox+.row .b{padding-left:12px;padding-right:12px;font-size:15px;white-space:nowrap}}
 /* Export: Beschriftung links, Knöpfe daneben, auch wenn sie umbrechen */
@@ -783,10 +783,10 @@ details.fmt .md{margin:4px 0 8px}
       Farben: rot, blau, grün, lila, orange, schwarz, grau, pink, petrol.</p></details>
   </div>
   <div class="pv">
-    <div class="bar">
-      <button class="b p" data-do="pdf">PDF speichern</button>
+    <div class="bar" id="tbar">
+      <button class="b p" data-do="pdf" aria-label="PDF speichern">PDF<span class="nl">&nbsp;speichern</span></button>
       <button class="b" id="edopen" aria-pressed="false">✎ Bearbeiten</button>
-      <button class="b" id="mix">Neu mischen</button>
+      <button class="b" id="mix" aria-label="Neu mischen"><span class="nl">Neu&nbsp;</span><span class="mxw">mischen</span></button>
       <button class="b" id="setopen2">Anpassen</button>
       <span class="small" id="pinfo"></span>
       <div id="edbar" hidden role="toolbar" aria-label="Seite bearbeiten">
