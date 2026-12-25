@@ -30,7 +30,7 @@ Für dich, falls du ohne KI weitermachst, und für alle, die später helfen (Men
 Geht komplett im Browser auf github.com, auch am iPad:
 
 1. `index.html` öffnen, Stift-Symbol antippen, mit der Suche die Stelle finden (zum Beispiel den Text eines Knopfs), ändern.
-2. In `sw.js` die Zahl in der ersten Zeile um eins erhöhen (`handschrift-v60` → `handschrift-v61`). Ohne das kann es länger
+2. In `sw.js` die Zahl in der ersten Zeile um eins erhöhen (`handschrift-v61` → `handschrift-v62`). Ohne das kann es länger
    dauern, bis Geräte die neue Fassung zeigen.
 3. „Commit changes“. Nach ein paar Minuten ist sie live. Auf dem iPad die App ganz schließen und zweimal öffnen.
 
@@ -86,6 +86,8 @@ Die Tests benutzen eine künstliche Schrift aus `tests/kunstschrift.mjs`, keine 
 | `suchen` | Suchen und Ersetzen im Heft |
 | `blatt` | PDF ausfüllen, auch gedreht und beschnitten, Original bleibt scharf |
 | `bleibt` | angefangenes Arbeitsblatt oder Heft übersteht Neuladen, Schließen und Öffnen anderer Dateien |
+| `fremd` | kaputte und bösartige Schriftdateien und Sicherungen: brauchbares wird übernommen, die App startet danach noch |
+| `schnell` | Weitertippen rechnet nur ab der geänderten Zeile und ergibt trotzdem genau dasselbe Schriftbild |
 | `hilfeseite` | Fragen und Antworten; alle dort genannten Knöpfe gibt es wirklich |
 | `teilen` | Teilen-Menü: sofort, abgebrochen, zu spät, verboten |
 | `ansicht` | alle Seiten und Fenster auf Tablet und Handy, hell und dunkel: nichts abgeschnitten |
@@ -95,7 +97,7 @@ Die Tests benutzen eine künstliche Schrift aus `tests/kunstschrift.mjs`, keine 
 | `test_server.py` | der Server allein, auch mit falschen und bösartigen Anfragen |
 
 Zusätzlich, nur unter Linux: `node tests/webkit.mjs` spielt die App in WebKit durch, der Engine von Safari
-(`sudo apt install webkit2gtk-driver xvfb`). Das Teilen-Menü, den Apple Pencil und den Home-Bildschirm kann das nicht prüfen.
+(`sudo apt install webkit2gtk-driver xvfb`), `node tests/webkit.mjs firefox` dasselbe in Firefox. Das Teilen-Menü, den Apple Pencil und den Home-Bildschirm kann das nicht prüfen.
 
 ## Regeln, die sich bewährt haben
 

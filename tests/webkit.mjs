@@ -1,6 +1,7 @@
 /* Zusatz-Test in WebKit, der Engine von Safari. Nur unter Linux, läuft nicht bei „npm test“ mit:
      sudo apt install webkit2gtk-driver xvfb
      node tests/webkit.mjs            (BILDER=ordner speichert Bildschirmfotos)
+     node tests/webkit.mjs firefox    (dasselbe in Firefox, braucht firefox, geckodriver und xvfb; Pfade auch über FIREFOX und GECKODRIVER)
    Es ist nicht Safari selbst: Teilen-Menü, Apple Pencil und Home-Bildschirm lassen sich nur auf einem echten Gerät ausprobieren. */
 import {ok,dateien,ende,REPO} from './hilfe.mjs';
 import {schrift} from './kunstschrift.mjs';
@@ -8,7 +9,8 @@ import {spawn,execFileSync} from 'node:child_process';
 import {mkdirSync,readFileSync,writeFileSync} from 'node:fs';
 import {join} from 'node:path';
 const O=process.env.BILDER,warte=ms=>new Promise(r=>setTimeout(r,ms));if(O)mkdirSync(O,{recursive:true});
-let mini='';try{execFileSync('which',['WebKitWebDriver','Xvfb']);mini=execFileSync('sh',['-c','ls /usr/lib/*/webkit2gtk-4.*/MiniBrowser | head -1']).toString().trim()}catch(e){}
+const FX=process.argv[2]==='firefox',ART=FX?'firefox':'webkit',FXB=process.env.FIREFOX||'firefox',GD=process.env.GECKODRIVER||'geckodriver';
+let mini='';if(FX)mini=FXB;else try{execFileSync('which',['WebKitWebDriver','Xvfb']);mini=execFileSync('sh',['-c','ls /usr/lib/*/webkit2gtk-4.*/MiniBrowser | head -1']).toString().trim()}catch(e){}
 if(!mini){console.log('WebKit fehlt: sudo apt install webkit2gtk-driver xvfb');process.exit(2)}
 /* Läuft vor der App: Fehler sammeln, Downloads abfangen */
 const VOR=`<script>window.FEHLER=[];addEventListener('error',e=>FEHLER.push(e.message+' Zeile '+e.lineno));addEventListener('unhandledrejection',e=>FEHLER.push('Promise: '+(e.reason&&(e.reason.stack||e.reason.message)||e.reason)));{const c=console.error;console.error=(...a)=>{FEHLER.push(a.map(x=>x&&x.stack||String(x)).join(' ').slice(0,400));c.apply(console,a)}}
@@ -17,15 +19,15 @@ window.DL=[];{const c=HTMLAnchorElement.prototype.click;HTMLAnchorElement.protot
 const q=readFileSync(join(REPO,'tests/ansicht.test.mjs'),'utf8'),pruef=q.slice(q.indexOf('function pruef()'),q.indexOf('\nconst s=await')).trim();
 async function runde(art,W,H,dunkel){const n=art+': ',dp=':'+(100+Math.floor(Math.random()*800)),port=20000+Math.floor(Math.random()*20000),html=readFileSync(join(REPO,'index.html'),'utf8').replace(/<head>/i,'<head>'+VOR),s=await dateien({'index.html':html});
   const xv=spawn('Xvfb',[dp,'-screen','0','1600x1400x24'],{stdio:'ignore'});await warte(700);const env={...process.env,DISPLAY:dp,GDK_BACKEND:'x11',LIBGL_ALWAYS_SOFTWARE:'1',no_proxy:'*'};for(const k of['http_proxy','https_proxy','HTTP_PROXY','HTTPS_PROXY'])delete env[k];
-  const wd=spawn('WebKitWebDriver',['--port='+port],{env,stdio:'ignore'});
+  const wd=FX?spawn(GD,['--port',port,'--websocket-port',port+1],{env,stdio:'ignore'}):spawn('WebKitWebDriver',['--port='+port],{env,stdio:'ignore'});
   const rq=async(m,p,b)=>{const j=await(await fetch(`http://127.0.0.1:${port}${p}`,{method:m,headers:{'content-type':'application/json'},body:b?JSON.stringify(b):undefined})).json();if(j.value&&j.value.error)throw new Error(j.value.error+': '+j.value.message);return j.value};
   for(let i=0;;i++){try{await rq('GET','/status');break}catch(e){if(i>60)throw e;await warte(100)}}
-  const ses=await rq('POST','/session',{capabilities:{alwaysMatch:{'webkitgtk:browserOptions':{binary:mini,args:['--automation']}}}}),B='/session/'+ses.sessionId;
+  const ses=await rq('POST','/session',{capabilities:{alwaysMatch:FX?{browserName:'firefox',...(process.env.FIREFOX?{'moz:firefoxOptions':{binary:mini}}:{})}:{'webkitgtk:browserOptions':{binary:mini,args:['--automation']}}}}),B='/session/'+ses.sessionId;
   try{await rq('POST',B+'/timeouts',{script:60000,pageLoad:30000});await rq('POST',B+'/window/rect',{x:0,y:0,width:W,height:H});
     const ev=async(f,...a)=>{const r=await rq('POST',B+'/execute/async',{script:`const cb=arguments[arguments.length-1],a=[].slice.call(arguments,0,-1);(async()=>{try{cb({w:await (${f})(...a)})}catch(e){cb({f:String(e)+' '+(e&&e.stack)})}})()`,args:a});if(r.f)throw new Error(r.f);return r.w};
     const bis=async(f,ms=20000)=>{for(let t=Date.now();Date.now()-t<ms;await warte(150))if(await ev(f))return true;return false};
     const start=async()=>{await rq('POST',B+'/url',{url:s.url});await bis(()=>typeof importFont==='function'&&!document.documentElement.classList.contains('boot'));await warte(300)};
-    const schau=async x=>{await warte(300);await bis(()=>!document.getAnimations().some(a=>a.effect&&a.effect.getComputedTiming().iterations!==Infinity),4000);await warte(120);const f=await ev(pruef);ok(n+x,!f.length,f);if(O)writeFileSync(join(O,`webkit-${art}-${x.replace(/\W+/g,'_')}.png`),Buffer.from(await rq('GET',B+'/screenshot'),'base64'))};
+    const schau=async x=>{await warte(300);await bis(()=>!document.getAnimations().some(a=>a.effect&&a.effect.getComputedTiming().iterations!==Infinity),4000);await warte(120);const f=await ev(pruef);ok(n+x,!f.length,f);if(O)writeFileSync(join(O,`${ART}-${art}-${x.replace(/\W+/g,'_')}.png`),Buffer.from(await rq('GET',B+'/screenshot'),'base64'))};
     const lade=async k=>{await ev(k=>{DL.length=0;document.querySelector(k).click()},k);if(!await bis(()=>DL.length,30000))throw new Error('kein Download bei '+k);return Buffer.from(await ev(async()=>{const b=new Uint8Array(await(await fetch(DL[0].url)).arrayBuffer());let t='';for(let i=0;i<b.length;i+=30000)t+=String.fromCharCode(...b.subarray(i,i+30000));return btoa(t)}),'base64')};
     const datei=(k,name,b)=>ev((k,n,b)=>{const d=new DataTransfer();d.items.add(new File([Uint8Array.from(atob(b),c=>c.charCodeAt(0))],n));const i=document.querySelector(k);i.files=d.files;i.dispatchEvent(new Event('change',{bubbles:true}))},k,name,b.toString('base64'));
     const text=async t=>{await ev(t=>{tab('text');const a=document.querySelector('#ta');a.value=t;a.dispatchEvent(new Event('input'))},t);await warte(900)};

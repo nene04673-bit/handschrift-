@@ -968,7 +968,7 @@ details.fmt .md{margin:4px 0 8px}
 <div id="setsheet" class="modal setm" hidden role="dialog" aria-label="Einstellungen">
   <div class="mhead"><h2 class="hw" data-hw="Einstellungen" data-em="40">Einstellungen</h2><button class="b p" id="setclose">Fertig</button></div>
   <section class="sgrp"><h3>Darstellung</h3>
-    <div class="srow"><span>Farben<small>„Automatisch“ folgt dem Hell- oder Dunkelmodus des iPads</small></span><div class="seg" id="thseg"><button data-th="auto">Automatisch</button><button data-th="light">Hell</button><button data-th="dark">Dunkel</button></div></div>
+    <div class="srow"><span>Farben<small>„Automatisch“ folgt dem Hell- oder Dunkelmodus deines Geräts</small></span><div class="seg" id="thseg"><button data-th="auto">Automatisch</button><button data-th="light">Hell</button><button data-th="dark">Dunkel</button></div></div>
   </section>
   <section class="sgrp" id="lksec"><h3>App anpassen</h3>
     <div class="srow"><span>Name der App<small>steht oben links in deiner Handschrift</small></span><input class="lkt" id="lktitle" maxlength="24" autocomplete="off" aria-label="Name der App" placeholder="Meine Handschrift"></div>
@@ -1221,6 +1221,26 @@ const ls={get(k){if(BIGK.test(k)&&(ST.on||!ST.ready))return ST.m.has(k)?ST.m.get
   set(k,v){if(BIGK.test(k)){if(ST.on){ST.put(k,String(v));return true}if(!ST.ready)return true}try{localStorage.setItem(k,v);return true}catch(e){return false}},
   del(k){if(ST.on&&BIGK.test(k)){ST.put(k,null);return}try{localStorage.removeItem(k)}catch(e){}}};
 const valid=v=>Array.isArray(v)&&v.every(x=>x&&Array.isArray(x.s)&&typeof x.w==='number'&&x.s.every(Array.isArray));
+/* Schriften kommen auch von anderen. Eine einzige unsinnige Zahl (Breite 1e9) würde die App sonst bei jedem Start zum Absturz bringen.
+   putz() lässt nur Proben durch, mit denen sich schreiben lässt. Die Grenzen sind weit weg von allem, was eine Hand schreibt */
+const okPt=s=>{for(let i=0;i<s.length;i++){const n=s[i],m=i%3;if(typeof n!=='number'||!(m===0?n>-20&&n<80:m===1?n>-20&&n<20:n>-6&&n<9))return false}return true};
+const okIx=(a,n)=>Array.isArray(a)&&a.every(i=>Number.isInteger(i)&&i>=0&&i<n);
+function heilVar(x,L){if(!x||typeof x!=='object'||typeof x.w!=='number'||!(x.w>=0&&x.w<80)||!Array.isArray(x.s)||x.s.length>4000)return null;
+  let n=0,y=x;const gut=x.s.every(s=>Array.isArray(s)&&s.length>2&&s.length%3===0&&okPt(s));
+  if(!gut){const s=x.s.filter(Array.isArray).map(q=>q.length%3?q.slice(0,q.length-q.length%3):q).filter(q=>q.length&&okPt(q));if(!s.length)return null;y={...x,s};delete y.m}
+  for(const s of y.s)n+=s.length;if(n>4e5)return null;
+  /* m: je Strich [Buchstabe, letzter Punkt, nächster Buchstabe, …] */
+  if(y.m!==undefined&&!(Array.isArray(y.m)&&y.m.length===y.s.length&&y.m.every((a,q)=>Array.isArray(a)&&a.every((i,t)=>Number.isInteger(i)&&i>=0&&i<(t%2?y.s[q].length/3:L))))){y={...y};delete y.m}
+  for(const k of['x','y','o'])if(y[k]!==undefined&&!okIx(y[k],L)){y={...y};delete y[k]}
+  return y}
+function putz(g){const m={};if(g&&typeof g==='object')for(const c of Object.keys(g)){const e=g[c],L=clen(c);if(!e||typeof e!=='object'||!Array.isArray(e.v)||L<1||L>24)continue;
+    let neu=false;const v=[];for(const x of e.v){const y=heilVar(x,L);if(y!==x)neu=true;if(y)v.push(y)}if(v.length||!e.v.length)m[c]=neu?{...e,v}:e}return m}
+/* Regler aus einer Datei: nur bekannte, und nur so weit, wie der Regler geht */
+function klemm(o){const r={};if(o&&typeof o==='object')for(const k of STK){const v=o[k],q=document.querySelector(`input[data-k="${k}"]`);if(typeof v==='number'&&isFinite(v)&&q)r[k]=Math.min(+q.max,Math.max(+q.min,v))}return r}
+/* eine Einstellung aus Speicher oder Sicherung: richtige Art, keine unmöglichen Zahlen */
+const okEin=(k,v)=>typeof v===typeof DEF[k]&&(typeof v!=='number'||k==='seed'||Math.abs(v)<=100&&(k!=='size'||v>.2));
+/* ganze Schriftdatei */
+const saubereSchrift=o=>({...o,name:String(o.name||'').slice(0,60),glyphs:putz(o.glyphs),...(o.style?{style:klemm(o.style)}:{}),...(o.prof&&!okProf(o.prof)?{prof:undefined}:{})});
 let GS={main:{}},FONTS={t:0,list:[{id:'main',name:'Meine Schrift'}]},S={...DEF},text='',cur=[],drawing=null,penSeen=false,sel='a',reroll={},db=null,uid=null,lastL=null,lastG=null,PW=1.6,wordMode=false,hitW=null;
 const cellEl=new Map();
 let GO=null;
@@ -1305,7 +1325,8 @@ function stats(){
    jo  wie oft eine Gruppe in einem Zug geschrieben wird      dots  echte i-Punkte      ramp  Tintenansatz und -auslauf
    late  Anteil der i-Punkte, die erst nach dem Wort kommen */
 function eig(){if(S.own==='aus')return null;if(GO)return GO.prof||null;const f=FONTS.list.find(x=>x.id===S.font);return f&&f.pf&&f.pf.r?f.pf:null}
-const okProf=o=>o&&typeof o==='object'&&o.r&&typeof o.r==='object'&&Object.values(o.r).every(n=>typeof n==='number'&&n>.2&&n<5)&&(!o.dots||(Array.isArray(o.dots)&&o.dots.every(d=>d&&Array.isArray(d.s)&&d.s.length>=6&&d.s.every(n=>typeof n==='number'))));
+const okTief=(x,d=0)=>x==null||typeof x==='boolean'||(typeof x==='string'?x.length<200:typeof x==='number'?Math.abs(x)<=100:d<7&&Object.keys(x).length<3000&&Object.entries(x).every(([k,v])=>k==='n'?v==null||Number.isFinite(v):okTief(v,d+1)));
+function okProf(o){return o&&typeof o==='object'&&okTief(o)&&o.r&&typeof o.r==='object'&&Object.values(o.r).every(n=>typeof n==='number'&&n>.2&&n<5)&&(!o.dots||(Array.isArray(o.dots)&&o.dots.every(d=>d&&Array.isArray(d.s)&&d.s.length>=6&&d.s.every(n=>typeof n==='number'))))}
 const mapV=(v,fx,fy)=>({w:v.w,s:v.s.map(a=>a.map((n,i)=>i%3===0?fx(n):i%3===1?fy(n):n))});
 const cl2=(x,a,b)=>Math.max(a,Math.min(b,x));
 const QH={'„':[-.2,.24],'‚':[-.2,.24],'“':[.45,.9],'”':[.45,.9],'"':[.45,.9],"'":[.5,.9],'’':[.5,.9],',':[-.22,.1]};
@@ -1453,7 +1474,7 @@ async function connectDb(){
     const remote={};let rf=null,changed=false;
     for(const d2 of snap.docs){const o=d2.data();if(!o)continue;
       if(d2.id==='fonts'){try{const l=JSON.parse(o.list);if(Array.isArray(l)&&l.every(x=>x&&typeof x.id==='string'&&typeof x.name==='string'))rf={t:+o.t||0,list:l}}catch(e){}continue}
-      if(typeof o.c==='string'&&typeof o.v==='string'){try{const v=JSON.parse(o.v);if(valid(v)){const f=typeof o.f==='string'?o.f:'main';(remote[f]||(remote[f]={}))[o.c]={t:+o.t||0,v,...(o.w?{w:1}:{})}}}catch(e){}}}
+      if(typeof o.c==='string'&&typeof o.v==='string'){try{const v=(putz({[o.c]:{v:JSON.parse(o.v)}})[o.c]||{}).v;if(v){const f=typeof o.f==='string'?o.f:'main';(remote[f]||(remote[f]={}))[o.c]={t:+o.t||0,v,...(o.w?{w:1}:{})}}}catch(e){}}}
     if(rf&&rf.t>FONTS.t){FONTS=rf;if(!FONTS.list.some(x=>x.id==='main'))FONTS.list.unshift({id:'main',name:'Meine Schrift'});ls.set(KF,JSON.stringify(FONTS));changed=true}
     for(const f in remote){
       if(!FONTS.list.some(x=>x.id===f)){FONTS.list.push({id:f,name:'Schrift '+FONTS.list.length});changed=true}
@@ -1955,16 +1976,18 @@ const wflags=chars=>{const f=k=>{const c=chars.find(c=>c[k]);return c?c[k]:0};re
 /* CLR: wie sehr deutliche Buchstaben bevorzugt werden. 1 im Text, mehr bei langsamem Schreiben und in Überschriften, weniger unter Zeitdruck */
 let CLR=0;
 const recC=new WeakMap(),pcC=new WeakMap(),RECL=18,SP0={m:.12,s:.05,r:{},l:{}};
+/* ein Teilstück zur Auswahl; alle Felder gleich von Anfang an, das hält die Auswahl schnell */
+const cand=(v,i,j,L,a,x,raw)=>({v,i,j,L,a,x:x||0,raw:raw||0,s:undefined,e:undefined,y:0,K:0,E:null});
 function recs(){const g=G();let r=recC.get(g);if(r&&r.gen===gen)return r;const m=new Map();let n=0,tp=0,tn=0;const add=(t,c)=>{const l=m.get(t);if(l)l.push(c);else m.set(t,[c])};
   for(const k in g){const e=g[k];if(!e||!e.v)continue;const a=Array.from(k),L=a.length;
     for(const v of e.v){
       /* einzeln in der App geschriebene Zeichen: stehen als ganzes „Wort“ zur Wahl, raw = noch auf Größe zu bringen */
-      if(!v.m){if(L===1)add(k,{v,i:0,j:1,L,a,raw:1});continue}
+      if(!v.m){if(L===1)add(k,cand(v,0,1,L,a,0,1));continue}
       n++;if(n%3===1)for(let i=0;i<L-1;i++)if(isLet(a[i])&&isLet(a[i+1])){tn++;if(tied(v,i))tp++}
       const bad=v.x&&v.x.length?v.x:null;
       /* unklar getrennte Buchstaben: ausschneiden darf man sie nicht, das ganze Wort bleibt aber echt und lesbar */
-      if(bad&&L<=RECL&&bad.length<=L/2)add(k,{v,i:0,j:L,L,a,x:.2+.9*bad.length/L});
-      for(let i=0;i<L;i++){let t='';for(let j=i+1;j<=L&&j-i<=RECL;j++){if(bad&&bad.includes(j-1))break;t+=a[j-1];add(t,{v,i,j,L,a})}}}}
+      if(bad&&L<=RECL&&bad.length<=L/2)add(k,cand(v,0,L,L,a,.2+.9*bad.length/L));
+      for(let i=0;i<L;i++){let t='';for(let j=i+1;j<=L&&j-i<=RECL;j++){if(bad&&bad.includes(j-1))break;t+=a[j-1];add(t,cand(v,i,j,L,a))}}}}
   /* tie: Anteil der Nachbarn an einem Strich, ab etwa einem Drittel ist es Schreibschrift */
   r={gen,n,m,tie:tn>40?tp/tn:0,lt:null};recC.set(g,r);return r}
 /* Maße je Buchstabe einer Aufnahme: Breite, Höhe, Fuß, Strichlänge, Strichbreite (Mitte) */
@@ -2010,7 +2033,7 @@ function evInk(v,src,R){const e=S.evenp??1,C=inkCap(R),t=inkTop(src);if(!e||!C.c
   const o=Math.abs(k-1)<.004?v:{...v,s:v.s.map(st=>st.map((n,i)=>i%3===2?((.55+.9*n)*k-.55)/.9:n))};evK.set(v,{e,R,v:o});return o}
 /* dickerer Stift als in den Notizen: Buchstaben innerhalb des Stücks auseinanderrücken */
 function spread(v,d){if(!(d>.002))return v;let mx=0;const s=v.s.map((st,q)=>{const mm=v.m[q]||[0],o=st.slice();let a=0;for(let t=0;t<mm.length;t+=2){const b=t+1<mm.length?mm[t+1]:st.length/3-1;for(let k=t?a+1:a;k<=b;k++)o[3*k]+=mm[t]*d;mx=Math.max(mx,mm[t]);a=b}return o});return{w:v.w+mx*d,s,m:v.m,oe:v.oe,os:v.os}}
-const isLet=c=>!!c&&/\p{L}/u.test(c);
+const LTC=new Map(),isLet=c=>{if(!c)return false;let r=LTC.get(c);if(r===undefined)LTC.set(c,r=/\p{L}/u.test(c));return r};
 /* bestes Stück für a[i…j-1]: gleiche Stellung im Wort, gleiche Nachbarn, kein Schnitt durch einen Strich, lange nicht benutzt */
 const HIGH=new Set('bovwröBOVWPT');
 function recPick(C,a,i,j,rng,mem,tie,top){const n=a.length,N=C.length,k=Math.min(N,j-i>1?24:16);let q=Math.floor(rng()*N);const st=N>k?1+Math.floor(rng()*(N/k)):1;let B=null;
@@ -2018,9 +2041,9 @@ function recPick(C,a,i,j,rng,mem,tie,top){const n=a.length,N=C.length,k=Math.min
   for(let t=0;t<k;t++,q=(q+st)%N){const c=C[q];let z=rng()*.3;
     if(c.s===undefined){c.s=c.i===0||!isLet(c.a[c.i-1]);c.e=c.j===c.L||!isLet(c.a[c.j]);
       /* Schnitt durch einen durchgehenden Strich; flüchtig geschriebene Buchstaben versteht man nur im ganzen Wort (y: kaum, o: etwas undeutlich) */
-      c.c=c.raw?.1:(!c.s&&tied(c.v,c.i-1)?.4:0)+(!c.e&&tied(c.v,c.j-1)?.4:0);const cnt=l=>l?l.reduce((n,b)=>n+(b>=c.i&&b<c.j?1:0),0):0;c.y=.45*cnt(c.v.y)+.28*cnt(c.v.o);
-      c.o=0;const od=odd(c.v,c.a,c.raw);for(let b=c.i;b<c.j;b++)c.o+=(od[b]||0);c.o=Math.min(1.5,c.o*(c.L>1&&c.j-c.i===c.L?.6:1))+(c.x||0)}
-    z+=c.c+c.o+c.y*(c.j-c.i===c.L&&j-i===n?.35*Math.max(1,cl):1)*cl;
+      const cc=c.raw?.1:(!c.s&&tied(c.v,c.i-1)?.4:0)+(!c.e&&tied(c.v,c.j-1)?.4:0);const cnt=l=>l?l.reduce((n,b)=>n+(b>=c.i&&b<c.j?1:0),0):0;c.y=.45*cnt(c.v.y)+.28*cnt(c.v.o);
+      let o=0;const od=odd(c.v,c.a,c.raw);for(let b=c.i;b<c.j;b++)o+=(od[b]||0);o=Math.min(1.5,o*(c.L>1&&c.j-c.i===c.L?.6:1))+(c.x||0);c.K=cc+o}
+    z+=c.K+c.y*(c.j-c.i===c.L&&j-i===n?.35*Math.max(1,cl):1)*cl;
     if(s0!==c.s)z+=.12;else if(!s0&&a[i-1]===c.a[c.i-1])z-=.12;else if(!s0&&tie>.35&&HIGH.has(a[i-1])!==HIGH.has(c.a[c.i-1]))z+=.4;
     if(e0!==c.e)z+=.12;else if(!e0&&a[j]===c.a[c.j])z-=.12;
     const u=mem&&mem.u.get(c.v);if(u)z+=1.2*u.c*Math.exp((u.t-mem.t)/(j-i>1?40:12));
@@ -2028,12 +2051,13 @@ function recPick(C,a,i,j,rng,mem,tie,top){const n=a.length,N=C.length,k=Math.min
   return top||B}
 /* Naht zwischen zwei Stücken: wie gut passen Druck, Größe, Höhe und Schräge der Buchstaben links und rechts davon zusammen?
    Dieselbe Idee wie bei Sprachausgabe aus echten Tonschnipseln: lieber Stücke nehmen, die von sich aus passen, als sie hinterher glattzuziehen */
-const TOPK=4,JW=1.8,edC=new WeakMap();
-function edge(c){let r=edC.get(c);const R=recs();if(r&&r.R===R)return r;if(!R.lt)odd(c.v,c.a,c.raw);const C=inkCap(R).c,kt=C&&!c.raw&&inkTop(c.v)?C/inkTop(c.v):1,o=msr(c.v,c.L),one=k=>{const x=o[k],M=x&&R.lt[c.a[k]];if(!M||c.v.x&&c.v.x.includes(k))return null;return[c.raw||!M.p?0:Math.log(x.p*kt/M.p),c.raw?0:Math.log(x.h/M.h),c.raw?0:(x.f-M.f)/.37,x.g===null||M.g==null?0:x.g-M.g]},
+const TOPK=4,JW=1.8;
+function edge(c){if(c.E)return c.E;const R=recs();if(!R.lt)odd(c.v,c.a,c.raw);const C=inkCap(R).c,kt=C&&!c.raw&&inkTop(c.v)?C/inkTop(c.v):1,o=msr(c.v,c.L),one=k=>{const x=o[k],M=x&&R.lt[c.a[k]];if(!M||c.v.x&&c.v.x.includes(k))return null;return[c.raw||!M.p?0:Math.log(x.p*kt/M.p),c.raw?0:Math.log(x.h/M.h),c.raw?0:(x.f-M.f)/.37,x.g===null||M.g==null?0:x.g-M.g]},
     mix=l=>{const q=l.map(one);let w=0;const z=[0,0,0,0];q.forEach((v,t)=>{if(v){const g=t?.5:1;w+=g;for(let k=0;k<4;k++)z[k]+=g*Math.max(-.6,Math.min(.6,v[k]))}});return w?z.map(v=>v/w):null},ix=Array.from({length:c.j-c.i},(_,k)=>c.i+k);
-  r={R,l:mix(ix.slice(0,3)),r:mix(ix.slice(-3).reverse())};edC.set(c,r);return r}
-function seam(a,b){if(!a||!b)return 0;const p=edge(a).r,q=edge(b).l;if(!p||!q)return .12;const ex=(x,t)=>Math.max(0,Math.abs(x)-t);
-  return JW*Math.min(1.6,1.2*ex(p[0]-q[0],0.12)+1.6*ex(p[1]-q[1],.08)+0.3*ex(p[2]-q[2],.08)+2*ex(p[3]-q[3],.06))}
+  return c.E={l:mix(ix.slice(0,3)),r:mix(ix.slice(-3).reverse())}}
+const exc=(x,t)=>{x=x<0?-x:x;return x>t?x-t:0};
+function seam(a,b){if(!a||!b)return 0;const p=(a.E||edge(a)).r,q=(b.E||edge(b)).l;if(!p||!q)return .12;
+  return JW*Math.min(1.6,1.2*exc(p[0]-q[0],0.12)+1.6*exc(p[1]-q[1],.08)+0.3*exc(p[2]-q[2],.08)+2*exc(p[3]-q[3],.06))}
 /* Wort in echte Stücke zerlegen (dynamische Programmierung von hinten, an jeder Stelle bleiben mehrere Möglichkeiten im Rennen) */
 function tile(a,rng,R,mem,own){const n=a.length,S0=[{z:0,c:null}],best=new Array(n+1);best[n]=S0;
   const via=(c,j)=>{let B=null;for(const s of best[j]){const z=s.z+seam(c,s.c);if(!B||z<B.z)B={z,s}}return B};
@@ -2287,6 +2311,11 @@ function geo(){
   if(S.rand==='beide'){g.mR=W-Math.round(W*.07);g.MR=g.mR-8}
   return g;
 }
+/* Weitertippen, ohne alles neu zu rechnen: layout() merkt sich unterwegs Zwischenstände (alle paar hundert Zeichen, immer am Anfang einer Textzeile).
+   Beim nächsten Mal geht es vom letzten Stand vor der ersten geänderten Zeile weiter. Das Ergebnis ist exakt dasselbe wie beim Neurechnen (tests/schnell.test.mjs).
+   Die Seiten im Speicher (LC.pages) bleiben unberührt, nach außen gehen Kopien (LC.out), weil Bearbeitungen und Unterstreichungen dort noch dazukommen */
+let LC=null;
+const vmKopie=m=>{const n=new Map();for(const[k,v]of m)n.set(k,Array.isArray(v)?v.slice():v.u?{t:v.t,u:new Map(v.u)}:v);return n};
 function layout(opt={}){
   const g=opt.g||geo(),em0=15*S.size*g.LS/17.5,pages=[],missing=new Set(),fT=.4+1.7*(S.tempo??.35);
   let pg,k,x,base,slope,ML=g.ML,MR=g.MR,lineStart=g.ML,wi=0,head=null,CDEF=null,boxS=null,SF=0,SR=0;const decos=[],boxSegs=[];
@@ -2492,9 +2521,18 @@ function layout(opt={}){
     if(ol){x=bx;wi++;curSK=sKey(ol[2]);wsd=sSeed(curSK);const nw=buildWord(parseInline(ol[2]),wsd,em0,fatOf());nw.miss.forEach(c=>missing.add(c));emit(nw,'',wi);x=Math.max(lineStart,x+.35*em0);words(parseInline(ol[3]),1);return}
     words(parseInline(line),1);
   };
-  newPage();if(opt.k0){k=opt.k0;setLine()}
-  const lines=(opt.text??text).replace(/\r/g,'').split('\n'),TR=/^\s*\|.*\|\s*$/,CR=/^\s*(.+?)\s+::\s+(.+)$/;
-  for(let i=0;i<lines.length;i++){const line=lines[i];
+  const lines=(opt.text??text).replace(/\r/g,'').split('\n'),merk=!opt.g&&!opt.k0&&opt.text===undefined&&!opt.noEd&&!opt.neu;let i0=0,cps=[],nAlt=0,dAb=-1,seit=0;grpN=0;
+  const sig=merk?JSON.stringify([S,gen,reroll,GO&&GO.id]):'',alt=merk&&LC&&LC.sig===sig&&LC.pf===EP&&LC.G===G()?LC:null;if(merk)LC=null;
+  const stand=i=>({i,n:pages.length,ink:pg.ink.length,full:pg.ink.full.length,words:pg.words.length,hl:pg.hl.length,cur:pg.cur&&{...pg.cur},low:pg.low&&{...pg.low},d:decos.length,occ:{...OCC},vm:vmKopie(VMEM),miss:[...missing],
+    v:[k,x,base,slope,lineStart,wi,CDEF,SF,SR,wsd,curSK,lgz,lsz,tief,started,gapNext,fresh,prevEmpty,grpN]});
+  if(alt){let c=null;dAb=0;while(dAb<lines.length&&lines[dAb]===alt.lines[dAb])dAb++;for(const q of alt.cps)if(q.i<dAb)c=q;
+    if(c){pages.push(...alt.pages.slice(0,c.n));pg=pages[c.n-1];pg.ink.full.length=c.full;pg.ink.length=c.ink;pg.words.length=c.words;pg.hl.length=c.hl;pg.cur=c.cur&&{...c.cur};pg.low=c.low&&{...c.low};
+      decos.push(...alt.decos.slice(0,c.d));Object.assign(OCC,c.occ);VMEM=vmKopie(c.vm);c.miss.forEach(q=>missing.add(q));[k,x,base,slope,lineStart,wi,CDEF,SF,SR,wsd,curSK,lgz,lsz,tief,started,gapNext,fresh,prevEmpty,grpN]=c.v;
+      i0=c.i;cps=alt.cps.filter((q,j,a)=>q.i<=c.i&&(a.length<150||j%2||q===c));nAlt=alt.out&&!EDM&&!edCount()?c.n-1:0}}
+  if(!i0){newPage();if(opt.k0){k=opt.k0;setLine()}}
+  const weit=Math.max(500,lines.reduce((n,l)=>n+l.length,0)/60),TR=/^\s*\|.*\|\s*$/,CR=/^\s*(.+?)\s+::\s+(.+)$/;
+  for(let i=i0;i<lines.length;i++){const line=lines[i];
+    if(merk&&i>i0&&!boxS&&(seit>=weit||i===dAb-1)){cps.push(stand(i));seit=0}seit+=line.length+20;
     const bq=line.match(/^\s*>\s?(.*)$/);
     if(!bq&&boxS)endBox();
     if(TR.test(line)){const tl=[];while(i<lines.length&&TR.test(lines[i]))tl.push(lines[i++]);i--;table(tl);prevEmpty=false;continue}
@@ -2504,7 +2542,9 @@ function layout(opt={}){
     doLine(line);prevEmpty=!line.trim();
   }
   endBox();
-  for(const d of decos){const r=mulberry(hash(S.seed,d.id,d.k,d.x0|0)),e=d.em,yy=X=>d.base+d.slope*(X-g.ML),P=[],th=th0();
+  const roh=pages.slice();if(merk){for(let i=0;i<pages.length;i++){const p=pages[i];pages[i]=i<nAlt?alt.out[i]:{...p,ink:Object.assign(p.ink.slice(),{full:p.ink.full.slice()}),words:p.words.map(w=>({...w})),hl:p.hl.slice()}}}
+  const zu=new Map(roh.map((p,i)=>[p,i]));
+  for(const d0 of decos){const zi=zu.get(d0.pg);if(zi<nAlt)continue;const d={...d0,pg:pages[zi]},r=mulberry(hash(S.seed,d.id,d.k,d.x0|0)),e=d.em,yy=X=>d.base+d.slope*(X-g.ML),P=[],th=th0();
     if(d.t==='u'||d.t==='st'){const a=d.x0-e*(d.t==='u'?.1:.06),b=d.x1+e*.06,len=b-a,n=Math.max(3,Math.ceil(len/4)),ph=r()*6,tl=(r()-.5)*(d.t==='u'?.08:.22)*e,dy=d.t==='u'?e*.2:-e*.2;
       for(let i=0;i<=n;i++){const t=i/n,X=a+t*len;P.push(X,yy(X)+dy+Math.sin(t*4+ph)*.35+tl*(t-.5),th)}}
     else{const cx=(d.x0+d.x1)/2;oval(d.pg.ink,cx,yy(cx)-e*.27,(d.x1-d.x0)/2+e*.32,e*.6,d.c,hash(S.seed,d.id,5));continue}
@@ -2512,7 +2552,8 @@ function layout(opt={}){
   CUR=null;
   if(pages.length>1&&!pages[pages.length-1].ink.length)pages.pop();
   VMEM=null;
-  const RES={pages,missing:[...missing],g};if(!opt.g&&!opt.k0&&!opt.noEd)applyEdits(RES);return RES;
+  const RES={pages,missing:[...missing],g};if(!opt.g&&!opt.k0&&!opt.noEd)applyEdits(RES);
+  if(merk)LC={sig,pf:EP,G:G(),lines,cps,pages:roh,decos,out:EDM||edCount()?null:RES.pages.slice()};return RES;
 }
 
 /* ---------- probe sentence ---------- */
@@ -2573,7 +2614,7 @@ function renderPreview(){
   if(box.querySelector('.empty'))box.textContent='';
   while(box.children.length>L.pages.length){const w=box.lastChild;pgIO.unobserve(w.querySelector('canvas'));w.remove()}
   while(box.children.length<L.pages.length){const i=box.children.length,w=document.createElement('div');w.className='pgw';const lb=document.createElement('div');lb.className='pgl';lb.innerHTML='<span></span><button class="play" type="button">▶ Abspielen</button>';const cv=document.createElement('canvas');cv.dataset.i=i;cv.setAttribute('aria-label','Seite '+(i+1));cv.addEventListener('click',hit);w.append(lb,cv);box.append(w);pgIO.observe(cv)}
-  [...box.children].forEach((w,i)=>{w.querySelector('.pgl span').textContent=`Seite ${i+1} von ${L.pages.length}`;const cv=w.querySelector('canvas');cv.style.aspectRatio=L.g.W+'/'+L.g.H;cv._dirty=true;if(cv._vis||i<2)paintPage(cv)});
+  [...box.children].forEach((w,i)=>{w.querySelector('.pgl span').textContent=`Seite ${i+1} von ${L.pages.length}`;const cv=w.querySelector('canvas');cv.style.aspectRatio=L.g.W+'/'+L.g.H;if(!EDM&&!cv._dirty&&cv._pg===L.pages[i])return;cv._dirty=true;if(cv._vis||cv._vis===undefined&&i<2)paintPage(cv)});
   $('#pinfo').textContent=L.pages.length===1?'1 Seite':L.pages.length+' Seiten';
   for(const id of NEEDT)$(id).disabled=!text.trim();syncDo();
   const mw=$('#missw'),mb=$('#miss');mw.hidden=!L.missing.length;mb.textContent='';
@@ -2597,7 +2638,7 @@ $('#s-hand').onclick=()=>{if(!hitW||!hitW.core)return;$('#sheet').hidden=true;wo
 $('#s-del').onclick=()=>{const c=hitW&&hitW.core;if(!c||!G()[c])return;const old=G()[c].v;G()[c].v=[];G()[c].t=Date.now();persist(c);$('#sheet').hidden=true;buildGrid();renderPreview();
   toast(`„${c}“ wird wieder aus Buchstaben zusammengesetzt.`,()=>{G()[c].v=old;G()[c].t=Date.now();persist(c);buildGrid();renderPreview()})};
 let schT,rpMs=0;function schedule(){clearTimeout(schT);const d=Math.round(Math.min(900,180+1.6*rpMs));schT=setTimeout(()=>{if($('#text').hidden)return;const go=()=>{const t0=performance.now();renderPreview();rpMs=.6*rpMs+.4*(performance.now()-t0)};rpMs>120&&window.requestIdleCallback?requestIdleCallback(go,{timeout:400}):go()},d)}
-function paintPage(cv){if(PLAY&&PLAY.cv===cv)return;const p=lastL&&lastL.pages[+cv.dataset.i];if(!p)return;cv._dirty=false;drawPage(cv,p,lastL.g);if(EDM)edOverlay(cv,p)}
+function paintPage(cv){if(PLAY&&PLAY.cv===cv)return;const p=lastL&&lastL.pages[+cv.dataset.i];if(!p)return;cv._dirty=false;cv._pg=EDM?null:p;drawPage(cv,p,lastL.g);if(EDM)edOverlay(cv,p)}
 /* Abspielen: die Seite schreibt sich Strich für Strich, im aufgenommenen Tempo, wenn bekannt, sonst ruhig geschätzt */
 let PLAY=null;
 function playStop(){if(!PLAY)return;const P0=PLAY;cancelAnimationFrame(P0.raf);PLAY=null;P0.btn.textContent='▶ Abspielen';P0.btn.setAttribute('aria-pressed','false');paintPage(P0.cv)}
@@ -2622,7 +2663,9 @@ function playPage(cv,btn){
     PLAY.raf=requestAnimationFrame(step)};
   PLAY.raf=requestAnimationFrame(step)}
 $('#pages').addEventListener('click',e=>{const b=e.target.closest('.pgl .play');if(!b)return;const cv=b.closest('.pgw').querySelector('canvas');playPage(cv,b)});
-const pgIO=new IntersectionObserver(es=>{for(const e of es){e.target._vis=e.isIntersecting;if(e.isIntersecting&&e.target._dirty)paintPage(e.target)}},{rootMargin:'600px 0px'});
+const pgIO=new IntersectionObserver(es=>{for(const e of es){const cv=e.target;cv._vis=e.isIntersecting;if(cv._vis){if(cv._dirty)paintPage(cv)}
+  /* lange Texte: Seiten außer Sichtweite geben ihr Bild wieder her, auf dem iPad ist der Platz dafür begrenzt */
+  else if(cv.width>1&&$('#pages').children.length>6&&!(PLAY&&PLAY.cv===cv)){cv.width=cv.height=1;cv._dirty=true}}},{rootMargin:'600px 0px'});
 const pvRO=new ResizeObserver(()=>{if(lastL&&!$('#text').hidden)$('#pages').querySelectorAll('canvas').forEach(c=>{c._dirty=true;if(c._vis)paintPage(c)})});pvRO.observe($('#pages'));
 
 /* ---------- Seiten-Editor: Wörter verschieben, radieren, mit dem Stift ergänzen, Text frei platzieren ----------
@@ -2636,9 +2679,10 @@ const edCount=()=>Object.keys(ED.w).length+ED.ink.length+ED.tx.length;
 const edSnap=()=>{EUNDO.push(JSON.stringify(ED));if(EUNDO.length>60)EUNDO.shift();$('#edundo').disabled=false};
 function edBadge(){const n=edCount(),b=$('#edopen');if(b)b.textContent=n?`✎ Bearbeiten (${n})`:'✎ Bearbeiten'}
 function shiftWord(pg,w,dx,dy){
-  for(let i=w.f0;i<w.f1;i++){const P=pg.ink.full[i];if(P)for(let j=0;j<P.length;j+=3){P[j]+=dx;P[j+1]+=dy}}
-  for(let i=w.r0;i<w.r1;i++){const r=pg.ink[i];if(r)for(let j=0;j<r.p.length;j+=2){r.p[j]+=dx;r.p[j+1]+=dy}}
-  if(w.hi>=0&&pg.hl[w.hi]){const q=pg.hl[w.hi];for(let j=0;j<8;j+=2){q[j]+=dx;q[j+1]+=dy}}
+  /* Kopien verschieben: die Striche selbst teilt sich die Seite mit dem Zwischenspeicher von layout() */
+  for(let i=w.f0;i<w.f1;i++){const P=pg.ink.full[i];if(P)pg.ink.full[i]=Object.assign(P.map((n,j)=>j%3===0?n+dx:j%3===1?n+dy:n),{c:P.c,...(P.sh?{sh:P.sh}:{}),...(P.tl?{tl:P.tl}:{}),...(P.du?{du:P.du}:{})})}
+  for(let i=w.r0;i<w.r1;i++){const r=pg.ink[i];if(r)pg.ink[i]={...r,p:r.p.map((n,j)=>j%2?n+dy:n+dx)}}
+  if(w.hi>=0&&pg.hl[w.hi])pg.hl[w.hi]=pg.hl[w.hi].map((n,j)=>j%2?n+dy:n+dx);
   w.x0+=dx;w.x1+=dx;w.y0+=dy;w.y1+=dy}
 function freeText(pg,t,ti,g){
   const em=15*S.size*g.LS/17.5*(t.sz||1),x0=t.x*g.W,y0=t.y*g.H,R=Math.max(x0+em*3,g.MR),lh=g.LS*Math.max(1,t.sz||1);let x=x0,y=y0,wi=0;
@@ -2654,11 +2698,11 @@ function applyEdits(L){
   const g=L.g,cnt={};let last=null;
   for(const pg of L.pages)for(const w of pg.words){const c=w.core||'·';if(!last||w.wi!==last.wi){cnt[c]=(cnt[c]||0)+1;w.part=0}else w.part=last.part+1;w.key=c+'|'+cnt[c]+'|'+w.part;last=w}
   L.pages.forEach((pg,pi)=>{
-    let hid=false;
-    for(const w of pg.words){const e=ED.w[w.key];if(!e)continue;if(e.h){hid=true;w.hid=true;for(let i=w.f0;i<w.f1;i++)pg.ink.full[i]._x=1;for(let i=w.r0;i<w.r1;i++)pg.ink[i]._x=1;if(w.hi>=0)pg.hl[w.hi]._x=1}
+    let hid=false;const X=new Set();
+    for(const w of pg.words){const e=ED.w[w.key];if(!e)continue;if(e.h){hid=true;w.hid=true;for(let i=w.f0;i<w.f1;i++)X.add(pg.ink.full[i]);for(let i=w.r0;i<w.r1;i++)X.add(pg.ink[i]);if(w.hi>=0)X.add(pg.hl[w.hi])}
       else if(e.dx||e.dy)shiftWord(pg,w,(e.dx||0)*g.LS,(e.dy||0)*g.LS)}
-    if(hid){const kf=[],kr=[];let a=0,b=0;for(const P of pg.ink.full){kf.push(a);if(!P._x)a++}kf.push(a);for(const r of pg.ink){kr.push(b);if(!r._x)b++}kr.push(b);
-      const nf=pg.ink.full.filter(P=>!P._x),nr=pg.ink.filter(r=>!r._x);pg.ink=Object.assign(nr,{full:nf});pg.hl=pg.hl.map(q=>q._x?[0,0,0,0,0,0,0,0]:q);
+    if(hid){const kf=[],kr=[];let a=0,b=0;for(const P of pg.ink.full){kf.push(a);if(!X.has(P))a++}kf.push(a);for(const r of pg.ink){kr.push(b);if(!X.has(r))b++}kr.push(b);
+      const nf=pg.ink.full.filter(P=>!X.has(P)),nr=pg.ink.filter(r=>!X.has(r));pg.ink=Object.assign(nr,{full:nf});pg.hl=pg.hl.map(q=>X.has(q)?[0,0,0,0,0,0,0,0]:q);
       pg.words=pg.words.filter(w=>!w.hid);for(const w of pg.words){w.f0=kf[w.f0];w.f1=kf[w.f1];w.r0=kr[w.r0];w.r1=kr[w.r1]}}
     ED.tx.forEach((t,ti)=>{if(t.pi===pi)freeText(pg,t,ti,g)});
     ED.ink.forEach(q=>{if(q.pi!==pi)return;const P=[];for(let j=0;j<q.p.length;j+=3)P.push(q.p[j]*g.W,q.p[j+1]*g.H,q.p[j+2]*g.LS);if(P.length<6)P.push(P[0]+.3,P[1],P[2]);addStroke(pg.ink,P,q.c||null)});
@@ -4337,7 +4381,7 @@ const REPO='nene04673-bit/handschrift-';
 const anyIn=f=>Object.values(GS[f]||{}).some(e=>e.v&&e.v.length);
 /* „95 Zeichen und 1.091 echte Wörter“ */
 const cntT=g=>{const k=Object.keys(g),r=k.filter(c=>g[c].w&&g[c].v&&g[c].v.some(v=>v.m)),w=r.filter(c=>!g[c].v.some(v=>v.h)).length;return`${(k.length-r.length).toLocaleString('de')} Zeichen${w?` und ${w.toLocaleString('de')} echte Wörter`:''}`};
-function importFont(o,src){
+function importFont(o,src){o=saubereSchrift(o);
   const name=String(o.name||'Geteilte Schrift').slice(0,30),now=Date.now(),map={};let n=0;
   for(const c in o.glyphs){const e=o.glyphs[c];if(clen(c)>=1&&clen(c)<=24&&e&&valid(e.v)){map[c]={t:now,v:e.v.slice(0,MAXV).map(slimV),...(e.w?{w:1}:{})};n++}}
   if(!n){toast('In dieser Datei ist keine Schrift.');return null}
@@ -4451,7 +4495,7 @@ async function loadGallery(force){
     }).catch(()=>{info.textContent='Konnte nicht geladen werden';b.textContent='Fehler'});
     const show=(o,lk)=>{
       if(!o||!o.glyphs)throw 0;
-      const one=o.format==='handschrift-font'?o:{name:(o.fonts&&o.fonts[0]&&o.fonts[0].name)||h.textContent,glyphs:o.glyphs[(o.fonts&&o.fonts[0]&&o.fonts[0].id)||'main']||{}};
+      const one=saubereSchrift(o.format==='handschrift-font'?o:{name:(o.fonts&&o.fonts[0]&&o.fonts[0].name)||h.textContent,glyphs:o.glyphs[(o.fonts&&o.fonts[0]&&o.fonts[0].id)||'main']||{}});
       h.textContent=String(one.name||h.textContent).slice(0,30);
       info.textContent=cntT(one.glyphs)+(lk?' · entsperrt':'');
       drawSample(cv,one.glyphs,f.sha,one.prof);
@@ -4698,9 +4742,9 @@ $('#spersist').onclick=async()=>{try{const ok=await navigator.storage.persist();
 /* Vollständige Sicherung: Schriften, Dokumente, Bearbeitungen */
 /* Sicherung zurückholen: was hier schon steht, bleibt. Eine Schrift, die es hier noch nicht gibt, kommt mit Name, Reglern und Eigenheiten zurück */
 function sameHand(a,b){let n=0,m=0;for(const c in b){const x=a[c]&&a[c].v,y=b[c]&&b[c].v;if(!x||!x.length||!valid(y))continue;n++;const sg=x.map(shapeSig);if(y.some(v=>{const q=shapeSig(v);return sg.some(o=>sameShape(o,q))}))m++;if(n>=40)break}return n>0&&m>=n*.3}
-function restoreBackup(o,nd=0){let fN=0,k=0;const ids={},fresh=!FONTS.list.some(f=>anyIn(f.id)),obj=x=>x&&typeof x==='object'&&!Array.isArray(x),nums=x=>Object.fromEntries(Object.entries(x).filter(([k,v])=>STK.includes(k)&&typeof v==='number'));
-  for(const ft of o.fonts){if(!ft||typeof ft.id!=='string'||!/^[a-z0-9]{1,20}$/.test(ft.id)||!obj(o.glyphs[ft.id]))continue;const map={};
-    for(const c in o.glyphs[ft.id]){const e=o.glyphs[ft.id][c];if(clen(c)>=1&&clen(c)<=24&&e&&valid(e.v))map[c]={...e,v:e.v.slice(0,MAXV)}}
+function restoreBackup(o,nd=0){let fN=0,k=0;const ids={},fresh=!FONTS.list.some(f=>anyIn(f.id)),obj=x=>x&&typeof x==='object'&&!Array.isArray(x),nums=klemm;
+  for(const ft of o.fonts){if(!ft||typeof ft.id!=='string'||!/^[a-z0-9]{1,20}$/.test(ft.id)||!obj(o.glyphs[ft.id]))continue;const map={},G0=putz(o.glyphs[ft.id]);
+    for(const c in G0){const e=G0[c];if(clen(c)>=1&&clen(c)<=24&&e&&valid(e.v))map[c]={...e,v:e.v.slice(0,MAXV)}}
     if(!Object.keys(map).length)continue;alignG(map);
     let id=ft.id,ent=FONTS.list.find(x=>x.id===id);const same=ent&&anyIn(id)&&sameHand(GS[id],map);
     /* gleicher Platz, aber eine andere Handschrift: nicht mischen, sondern daneben legen */
@@ -4712,7 +4756,7 @@ function restoreBackup(o,nd=0){let fN=0,k=0;const ids={},fresh=!FONTS.list.some(
   if(!Object.keys(ids).length&&!nd){toast('In dieser Sicherung ist nichts, was sich laden lässt.');return}
   if(obj(o.took)){const T=took2();for(const p in o.took){const e=o.took[p];if(!T[p]&&e&&ids[e.fid]&&typeof e.ver==='string')setTook2(p,ids[e.fid],e.ver)}}
   /* leeres Gerät: auch die übrigen Einstellungen übernehmen */
-  if(fresh&&obj(o.settings))for(const q in DEF)if(q!=='font'&&typeof o.settings[q]===typeof DEF[q])S[q]=o.settings[q];
+  if(fresh&&obj(o.settings))for(const q in DEF)if(q!=='font'&&okEin(q,o.settings[q]))S[q]=o.settings[q];
   if(fresh&&(o.theme==='light'||o.theme==='dark')&&!ls.get(KTH)){ls.set(KTH,o.theme);document.documentElement.dataset.theme=o.theme;thUI()}
   if(fresh&&typeof o.probe==='string'&&o.probe.trim()&&!ls.get('hw.probe.v1')){$('#ptext').value=o.probe.slice(0,300);ls.set('hw.probe.v1',$('#ptext').value)}
   /* leeres Gerät: das unberührte Beispiel weglegen und das zuletzt benutzte Dokument öffnen */
@@ -5070,7 +5114,7 @@ function bakOwn(){const T=took2(),shared=new Set(Object.values(T).map(x=>x&&x.fi
 function bakUI(){const b=bakGet(),n=Date.now(),own=bakOwn();if(!b.f&&own){b.f=n-2*864e5;bakSet({f:b.f})}
   $('#sbakt').textContent=b.t?'Letzte Sicherung: '+bakAge(b.t)+(b.c>b.t?', seitdem hat sich etwas geändert.':'.'):own?'Noch keine Sicherung gemacht.':'';
   const old=b.t&&n-b.t>28*864e5&&(b.c||0)>b.t,due=own&&!db&&!NEUE_ADRESSE&&!(b.s>n)&&(b.t?old:n-b.f>3*864e5);$('#bakban').hidden=!due;
-  if(due)$('#bakbt').textContent=b.t?`Deine letzte Sicherung war ${bakAge(b.t)}. Seitdem hat sich einiges geändert.`:own==='font'?'Deine Schrift gibt es nur auf diesem Gerät. Speicher sie einmal als Datei, dann ist sie auch sicher, wenn das iPad kaputtgeht oder Safari geleert wird.':'Deine Dokumente gibt es nur auf diesem Gerät. Speicher sie einmal als Datei, dann sind sie sicher.'}
+  if(due)$('#bakbt').textContent=b.t?`Deine letzte Sicherung war ${bakAge(b.t)}. Seitdem hat sich einiges geändert.`:own==='font'?'Deine Schrift gibt es nur auf diesem Gerät. Speicher sie einmal als Datei, dann ist sie auch sicher, wenn das Gerät kaputtgeht oder der Browser geleert wird.':'Deine Dokumente gibt es nur auf diesem Gerät. Speicher sie einmal als Datei, dann sind sie sicher.'}
 $('#bakgo').onclick=()=>$('#bak').click();$('#baklater').onclick=()=>{bakSet({s:Date.now()+14*864e5});bakUI();toast('In zwei Wochen frag ich noch mal. Eine Sicherung geht jederzeit in den Einstellungen.')};
 /* Umzug: die neue Adresse steht in umzug.json ({"neu":"https://…/"}). Sobald dort eine steht, zeigt die alte App allen den Hinweis */
 let NEUE_ADRESSE='';
@@ -5145,8 +5189,8 @@ const st=await ST.start();document.documentElement.classList.remove('boot');
 if(st==='lost'){const d=document.createElement('div');d.className='card lost';d.setAttribute('role','alert');d.innerHTML='<b>Der Speicher antwortet gerade nicht.</b><p>Deine Schriften und Dokumente sind noch da. Lade die App neu. Wenn das nicht hilft, schließ sie ganz und öffne sie wieder.</p><button class="b p">Neu laden</button>';d.querySelector('button').onclick=()=>location.reload();document.querySelector('main').prepend(d);d.closest('main').inert=false;[...d.parentNode.children].forEach(e=>{if(e!==d)e.hidden=true});return}
 hold.forEach(e=>{e.inert=false});
 try{const fo=JSON.parse(ls.get(KF)||'null');if(fo&&Array.isArray(fo.list)&&fo.list.every(x=>x&&typeof x.id==='string'&&typeof x.name==='string')){FONTS=fo;if(!FONTS.list.some(x=>x.id==='main'))FONTS.list.unshift({id:'main',name:'Meine Schrift'})}}catch(e){}
-for(const ft of FONTS.list){GS[ft.id]={};try{const g=JSON.parse(ls.get(lkey(ft.id))||'{}');for(const c in g)if(g[c]&&valid(g[c].v))GS[ft.id][c]=g[c];if(alignG(GS[ft.id]))saveLocal(ft.id)}catch(e){}}
-try{const s=JSON.parse(ls.get(KS)||'{}');for(const k in DEF)if(typeof s[k]===typeof DEF[k])S[k]=s[k]}catch(e){}
+for(const ft of FONTS.list){GS[ft.id]={};try{const g=JSON.parse(ls.get(lkey(ft.id))||'{}');GS[ft.id]=putz(g);if(ft.pf&&!okProf(ft.pf))delete ft.pf;if(alignG(GS[ft.id]))saveLocal(ft.id)}catch(e){}}
+try{const s=JSON.parse(ls.get(KS)||'{}');for(const k in DEF)if(okEin(k,s[k]))S[k]=s[k]}catch(e){}
 if(S.conn==='manche'){S.conn='an';S.connp=.5}else if(S.conn==='alle'){S.conn='an';S.connp=.95}
 $('#ptext').value=ls.get('hw.probe.v1')||PROBE;
 $('#finger').checked=ls.get('hw.finger')==='1';$('#finger').onchange=e=>ls.set('hw.finger',e.target.checked?'1':'0');
